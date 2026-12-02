@@ -140,3 +140,5 @@ body.en-jeu .si-gratuit,body.en-jeu .info{display:none}
 .sch .on{fill:var(--gold)}
 .sch .t{stroke:var(--ink);stroke-width:2}
 .restant{text-align:center;margin:0 0 12px;font-weight:700;color:var(--ink2,#555)}
+/* tactile : pas de zoom au double tap, pas de surlignage ni de sélection sur les boutons */
+button,.btn,.atelier,.pave .btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}

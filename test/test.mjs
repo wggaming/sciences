@@ -18,7 +18,8 @@ async function repondre(p, juste) {
   if (a.saisie) {
     const v = juste ? a.rep : (a.rep === '7' ? '8' : '7');
     for (const k of v) await p.click(`.saisie [data-k="${k === ',' ? ',' : k}"]`);
-    await p.click('.saisie [data-k="ok"]');
+    /* bonne réponse : validée sans OK ; mauvaise : OK */
+    if (!juste) await p.click('.saisie [data-k="ok"]');
   } else {
     const i = juste ? a.idx : (a.idx + 1) % a.n;
     await p.click(`.qcm [data-i="${i}"]`);

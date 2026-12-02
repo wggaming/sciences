@@ -177,6 +177,8 @@
         else if (k === ',' ) { if (v.indexOf(',') < 0) v = (v || '0') + ','; }
         else if (v.length < 9) v += k;
         aff();
+        /* bonne réponse tapée : validée tout de suite, sans OK (consigne de Matthieu : tablette et téléphone) */
+        if (v && !/,$/.test(v) && egal(v.replace(',', '.'), q.rep)) repondre(v.replace(',', '.'), null);
       };
       $('#carte').querySelectorAll('[data-k]').forEach(function (b) { b.addEventListener('click', function () { touche(b.getAttribute('data-k')); }); });
       S.clavier = function (e) {
