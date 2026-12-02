@@ -14,3 +14,4 @@
 - [Tables Express](https://jeux.wagramconseil.fr/): Les tables de multiplication en jeu.
 - [La carte de France](https://geographie.wagramconseil.fr/): Régions, fleuves et montagnes.
 - [La frise d'histoire](https://histoire.wagramconseil.fr/): Les dates du CM1 et du CM2.
+- [Tous nos jeux pour réviser](https://jeux.wagramconseil.fr/nos-jeux.html): la liste complète, classe par classe, et les prix.
