@@ -116,22 +116,36 @@
     try {
       var v = speechSynthesis.getVoices();
       var fr = v.filter(function (x) { return /^fr/i.test(x.lang); }), en = v.filter(function (x) { return /^en/i.test(x.lang); });
+      /* voix de l'appareil d'abord (les voix « en ligne » de Chrome coupent parfois sans prévenir) */
+      var loc = function (l) { return l.filter(function (x) { return x.localService; }).concat(l.filter(function (x) { return !x.localService; })); };
+      fr = loc(fr); en = loc(en);
       voix.fr = fr.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || fr[0] || null;
       voix.en = en.filter(function (x) { return /en[-_]GB/i.test(x.lang); })[0] || en.filter(function (x) { return /en[-_]US/i.test(x.lang); })[0] || en[0] || null;
     } catch (e) {}
   }
   try { chercherVoix(); speechSynthesis.onvoiceschanged = chercherVoix; } catch (e) {}
   /* dire(texte) en français ; dire(texte, 'en') en anglais ; dire([[texte,'fr'],[texte,'en']]) enchaîne. */
+  /* Les morceaux sont dits l'un après l'autre (onend) : mettre plusieurs phrases de langues différentes dans la file
+     de speechSynthesis fait sauter la 2e sur Safari (iPhone, iPad, Mac) et Chrome. */
+  var tour = 0;
   function dire(t, lang, vitesse) {
     if (!son || !t) return;
     try {
-      speechSynthesis.cancel();
-      var morceaux = Array.isArray(t) ? t : [[t, lang]];
-      morceaux.forEach(function (x) {
-        var en = x[1] === 'en', u = new SpeechSynthesisUtterance(x[0]);
+      var n = ++tour, morceaux = Array.isArray(t) ? t : [[t, lang]];
+      var occupe = speechSynthesis.speaking || speechSynthesis.pending;
+      if (occupe) speechSynthesis.cancel();
+      var suivant = function (i) {
+        if (n !== tour || i >= morceaux.length) return;
+        var x = morceaux[i], en = x[1] === 'en', u = new SpeechSynthesisUtterance(x[0]), fait = false;
         u.lang = en ? 'en-GB' : 'fr-FR'; var vx = en ? voix.en : voix.fr; if (vx) { u.voice = vx; u.lang = vx.lang; }
-        u.rate = vitesse || (en ? .85 : .95); speechSynthesis.speak(u);
-      });
+        u.rate = vitesse || (en ? .85 : .95);
+        var fin = function () { if (fait) return; fait = true; setTimeout(function () { suivant(i + 1); }, 120); };
+        u.onend = fin; u.onerror = fin;
+        setTimeout(fin, 900 + 120 * String(x[0]).length); /* filet si onend ne vient pas */
+        speechSynthesis.speak(u);
+      };
+      /* sans attente si rien ne parle (iPhone : la 1re phrase doit partir dans le geste) ; sinon Safari perd la phrase dite juste après cancel() */
+      if (occupe) setTimeout(function () { suivant(0); }, 80); else suivant(0);
     } catch (e) {}
   }
   function ton(seq) {
@@ -151,7 +165,7 @@
   window.WG = {
     site: SITE, store: store, droit: droit, offre: offre, modal: modal, esc: esc, track: track,
     profil: profil, profilsUI: profilsUI, data: data, save: save,
-    dire: dire, son: function () { return son; }, setSon: setSon,
+    dire: dire, voixEn: function () { try { chercherVoix(); } catch (e) {} return !!voix.en; }, son: function () { return son; }, setSon: setSon,
     ok: function () { ton([[660, .18, 0], [880, .28, .12]]); }, non: function () { ton([[220, .25, 0, 'triangle']]); }, gagne: function () { ton([[523, .2, 0], [659, .2, .15], [784, .2, .3], [1047, .5, .45]]); },
     confettis: confettis, shuffle: shuffle, mention: mention,
     initAchat: function () {

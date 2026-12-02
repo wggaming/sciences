@@ -151,7 +151,9 @@
     $('#compte').textContent = (S.i + 1) + ' / ' + S.q.length;
     $('#prog').style.width = (S.i / S.q.length * 100) + '%';
     var peutLire = q.dit !== undefined || a.audio;
-    var html = (q.vis ? '<div class="vis">' + q.vis + '</div>' : '') +
+    /* appareil sans voix anglaise : on écrit le mot anglais pour que le jeu reste jouable */
+    var ecrit = a.lang === 'en' && typeof q.dit === 'string' && !W.voixEn() ? '<p class="sans-voix">' + esc(q.dit) + '</p>' : '';
+    var html = (q.vis || ecrit ? '<div class="vis">' + (q.vis || '') + ecrit + '</div>' : '') +
       '<div class="ask"><p id="q">' + (q.q || '') + '</p>' + (peutLire ? '<button class="ico" type="button" id="redire" aria-label="Écouter" title="Écouter">🔊</button>' : '') + '</div>';
     if (q.saisie) {
       html += '<div class="saisie"><output id="val" aria-live="polite">&nbsp;</output><div class="pave">' +
