@@ -47,7 +47,7 @@
       '<form id="f-pass" hidden><label class="petit">Prénom et nom<input class="field" name="nom" autocomplete="name" required minlength="3"></label><label class="petit">Adresse mail (pour le code Tables Express)<input class="field" name="mail" type="email" autocomplete="email" required></label></form>' +
       '<button class="btn gold" type="button" data-p="pass">Prendre le Pass : ' + PRIX.pass + ', à vie</button></div>';
     var m = modal('<h2>' + esc(raison || 'Débloque toute la version complète') + '</h2>' + (passDabord ? lePass + unJeu : unJeu + lePass) +
-      '<p class="petit">Paiement unique et sécurisé par Mollie, sans abonnement ni publicité. Le code s\'affiche juste après le paiement. <a href="legal.html#cgv">Conditions de vente</a></p>' +
+      '<p class="petit">Paiement unique et sécurisé, sans abonnement ni publicité. Le code s\'affiche juste après le paiement. <a href="legal.html#cgv">Conditions de vente</a></p>' +
       '<p class="err" id="a-err" hidden></p>' +
       '<details><summary>J\'ai déjà un code</summary><input class="field" id="a-code" placeholder="' + SITE.prefixe + '-XXXXX-XXXXX" autocapitalize="characters" autocomplete="off"><button class="btn" type="button" id="a-ok">Valider le code</button></details>');
     var err = function (t) { var e = $('#a-err', m); e.textContent = t; e.hidden = !t; };
@@ -56,7 +56,7 @@
         var p = b.getAttribute('data-p'), extra = {};
         if (p === 'pass') {
           var f = $('#f-pass', m);
-          if (f.hidden) { f.hidden = false; b.textContent = 'Payer ' + PRIX.pass + ' avec Mollie'; f.querySelector('input').focus(); return; }
+          if (f.hidden) { f.hidden = false; b.textContent = 'Payer ' + PRIX.pass; f.querySelector('input').focus(); return; }
           extra = { nom: f.nom.value.trim(), mail: f.mail.value.trim() };
           if (extra.nom.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(extra.mail)) return err(MSG.donnees);
         }
