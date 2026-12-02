@@ -35,12 +35,23 @@
     var cl = classe();
     return codes().some(function (c) { var p = String(c).slice(0, 2).toUpperCase(); return p === 'PA' || p === SITE.prefixe || (CLASSES[p] && CLASSES[p] === cl); });
   }
-  function appeler(action, donnees) {
-    return fetch(SERVICE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ action: action }, donnees)) })
-      .then(function (r) { return r.json(); }, function () { throw new Error('reseau'); })
-      .then(function (d) { if (!d || d.erreur) throw new Error(d && d.erreur || 'serveur'); return d; });
+  /* Identifiant aléatoire de l'appareil (cookie partagé par tous les sites *.wagramconseil.fr) : le service de paiement accepte chaque code sur 3 appareils au plus. */
+  function appareil() {
+    try {
+      var m = document.cookie.match(/(?:^|; )wg_appareil=([a-z0-9]{8,40})/), v = m ? m[1] : localStorage.getItem('wg_appareil');
+      if (!v || !/^[a-z0-9]{8,40}$/.test(v)) { var b = new Uint8Array(12); crypto.getRandomValues(b); v = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+      localStorage.setItem('wg_appareil', v);
+      var dom = /(^|\.)wagramconseil\.fr$/.test(location.hostname) ? '; domain=.wagramconseil.fr' : '';
+      document.cookie = 'wg_appareil=' + v + dom + '; path=/; max-age=34560000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+      return v;
+    } catch (e) { return ''; }
   }
-  var MSG = { reseau: 'Pas de connexion. Réessaie dans un instant.', code: 'Ce code n\'est pas reconnu. Vérifie les lettres (O et 0, I et 1 n\'existent pas).', donnees: 'Indique ton prénom, ton nom et une adresse mail valide.', serveur: 'Le service ne répond pas. Réessaie dans une minute.' };
+  function appeler(action, donnees) {
+    return fetch(SERVICE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ action: action, appareil: appareil() }, donnees)) })
+      .then(function (r) { return r.json(); }, function () { throw new Error('reseau'); })
+      .then(function (d) { if (d && d.erreur === 'appareils') track('code-plafond'); if (!d || d.erreur) throw new Error(d && d.erreur || 'serveur'); return d; });
+  }
+  var MSG = { appareils: 'Ce code est déjà utilisé sur 3 appareils, le maximum prévu. Si c\'est une erreur, écris à matthieu@wagramconseil.fr.', reseau: 'Pas de connexion. Réessaie dans un instant.', code: 'Ce code n\'est pas reconnu. Vérifie les lettres (O et 0, I et 1 n\'existent pas).', donnees: 'Indique ton prénom, ton nom et une adresse mail valide.', serveur: 'Le service ne répond pas. Réessaie dans une minute.' };
   function msg(e) { return MSG[e && e.message] || MSG.serveur; }
 
   /* ---------- fenêtres ---------- */
