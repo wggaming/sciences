@@ -91,3 +91,18 @@ Object.assign(window.PLUS, {
   'vitesses': `<p>La <b>vitesse</b> dit quelle distance on parcourt en un temps donné. 50 km/h veut dire 50 kilomètres en une heure.</p>
 <p>Pour comparer deux trajets, on regarde la distance parcourue pendant le même temps. Le guépard est l'animal terrestre le plus rapide, mais il ne tient sa vitesse que quelques secondes.</p>`
 });
+Object.assign(window.PLUS, {
+  /* ---------- CE2 ---------- */
+  'squelette': `<p>Le <b>squelette</b> soutient le corps et protège les organes : le crâne protège le cerveau, les côtes le cœur et les poumons.</p>
+<p>Les <b>muscles</b>, attachés aux os, se contractent pour les faire bouger au niveau des <b>articulations</b> (coude, genou, épaule). Plie ton bras : tu sens ton biceps durcir.</p>`,
+  'dents': `<ul><li><b>Incisives</b> (devant) : elles coupent.</li><li><b>Canines</b> (pointues) : elles déchirent.</li><li><b>Molaires</b> (au fond) : elles broient.</li></ul>
+<p>Un enfant a 20 dents de lait, remplacées à partir de 6 ans par les dents définitives (32 chez l'adulte). Elles ne repoussent plus : il faut en prendre soin.</p>`,
+  'meteo': `<p>Les météorologues mesurent le temps qu'il fait avec des instruments : <b>thermomètre</b> (température), <b>pluviomètre</b> (pluie), <b>girouette</b> (direction du vent), <b>anémomètre</b> (vitesse du vent).</p>
+<p>Tu peux fabriquer un pluviomètre avec une bouteille coupée et une règle !</p>`,
+  'air': `<p>L'<b>air</b> est un gaz invisible, mais il existe : il prend de la place (le ballon gonfle), il résiste (le parachute) et il pousse quand il bouge (le vent).</p>
+<p>Il contient l'<b>oxygène</b> dont les êtres vivants ont besoin pour respirer.</p>`,
+  'mesurer-temps': `<p>Pour mesurer des durées courtes : <b>sablier</b>, <b>chronomètre</b>, montre. Pour les durées longues : <b>calendrier</b> (jours, mois, années).</p>
+<p>Avant les horloges, on utilisait le <b>cadran solaire</b> (l'ombre du soleil) ou des bougies graduées.</p>`,
+  'ombres': `<p>La lumière voyage en <b>ligne droite</b>. Quand un objet opaque la bloque, il y a une zone sans lumière derrière lui : l'<b>ombre</b>.</p>
+<p>L'ombre est toujours du côté opposé à la lumière. Elle est courte quand le soleil est haut (midi), longue quand il est bas (matin et soir).</p>`
+});
