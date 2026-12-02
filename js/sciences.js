@@ -68,9 +68,9 @@
 
   var A = [
     /* ===================== CP ===================== */
-    { id: 'vivant', niv: 'CP', emoji: '🌱', titre: 'Vivant ou pas ?', desc: 'Il naît, grandit, se nourrit…', gratuit: true, audio: true,
+    { id: 'vivant', niv: 'CP', emoji: '🌱', titre: 'Vivant ou pas ?', desc: 'Il naît, grandit, se nourrit…', audio: true,
       gen: function (R) { var v = R.un(VIVANT); return { cle: 'vi' + v[0], vis: img(v[0]), q: 'Est-ce que c\'est vivant ?', rep: v[1] ? 'vivant' : 'non vivant', choix: [{ t: '🌱 Vivant', v: 'vivant', dit: 'vivant' }, { t: '🪨 Non vivant', v: 'non vivant', dit: 'non vivant' }], expl: v[1] ? 'C\'est vivant : il naît, se nourrit, grandit, se reproduit et meurt.' : 'Ce n\'est pas vivant : il ne naît pas, ne grandit pas et ne se nourrit pas.' }; } },
-    { id: 'sens', niv: 'CP', emoji: '👃', titre: 'Les 5 sens', desc: 'Voir, entendre, sentir, goûter, toucher', gratuit: true, audio: true,
+    { id: 'sens', niv: 'CP', emoji: '👃', titre: 'Les 5 sens', desc: 'Voir, entendre, sentir, goûter, toucher', audio: true,
       gen: function (R) { var s = R.un(SENS); return { cle: 'se' + s[1], vis: img(s[0]), q: s[1], rep: s[2], choix: R.qcm(s[2], R.mel(ORGANES.map(function (o) { return o[0]; })), 4).map(function (x) { var o = ORGANES.filter(function (y) { return y[0] === x; })[0]; return { t: o[1] + ' ' + esc(x), v: x, dit: x }; }), expl: 'Avec ' + esc(s[2]) + '.' }; } },
     { id: 'eau-cp', niv: 'CP', emoji: '💧', titre: 'L\'eau', desc: 'Glace, eau, vapeur', audio: true, gen: liste(EAU_CP) },
     { id: 'saisons', niv: 'CP', emoji: '🍂', titre: 'Les saisons', desc: 'Printemps, été, automne, hiver', audio: true,
@@ -85,8 +85,8 @@
       gen: function (R) { var m = R.un(MILIEUX); return { cle: 'mi' + m[0], vis: img(m[0]), q: 'Où vit cet animal ?', rep: m[1], choix: R.qcm(m[1], R.mel(['dans l\'eau', 'dans le désert', 'sur la banquise', 'dans la forêt tropicale', 'à la ferme']), 4).map(txt), cols: 1 }; } },
 
     /* ===================== CM1 ===================== */
-    { id: 'eau', niv: 'CM1', emoji: '💧', titre: 'L\'eau', desc: 'Solide, liquide, gaz', gratuit: true, gen: liste(EAU) },
-    { id: 'planetes', niv: 'CM1', emoji: '🪐', titre: 'Le système solaire', desc: 'Les 8 planètes dans l\'ordre', gratuit: true,
+    { id: 'eau', niv: 'CM1', emoji: '💧', titre: 'L\'eau', desc: 'Solide, liquide, gaz', gen: liste(EAU) },
+    { id: 'planetes', niv: 'CM1', emoji: '🪐', titre: 'Le système solaire', desc: 'Les 8 planètes dans l\'ordre',
       gen: function (R) { if (R.ent(0, 3) === 0) return liste(CIEL)(R); var k = R.ent(0, 7), p = PLANETES[k][0];
         return { cle: 'pl' + k, vis: systeme(k), q: 'Quelle est la planète marquée d\'un point d\'interrogation ? (le Soleil est à gauche)', rep: p, choix: R.qcm(p, R.mel(PLANETES.map(function (x) { return x[0]; })), 4).map(txt), expl: 'En partant du Soleil : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune. « Me Voici Toute Mignonne, Je Suis Une Nébuleuse ».' }; } },
     { id: 'regimes', niv: 'CM1', emoji: '🍽️', titre: 'Qui mange quoi ?', desc: 'Régimes et chaînes alimentaires',

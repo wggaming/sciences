@@ -1,4 +1,4 @@
-// Parcours complet à 390 px : chaque atelier gratuit, verrou, écran de fin avec l'offre, puis version complète (tous les ateliers, contrôle, erreurs).
+// Parcours complet à 390 px : 3 parties gratuites, verrou, écran de fin avec l'offre, puis version complète (tous les ateliers, contrôle, erreurs).
 // Usage : python3 -m http.server 8080 (dans le dossier du site) puis node test/test.mjs <site>
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -33,24 +33,31 @@ async function partie(p, id, fautes = []) {
   return { n, note };
 }
 let p = await page();
-const M = await p.evaluate(() => window.__moteur.M.ateliers.map(a => ({ id: a.id, niv: a.niv, gratuit: !!a.gratuit })));
+const M = await p.evaluate(() => window.__moteur.M.ateliers.map(a => ({ id: a.id, niv: a.niv })));
 // 1. les générateurs : bonne réponse présente une seule fois, pas de choix en double
 for (const a of M) { const pb = await p.evaluate(id => window.__moteur.verifier(id, 300), a.id); if (pb.length) errs.push(a.id + ' : ' + pb.join(' ; ')); }
 console.log(M.length, 'ateliers vérifiés');
-// 2. gratuit : chaque atelier gratuit, une partie sans faute + écran de fin avec l'offre
+// 2. gratuit : 3 parties au choix (dont un atelier CM1), écran de fin avec l'offre, puis tout se verrouille
+const essais = [M.find(x => x.niv === 'CP'), M.filter(x => x.niv === 'CP')[3], M.find(x => x.niv === 'CM1')];
+for (let k = 0; k < 3; k++) {
+  const a = essais[k];
+  await p.click(`#niveaux [data-n="${a.niv}"]`);
+  if (k === 0) await p.screenshot({ path: `${out}/${site}-accueil-cp.png` });
+  const avant = await p.textContent('.restant');
+  if (!avant.includes(String(3 - k))) errs.push(`compteur avant partie ${k + 1} : ${avant}`);
+  const r = await partie(p, a.id, [2]);
+  if (r.note !== `${r.n - 1} / ${r.n}`) errs.push(`${a.id} note ${r.note}`);
+  if (!(await p.isVisible('#voir-offre'))) errs.push(`${a.id} : pas d'offre en fin de partie gratuite`);
+  const w = await large(p); if (w) errs.push(`${a.id} débordement ${w}`);
+  if (k === 2) await p.screenshot({ path: `${out}/${site}-fin-gratuit.png` });
+  await p.click('#menu');
+}
+if (!(await p.textContent('.restant')).includes('terminées')) errs.push('compteur pas à zéro après 3 parties');
 for (const niv of ['CP', 'CM1']) {
   await p.click(`#niveaux [data-n="${niv}"]`);
-  if (niv === 'CP') await p.screenshot({ path: `${out}/${site}-accueil-cp.png` });
-  for (const a of M.filter(x => x.niv === niv && x.gratuit)) {
-    const r = await partie(p, a.id, [2]);
-    if (r.note !== `${r.n - 1} / ${r.n}`) errs.push(`${a.id} note ${r.note}`);
-    if (!(await p.isVisible('#voir-offre'))) errs.push(`${a.id} : pas d'offre en fin de partie gratuite`);
-    const w = await large(p); if (w) errs.push(`${a.id} débordement ${w}`);
-    await p.click('#menu');
-  }
-  const ferme = M.find(x => x.niv === niv && !x.gratuit);
+  const ferme = M.find(x => x.niv === niv);
   await p.click(`[data-a="${ferme.id}"]`);
-  if (!(await p.isVisible('.modal .offre.pass'))) errs.push('pas d\'offre sur atelier verrouillé ' + ferme.id);
+  if (!(await p.isVisible('.modal .offre.pass'))) errs.push('pas d\'offre après 3 parties sur ' + ferme.id);
   await p.click('.modal .x');
 }
 // prix : absent de la page d'accueil, présent dans l'offre
