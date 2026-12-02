@@ -43,10 +43,10 @@
     track('offre-vue');
     var unJeu = '<div class="offre"><h3>' + esc(SITE.titre) + ' · <span class="prix">' + PRIX.site + '</span></h3><ul>' + SITE.liste.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
       '<button class="btn main" type="button" data-p="' + SITE.prod + '">Débloquer pour ' + PRIX.site + ', à vie</button></div>';
-    var lePass = '<div class="offre pass"><h3>Pass tous les jeux · <span class="prix">' + PRIX.pass + '</span></h3><ul><li>Les versions complètes de <b>maths, français, anglais et sciences</b></li><li>La carte de France et la frise d\'histoire complètes</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Tables Express illimité, code envoyé par mail</li></ul>' +
+    var lePass = '<div class="offre pass"><h3>Pass tous les jeux · <span class="prix">' + PRIX.pass + '</span></h3><p class="petit" style="margin:0 0 4px"><b>Les 8 jeux pour 14,99 € au lieu de 41,92 € à l\'unité</b>, soit 1,87 € par jeu.</p><ul><li>Les versions complètes de <b>maths, français, anglais et sciences</b></li><li>La carte de France et la frise d\'histoire complètes</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Tables Express illimité, code envoyé par mail</li></ul>' +
       '<form id="f-pass" hidden><label class="petit">Prénom et nom<input class="field" name="nom" autocomplete="name" required minlength="3"></label><label class="petit">Adresse mail (pour le code Tables Express)<input class="field" name="mail" type="email" autocomplete="email" required></label></form>' +
       '<button class="btn gold" type="button" data-p="pass">Prendre le Pass : ' + PRIX.pass + ', à vie</button></div>';
-    var m = modal('<h2>' + esc(raison || 'Débloque toute la version complète') + '</h2>' + (passDabord ? lePass + unJeu : unJeu + lePass) +
+    var m = modal('<h2>' + esc(raison || 'Débloque toute la version complète') + '</h2>' + lePass + unJeu +
       '<p class="petit">Paiement unique et sécurisé, sans abonnement ni publicité. Le code s\'affiche juste après le paiement. <a href="legal.html#cgv">Conditions de vente</a></p>' +
       '<p class="err" id="a-err" hidden></p>' +
       '<details><summary>J\'ai déjà un code</summary><input class="field" id="a-code" placeholder="' + SITE.prefixe + '-XXXXX-XXXXX" autocapitalize="characters" autocomplete="off"><button class="btn" type="button" id="a-ok">Valider le code</button></details>');
