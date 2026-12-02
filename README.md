@@ -1,5 +1,7 @@
 # Sciences en jeu, du CP au CM2 (sciences.wagramconseil.fr)
 
+**Site en ligne : [sciences.wagramconseil.fr](https://sciences.wagramconseil.fr/)** · tous les jeux et simulateurs : [jeux.wagramconseil.fr/nos-jeux.html](https://jeux.wagramconseil.fr/nos-jeux.html) · [vote.wagramconseil.fr](https://vote.wagramconseil.fr/) · [frais.wagramconseil.fr](https://frais.wagramconseil.fr/) · [freelance.wagramconseil.fr](https://freelance.wagramconseil.fr/)
+
 Site statique (GitHub Pages, branche `main` = production). Jeux du CP au CM2 (CP, CE1, CE2, CM1, CM2) par ateliers : parties de 10 questions, étoiles, contrôle noté sur 20, révision des erreurs, profils (jusqu'à 4 enfants). Gratuit : 3 parties par appareil (compteur `wg-parties-<site>` dans localStorage, moteur.js). Pass classe 9,99 € (codes CP, C1, C2, M1, M2) ; Pass famille 19,99 € (code PA-) ; anciens codes de matière (4,99 €) toujours valables.
 
 | Je veux changer… | Fichier |
