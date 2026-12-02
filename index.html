@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sciences CP et CM1 en jeu : le vivant, l&#x27;eau, le ciel, l&#x27;électricité</title>
+<meta name="description" content="Des jeux de sciences pour le CP (vivant ou non, les 5 sens, les saisons, les bébés des animaux, le temps) et le CM1 (états de l&#x27;eau, système solaire, chaînes alimentaires, classification des animaux, schéma de la plante, corps humain, circuits électriques).">
+<link rel="canonical" href="https://sciences.wagramconseil.fr/">
+<meta property="og:title" content="Sciences en jeu, du CP au CM1">
+<meta property="og:description" content="Des jeux de sciences pour le CP (vivant ou non, les 5 sens, les saisons, les bébés des animaux, le temps) et le CM1 (états de l&#x27;eau, système solaire, chaînes alimentaires, classification des animaux, schéma de la plante, corps humain, circuits électriques).">
+<meta property="og:url" content="https://sciences.wagramconseil.fr/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#fff7e8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Sciences en jeu, du CP au CM1", "url": "https://sciences.wagramconseil.fr/", "applicationCategory": "EducationalApplication", "operatingSystem": "Navigateur web", "inLanguage": "fr", "educationalLevel": ["CP", "CM1"], "offers": [{"@type": "Offer", "name": "Jeux gratuits", "price": "0", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Version complète, code à vie", "price": "4.99", "priceCurrency": "EUR"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quelles sciences au CP ?", "acceptedAnswer": {"@type": "Answer", "text": "On parle de « Questionner le monde » : le vivant, les 5 sens, l'eau, les saisons et le temps qui passe, les animaux et leurs petits."}}, {"@type": "Question", "name": "Quelles sciences au CM1 ?", "acceptedAnswer": {"@type": "Answer", "text": "Les états de l'eau, le système solaire, les chaînes alimentaires, la classification des animaux, les besoins des plantes, le corps humain, l'électricité et les matériaux."}}, {"@type": "Question", "name": "Faut-il créer un compte ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Les progrès restent sur l'appareil, sans inscription ni publicité."}}]}]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jeux.css">
+</head>
+<body>
+<!-- Barre commune des jeux Wagram Conseil (même code sur jeux, dictee, geographie, histoire, maths, francais, anglais, sciences) -->
+<nav class="wg-jeux" aria-label="Nos jeux pour réviser"><b>Nos jeux :</b><a href="https://jeux.wagramconseil.fr/" data-wg="tables" onclick="window.track&&track('barre-jeux-tables')">✖️ Tables</a><a href="https://dictee.wagramconseil.fr/" data-wg="dictee" onclick="window.track&&track('barre-jeux-dictee')">✏️ Dictée</a><a href="https://maths.wagramconseil.fr/" data-wg="maths" onclick="window.track&&track('barre-jeux-maths')">🔢 Maths</a><a href="https://francais.wagramconseil.fr/" data-wg="francais" onclick="window.track&&track('barre-jeux-francais')">📖 Français</a><a href="https://anglais.wagramconseil.fr/" data-wg="anglais" onclick="window.track&&track('barre-jeux-anglais')">🇬🇧 Anglais</a><a href="https://sciences.wagramconseil.fr/" aria-current="page" data-wg="sciences" onclick="window.track&&track('barre-jeux-sciences')">🔬 Sciences</a><a href="https://geographie.wagramconseil.fr/" data-wg="geo" onclick="window.track&&track('barre-jeux-geo')">🗺️ Géo<span class="wg-l">graphie</span></a><a href="https://histoire.wagramconseil.fr/" data-wg="histoire" onclick="window.track&&track('barre-jeux-histoire')">📜 Histoire</a></nav><style>.wg-jeux{display:flex;gap:6px;justify-content:center;overflow-x:auto;scrollbar-width:none;padding:max(8px,env(safe-area-inset-top,0px)) 10px 4px;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}.wg-jeux::-webkit-scrollbar{display:none}.wg-jeux b{flex:0 0 auto;align-self:center;font-weight:600;opacity:.7;margin-right:2px}.wg-jeux a{flex:0 0 auto;padding:7px 11px;border-radius:999px;background:rgba(127,127,127,.14);color:inherit;text-decoration:none;white-space:nowrap}.wg-jeux a:hover{background:rgba(127,127,127,.24)}.wg-jeux a[aria-current]{background:rgba(127,127,127,.34)}@media (max-width:420px){.wg-jeux{justify-content:flex-start;gap:4px;padding-left:8px;padding-right:8px;font-size:13px;letter-spacing:-.1px}.wg-jeux a{padding:6px 8px}.wg-jeux b,.wg-jeux .wg-l{display:none}}@media (max-width:1000px){.wg-jeux{justify-content:flex-start}}</style>
+<main class="game">
+<header>
+  <h1>Sciences en jeu</h1>
+  <div class="top">
+    <span class="pill" aria-live="polite"><b>★</b> <span id="etoiles">0</span></span>
+    <button class="pill" type="button" id="profil">👤 Moi</button>
+    <button class="ico" type="button" id="son" aria-label="Son et voix" title="Son et voix">🔊</button>
+  </div>
+</header>
+<div class="seg niv" id="niveaux" role="group" aria-label="Classe"></div>
+<div id="zone"></div>
+<p class="si-gratuit" style="text-align:center;margin:16px 0 0"><button class="btn" type="button" data-offre>🔓 Voir la version complète</button></p>
+</main>
+
+<section class="info">
+<h2>Les sciences du CP et du CM1, en jeu</h2><p>Questionner le monde au CP, sciences et technologie au CM1 : chaque jeu pose 10 questions avec des images et des schémas, et explique la bonne réponse. Choisis la classe en haut : <a href="#cp" data-niv="CP">CP</a> ou <a href="#cm1" data-niv="CM1">CM1</a>.</p><h2>Au CP : questionner le monde</h2><ul><li>Vivant ou non vivant, les 5 sens.</li><li>Les saisons, les jours et les mois.</li><li>Les bébés des animaux et où vivent les animaux, les états de l'eau.</li></ul><h2>Au CM1 : sciences et technologie</h2><ul><li>L'eau : solide, liquide, gaz, fusion, évaporation.</li><li>Le système solaire, la Terre et la Lune.</li><li>Les chaînes alimentaires, la classification des animaux, le schéma de la plante, le corps humain.</li><li>Les circuits électriques : la lampe s'allume-t-elle ? Matériaux et mélanges.</li></ul><h2>Gratuit et version complète</h2><p>Gratuit : vivant ou non, les 5 sens, l'eau et le système solaire. La version complète ouvre tous les jeux, le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><h2>Questions des parents</h2><h3>Quelles sciences au CP ?</h3><p>On parle de « Questionner le monde » : le vivant, les 5 sens, l&#x27;eau, les saisons et le temps qui passe, les animaux et leurs petits.</p><h3>Quelles sciences au CM1 ?</h3><p>Les états de l&#x27;eau, le système solaire, les chaînes alimentaires, la classification des animaux, les besoins des plantes, le corps humain, l&#x27;électricité et les matériaux.</p><h3>Faut-il créer un compte ?</h3><p>Non. Les progrès restent sur l&#x27;appareil, sans inscription ni publicité.</p>
+<div class="links">
+<a href="https://maths.wagramconseil.fr/"><b>Maths en jeu</b><span>Compter, calculer, fractions et décimaux.</span></a>
+<a href="https://francais.wagramconseil.fr/"><b>Français en jeu</b><span>Lire au CP, conjugaison et grammaire au CM1.</span></a>
+<a href="https://anglais.wagramconseil.fr/"><b>Anglais en jeu</b><span>Écouter et apprendre les premiers mots.</span></a>
+<a href="https://dictee.wagramconseil.fr/"><b>Ma dictée</b><span>Des dictées lues à voix haute, du CP au CM2.</span></a>
+<a href="https://jeux.wagramconseil.fr/"><b>Tables Express</b><span>Les tables de multiplication en jeu.</span></a>
+<a href="https://geographie.wagramconseil.fr/"><b>La carte de France</b><span>Régions, fleuves et montagnes.</span></a>
+<a href="https://histoire.wagramconseil.fr/"><b>La frise d&#x27;histoire</b><span>Les dates du CM1 et du CM2.</span></a>
+</div>
+</section>
+<footer>Édité par <a href="https://wagramconseil.fr/">Wagram Conseil</a> · <a href="legal.html">Mentions légales, conditions de vente et confidentialité</a></footer>
+<script>window.WG_SITE = {"prod": "sciences", "prefixe": "SC", "titre": "Sciences en jeu, version complète", "liste": ["Tous les jeux du CP et du CM1 : saisons, animaux, schéma de la plante, chaînes alimentaires, corps humain, circuits électriques…", "Le contrôle noté sur 20, par classe", "Mes erreurs : on révise ce qui coince", "Un profil par enfant (jusqu'à 4)"]};</script>
+<script src="js/commun.js"></script>
+<script src="js/sciences.js"></script>
+<script src="js/moteur.js"></script>
+<script src="stats.js"></script>
+</body>
+</html>

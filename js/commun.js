@@ -1,0 +1,164 @@
+/* Commun aux jeux par matière (maths, français, anglais, sciences) : code d'accès, achat, profils, voix et sons.
+   Même fichier dans les dépôts wggaming/maths, francais, anglais et sciences : le garder identique partout.
+   Chaque site déclare avant ce fichier : window.WG_SITE = { prod, prefixe, titre, liste: [...] }.
+   Le paiement et la vérification des codes passent par le service de Ma dictée (Cloudflare Worker dictee-ia, dépôt wggaming/dictee).
+   Codes : MA = maths, LF = français, AN = anglais, SC = sciences, PA = Pass (tous les jeux). */
+(function () {
+  'use strict';
+  var SERVICE = 'https://dictee-ia.wagramconseil15.workers.dev';
+  var SITE = window.WG_SITE || { prod: 'maths', prefixe: 'MA', titre: 'Version complète', liste: [] };
+  var PRIX = { site: '4,99 €', pass: '14,99 €' };
+  var CONTACT = 'matthieu@wagramconseil.fr';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var track = function (n) { try { if (window.track) window.track(n); } catch (e) {} };
+
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem('wg-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('wg-' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* ---------- droits ---------- */
+  function prefixe() { var c = store.get('code', ''); return c ? String(c).slice(0, 2).toUpperCase() : ''; }
+  function droit() { var p = prefixe(); return p === 'PA' || p === SITE.prefixe; }
+  function appeler(action, donnees) {
+    return fetch(SERVICE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ action: action }, donnees)) })
+      .then(function (r) { return r.json(); }, function () { throw new Error('reseau'); })
+      .then(function (d) { if (!d || d.erreur) throw new Error(d && d.erreur || 'serveur'); return d; });
+  }
+  var MSG = { reseau: 'Pas de connexion. Réessaie dans un instant.', code: 'Ce code n\'est pas reconnu. Vérifie les lettres (O et 0, I et 1 n\'existent pas).', donnees: 'Indique ton prénom, ton nom et une adresse mail valide.', serveur: 'Le service ne répond pas. Réessaie dans une minute.' };
+  function msg(e) { return MSG[e && e.message] || MSG.serveur; }
+
+  /* ---------- fenêtres ---------- */
+  function modal(html, onClose) {
+    var m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div class="card"><button class="x" type="button" aria-label="Fermer">×</button>' + html + '</div>';
+    var close = function () { m.remove(); if (onClose) onClose(); };
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.classList.contains('x')) close(); });
+    document.body.appendChild(m); m.close = close; return m;
+  }
+
+  /* ---------- offre et achat (le prix n'apparaît qu'ici) ---------- */
+  function offre(raison, passDabord) {
+    track('offre-vue');
+    var unJeu = '<div class="offre"><h3>' + esc(SITE.titre) + ' · <span class="prix">' + PRIX.site + '</span></h3><ul>' + SITE.liste.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+      '<button class="btn main" type="button" data-p="' + SITE.prod + '">Débloquer pour ' + PRIX.site + ', à vie</button></div>';
+    var lePass = '<div class="offre pass"><h3>Pass tous les jeux · <span class="prix">' + PRIX.pass + '</span></h3><ul><li>Les versions complètes de <b>maths, français, anglais et sciences</b></li><li>La carte de France et la frise d\'histoire complètes</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Tables Express illimité, code envoyé par mail</li></ul>' +
+      '<form id="f-pass" hidden><label class="petit">Prénom et nom<input class="field" name="nom" autocomplete="name" required minlength="3"></label><label class="petit">Adresse mail (pour le code Tables Express)<input class="field" name="mail" type="email" autocomplete="email" required></label></form>' +
+      '<button class="btn gold" type="button" data-p="pass">Prendre le Pass : ' + PRIX.pass + ', à vie</button></div>';
+    var m = modal('<h2>' + esc(raison || 'Débloque toute la version complète') + '</h2>' + (passDabord ? lePass + unJeu : unJeu + lePass) +
+      '<p class="petit">Paiement unique et sécurisé par Mollie, sans abonnement ni publicité. Le code s\'affiche juste après le paiement. <a href="legal.html#cgv">Conditions de vente</a></p>' +
+      '<p class="err" id="a-err" hidden></p>' +
+      '<details><summary>J\'ai déjà un code</summary><input class="field" id="a-code" placeholder="' + SITE.prefixe + '-XXXXX-XXXXX" autocapitalize="characters" autocomplete="off"><button class="btn" type="button" id="a-ok">Valider le code</button></details>');
+    var err = function (t) { var e = $('#a-err', m); e.textContent = t; e.hidden = !t; };
+    m.querySelectorAll('[data-p]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = b.getAttribute('data-p'), extra = {};
+        if (p === 'pass') {
+          var f = $('#f-pass', m);
+          if (f.hidden) { f.hidden = false; b.textContent = 'Payer ' + PRIX.pass + ' avec Mollie'; f.querySelector('input').focus(); return; }
+          extra = { nom: f.nom.value.trim(), mail: f.mail.value.trim() };
+          if (extra.nom.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(extra.mail)) return err(MSG.donnees);
+        }
+        track('clic-achat-' + p); err(''); b.disabled = true; var t = b.textContent; b.textContent = 'Ouverture du paiement…';
+        appeler('acheter_jeu', Object.assign({ produit: p, page: '/' }, extra))
+          .then(function (r) { store.set('paiement', r.paiement); location.href = r.url; })
+          .catch(function (e) { b.disabled = false; b.textContent = t; err(msg(e)); });
+      });
+    });
+    $('#a-ok', m).addEventListener('click', function () { saisirCode($('#a-code', m).value, m, err); });
+    return m;
+  }
+  function saisirCode(v, m, err) {
+    var c = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!/^[A-Z]{2}[A-Z0-9]{10}$/.test(c)) return err('Ce code ne ressemble pas à un code de jeu (il commence par ' + SITE.prefixe + '- ou PA-).');
+    c = c.slice(0, 2) + '-' + c.slice(2, 7) + '-' + c.slice(7);
+    appeler('verifier', { code: c }).then(function (r) {
+      if (r.produit !== 'PA' && r.produit !== SITE.prefixe) return err('Ce code est valable, mais pour un autre jeu. Ici, il faut un code ' + SITE.prefixe + '- ou le Pass (PA-).');
+      store.set('code', c); track('code-ok'); m.close(); location.reload();
+    }).catch(function (e) { err(msg(e)); });
+  }
+  function retourAchat(essai) {
+    var id = store.get('paiement', '');
+    if (!id) return;
+    var m = $('.modal') || modal('<h2>Merci !</h2><p id="r-txt">Je vérifie le paiement…</p>');
+    appeler('retour', { paiement: id }).then(function (r) {
+      if (r.attente) { if (essai < 8) return setTimeout(function () { retourAchat(essai + 1); }, 4000); $('#r-txt', m).textContent = 'Le paiement est encore en cours. Recharge la page dans une minute.'; return; }
+      store.set('code', r.code); store.set('paiement', ''); track('achat-ok-' + r.produit);
+      history.replaceState(null, '', location.pathname);
+      m.querySelector('.card').innerHTML = '<h2>Merci ! Voici ton code ⭐</h2><p class="code-achat">' + esc(r.code) + '</p><p>Il est déjà enregistré sur cet appareil. <b>Note-le</b> pour l\'utiliser sur une autre tablette ou un autre téléphone.</p>' +
+        (r.produit === 'PA' ? '<p>Avec le Pass, ce même code ouvre tous nos jeux : maths, français, anglais, sciences, géographie, histoire et <a href="https://dictee.wagramconseil.fr/">Ma dictée</a>. Sur chaque site, touche « J\'ai déjà un code » une fois. Le code <a href="https://jeux.wagramconseil.fr/">Tables Express</a> arrive par mail dans quelques minutes.</p>' : '') +
+        '<div class="go"><button class="btn main" type="button" onclick="location.reload()">C\'est parti !</button></div>';
+    }).catch(function () { $('#r-txt', m).innerHTML = 'Je n\'arrive pas à vérifier le paiement. Écris à <a href="mailto:' + CONTACT + '">' + CONTACT + '</a> : tu recevras ton code.'; });
+  }
+
+  /* ---------- profils (jusqu'à 4 enfants, progrès séparés) ---------- */
+  function profils() { return store.get('profils', [{ id: 'p1', nom: 'Moi' }]); }
+  function profil() { var l = profils(), a = store.get('profil', 'p1'); return l.filter(function (p) { return p.id === a; })[0] || l[0]; }
+  function data(jeu) { return store.get(jeu + '-' + profil().id, { erreurs: {}, best: {}, notes: [] }); }
+  function save(jeu, d) { store.set(jeu + '-' + profil().id, d); }
+  function profilsUI(onChange) {
+    if (!droit()) return offre('Un profil par enfant, avec la version complète');
+    var l = profils();
+    var m = modal('<h2>Qui joue ?</h2><div class="profils">' + l.map(function (p) { return '<button class="btn' + (p.id === profil().id ? ' main' : '') + '" type="button" data-id="' + p.id + '">' + esc(p.nom) + '</button>'; }).join('') + '</div>' +
+      (l.length < 4 ? '<form id="np"><input class="field" name="n" maxlength="20" placeholder="Prénom d\'un autre enfant"><button class="btn" type="submit">Ajouter</button></form>' : '') +
+      '<p class="petit">Chaque enfant garde ses étoiles, ses notes et ses erreurs à réviser, sur cet appareil.</p>');
+    m.querySelectorAll('[data-id]').forEach(function (b) { b.addEventListener('click', function () { store.set('profil', b.getAttribute('data-id')); m.close(); onChange(); }); });
+    var f = $('#np', m); if (f) f.addEventListener('submit', function (e) {
+      e.preventDefault(); var n = f.n.value.trim(); if (!n) return;
+      var id = 'p' + Date.now().toString(36); l.push({ id: id, nom: n }); store.set('profils', l); store.set('profil', id); m.close(); onChange();
+    });
+  }
+
+  /* ---------- voix (français et anglais) et sons ---------- */
+  var son = store.get('son', true), AC = null, voix = {};
+  function chercherVoix() {
+    try {
+      var v = speechSynthesis.getVoices();
+      var fr = v.filter(function (x) { return /^fr/i.test(x.lang); }), en = v.filter(function (x) { return /^en/i.test(x.lang); });
+      voix.fr = fr.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || fr[0] || null;
+      voix.en = en.filter(function (x) { return /en[-_]GB/i.test(x.lang); })[0] || en.filter(function (x) { return /en[-_]US/i.test(x.lang); })[0] || en[0] || null;
+    } catch (e) {}
+  }
+  try { chercherVoix(); speechSynthesis.onvoiceschanged = chercherVoix; } catch (e) {}
+  /* dire(texte) en français ; dire(texte, 'en') en anglais ; dire([[texte,'fr'],[texte,'en']]) enchaîne. */
+  function dire(t, lang, vitesse) {
+    if (!son || !t) return;
+    try {
+      speechSynthesis.cancel();
+      var morceaux = Array.isArray(t) ? t : [[t, lang]];
+      morceaux.forEach(function (x) {
+        var en = x[1] === 'en', u = new SpeechSynthesisUtterance(x[0]);
+        u.lang = en ? 'en-GB' : 'fr-FR'; var vx = en ? voix.en : voix.fr; if (vx) { u.voice = vx; u.lang = vx.lang; }
+        u.rate = vitesse || (en ? .85 : .95); speechSynthesis.speak(u);
+      });
+    } catch (e) {}
+  }
+  function ton(seq) {
+    if (!son) return;
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime;
+      seq.forEach(function (s) { var o = AC.createOscillator(), g = AC.createGain(); o.type = s[3] || 'sine'; o.frequency.value = s[0]; g.gain.setValueAtTime(.0001, t + s[2]); g.gain.exponentialRampToValueAtTime(.18, t + s[2] + .02); g.gain.exponentialRampToValueAtTime(.0001, t + s[2] + s[1]); o.connect(g); g.connect(AC.destination); o.start(t + s[2]); o.stop(t + s[2] + s[1] + .05); });
+    } catch (e) {}
+  }
+  function setSon(v) { son = v; store.set('son', v); if (!v) try { speechSynthesis.cancel(); } catch (e) {} }
+  function confettis() {
+    var cols = ['#ffd166', '#ef476f', '#06c2ac', '#4d96ff', '#8ac926', '#ff8c42'];
+    for (var i = 0; i < 40; i++) { var c = document.createElement('i'); c.className = 'cf'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length]; c.style.animationDuration = (1.8 + Math.random() * 1.8) + 's'; c.style.animationDelay = Math.random() * .5 + 's'; document.body.appendChild(c); setTimeout(c.remove.bind(c), 4500); }
+  }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function mention(n) { return n >= 18 ? 'Excellent !' : n >= 15 ? 'Très bien !' : n >= 12 ? 'Bien joué !' : n >= 8 ? 'Encore un effort !' : 'Révise et réessaie !'; }
+
+  window.WG = {
+    site: SITE, store: store, droit: droit, offre: offre, modal: modal, esc: esc, track: track,
+    profil: profil, profilsUI: profilsUI, data: data, save: save,
+    dire: dire, son: function () { return son; }, setSon: setSon,
+    ok: function () { ton([[660, .18, 0], [880, .28, .12]]); }, non: function () { ton([[220, .25, 0, 'triangle']]); }, gagne: function () { ton([[523, .2, 0], [659, .2, .15], [784, .2, .3], [1047, .5, .45]]); },
+    confettis: confettis, shuffle: shuffle, mention: mention,
+    initAchat: function () {
+      if (/[?&]achat=1/.test(location.search)) return retourAchat(0);
+      /* ?offre=pass : arrivée depuis l'écran de fin des parties gratuites d'un autre jeu */
+      var o = location.search.match(/[?&]offre=(pass|site)/);
+      if (o) { history.replaceState(null, '', location.pathname + location.hash); if (!droit()) offre(o[1] === 'pass' ? 'Le Pass tous les jeux' : null, o[1] === 'pass'); }
+    }
+  };
+})();

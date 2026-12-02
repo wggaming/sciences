@@ -1,0 +1,266 @@
+/* Moteur des jeux par matière : accueil par niveau (ateliers), parties de 10 questions, contrôle noté sur 20, révision des erreurs.
+   Même fichier dans les dépôts wggaming/maths, francais, anglais et sciences : le garder identique partout.
+   Le contenu vient de window.MATIERE = { id, niveaux: ['CP', 'CM1'], ateliers: [...] } (fichier js/<matière>.js).
+   Atelier : { id, niv, titre, emoji, desc, gratuit, n, audio, lang, gen: function (R) { return question; } }
+   Question : { cle, vis (html), q (html), dit (texte lu, ou [[texte,'fr'],[texte,'en']]), choix: [{ t (html), v, dit }] ou ['a','b'],
+               rep (valeur juste), saisie ('nombre' ou 'decimal' : clavier à la place des choix), expl (html si erreur), cols } */
+(function () {
+  'use strict';
+  var M = window.MATIERE, W = window.WG, $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = W.esc;
+
+  /* ---------- aides au tirage, passées aux générateurs ---------- */
+  var R = {
+    ent: function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); },
+    un: function (l) { return l[Math.floor(Math.random() * l.length)]; },
+    mel: W.shuffle,
+    /* n valeurs distinctes de l (sans exclure) */
+    tirer: function (l, n, sauf) { return W.shuffle(l.filter(function (x) { return sauf === undefined || x !== sauf; })).slice(0, n); },
+    /* QCM : la bonne réponse + des leurres distincts, mélangés */
+    qcm: function (bonne, leurres, n) {
+      var vus = {}, l = [bonne];
+      vus[String(bonne)] = 1;
+      leurres.forEach(function (x) { if (l.length < (n || 4) && !vus[String(x)]) { vus[String(x)] = 1; l.push(x); } });
+      return W.shuffle(l);
+    },
+    nb: function (x) { return String(x).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' '); },
+    /* nombres en lettres (français, orthographe traditionnelle avec tirets) jusqu'à 999 999 999 */
+    lettres: lettres
+  };
+  function lettres(n) {
+    var U = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
+    var D = ['', '', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'soixante', 'quatre-vingt', 'quatre-vingt'];
+    function c99(n) {
+      if (n < 20) return U[n];
+      var d = Math.floor(n / 10), u = n % 10;
+      if (d === 7 || d === 9) return D[d] + (d === 7 && u === 1 ? ' et ' : '-') + U[10 + u];
+      if (d === 8) return u ? D[8] + '-' + U[u] : 'quatre-vingts';
+      return D[d] + (u === 1 ? ' et un' : u ? '-' + U[u] : '');
+    }
+    function c999(n, fin) {
+      var c = Math.floor(n / 100), r = n % 100, s = '';
+      if (c) s = (c > 1 ? U[c] + ' ' : '') + 'cent' + (c > 1 && !r && fin ? 's' : '');
+      if (r) s += (s ? ' ' : '') + (r === 80 && !fin ? 'quatre-vingt' : c99(r));
+      return s;
+    }
+    if (n === 0) return 'zéro';
+    var mi = Math.floor(n / 1e6), k = Math.floor(n / 1000) % 1000, r = n % 1000, out = [];
+    if (mi) out.push(c999(mi, true) + ' million' + (mi > 1 ? 's' : ''));
+    if (k) out.push(k === 1 ? 'mille' : c999(k, false) + ' mille');
+    if (r) out.push(c999(r, true));
+    return out.join(' ');
+  }
+
+  /* ---------- état ---------- */
+  var S = { niv: null, at: null, q: [], i: 0, score: 0, rate: [], fini: false, mode: 'atelier' };
+  var zone = $('#zone');
+  function ateliers(niv) { return M.ateliers.filter(function (a) { return a.niv === niv; }); }
+  function parId(id) { return M.ateliers.filter(function (a) { return a.id === id; })[0]; }
+  function libre(a) { return a.gratuit || W.droit(); }
+  function D() { return W.data(M.id); }
+  function etoiles(sc, n) { var r = sc / n; return r >= .95 ? 3 : r >= .75 ? 2 : r >= .5 ? 1 : 0; }
+  function majEtoiles() {
+    var d = D(), t = 0; Object.keys(d.best || {}).forEach(function (k) { t += d.best[k] || 0; });
+    $('#etoiles').textContent = t;
+    $('#profil').textContent = '👤 ' + W.profil().nom;
+  }
+  function choixNorm(q) {
+    return (q.choix || []).map(function (c) { return typeof c === 'object' ? c : { t: esc(c), v: c }; });
+  }
+  function texte(h) { var d = document.createElement('div'); d.innerHTML = h; return d.textContent; }
+  function fabriquer(a, n) {
+    var l = [], vus = {}, essais = 0;
+    while (l.length < n && essais++ < n * 30) {
+      var q = a.gen(R); q.at = a.id;
+      if (!q.cle) q.cle = texte(q.q || '') + '|' + String(q.rep);
+      if (vus[q.cle] && essais < n * 25) continue;
+      vus[q.cle] = 1; l.push(q);
+    }
+    return l;
+  }
+
+  /* ---------- accueil ---------- */
+  function niveau(n) {
+    S.niv = n; W.store.set('niv-' + M.id, n);
+    document.querySelectorAll('#niveaux button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-n') === n); });
+    if (location.hash.slice(1) !== n.toLowerCase()) history.replaceState(null, '', '#' + n.toLowerCase());
+    accueil();
+  }
+  function accueil() {
+    S.at = null; S.mode = 'accueil'; W.store.set('dernier', null);
+    try { speechSynthesis.cancel(); } catch (e) {}
+    document.body.classList.remove('en-jeu');
+    var d = D(), plein = W.droit(), nErr = Object.keys(d.erreurs || {}).filter(function (k) { var q = d.erreurs[k]; var a = parId(q.at); return a && a.niv === S.niv; }).length;
+    var html = '<div class="ateliers">' + ateliers(S.niv).map(function (a) {
+      var e = d.best[a.id] || 0;
+      return '<button class="atelier' + (libre(a) ? '' : ' ferme') + '" type="button" data-a="' + a.id + '"><span class="em" aria-hidden="true">' + a.emoji + '</span><b>' + esc(a.titre) + '</b><span class="desc">' + esc(a.desc) + '</span>' +
+        '<span class="st" aria-label="' + e + ' étoiles sur 3">' + (libre(a) ? '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i>' : '🔒') + '</span></button>';
+    }).join('') +
+      '<button class="atelier special' + (plein ? '' : ' ferme') + '" type="button" data-a="controle"><span class="em" aria-hidden="true">📝</span><b>Contrôle</b><span class="desc">20 questions de tout le ' + S.niv + ', noté sur 20</span><span class="st">' + (plein ? '' : '🔒') + '</span></button>' +
+      '<button class="atelier special' + (plein ? '' : ' ferme') + '" type="button" data-a="erreurs"><span class="em" aria-hidden="true">🔁</span><b>Mes erreurs</b><span class="desc">' + (plein ? (nErr ? nErr + ' à revoir' : 'Rien à revoir pour l\'instant') : 'On révise ce qui coince') + '</span><span class="st">' + (plein ? '' : '🔒') + '</span></button>' +
+      '</div>';
+    zone.innerHTML = html;
+    zone.querySelectorAll('[data-a]').forEach(function (b) { b.addEventListener('click', function () { lancer(b.getAttribute('data-a')); }); });
+    majEtoiles();
+    var si = document.querySelectorAll('.si-gratuit'); si.forEach(function (x) { x.hidden = plein; });
+  }
+
+  /* ---------- parties ---------- */
+  function lancer(id) {
+    var plein = W.droit();
+    if (id === 'controle' || id === 'erreurs') {
+      if (!plein) return W.offre(id === 'controle' ? 'Le contrôle noté sur 20 fait partie de la version complète' : 'La révision des erreurs fait partie de la version complète');
+      var l;
+      if (id === 'controle') {
+        var at = ateliers(S.niv); l = [];
+        var tours = 0; while (l.length < 20 && tours++ < 10) W.shuffle(at).forEach(function (a) { if (l.length < 20) l = l.concat(fabriquer(a, 1)); });
+        l = W.shuffle(l).slice(0, 20);
+      } else {
+        var d = D(); l = Object.keys(d.erreurs || {}).map(function (k) { return d.erreurs[k]; }).filter(function (q) { var a = parId(q.at); return a && a.niv === S.niv; });
+        if (!l.length) { W.modal('<h2>Bravo 🎉</h2><p>Aucune erreur à revoir au ' + S.niv + '. Joue un atelier : les questions ratées viendront ici.</p>'); return; }
+        l = W.shuffle(l).slice(0, 10);
+      }
+      return partie({ id: id, titre: id === 'controle' ? 'Contrôle du ' + S.niv : 'Mes erreurs', emoji: id === 'controle' ? '📝' : '🔁' }, l, id);
+    }
+    var a = parId(id);
+    if (!libre(a)) { W.track('verrou-' + a.id); return W.offre('« ' + a.titre + ' » fait partie de la version complète'); }
+    W.track('atelier-' + a.id);
+    partie(a, fabriquer(a, a.n || 10), 'atelier');
+  }
+  function partie(a, l, mode) {
+    S.at = a; S.q = l; S.i = 0; S.score = 0; S.rate = []; S.mode = mode;
+    document.body.classList.add('en-jeu');
+    zone.innerHTML = '<div class="jeu"><div class="barre"><button class="btn retour" type="button" id="retour" aria-label="Retour aux ateliers">←</button><b class="titre">' + a.emoji + ' ' + esc(a.titre) + '</b><span class="pill" id="compte"></span></div>' +
+      '<div class="prog"><i id="prog"></i></div><div id="carte"></div></div>';
+    $('#retour').addEventListener('click', accueil);
+    window.scrollTo(0, Math.max(0, zone.getBoundingClientRect().top + window.scrollY - 60));
+    question();
+  }
+  function atelierDe(q) { return parId(q.at) || {}; }
+  function lire(q) {
+    var a = atelierDe(q);
+    var t = q.dit !== undefined ? q.dit : (a.audio ? texte(q.q || '') : null);
+    if (t) W.dire(t, a.lang === 'en' && !Array.isArray(t) ? 'en' : 'fr');
+  }
+  function question() {
+    var q = S.q[S.i], a = atelierDe(q), ch = choixNorm(q);
+    $('#compte').textContent = (S.i + 1) + ' / ' + S.q.length;
+    $('#prog').style.width = (S.i / S.q.length * 100) + '%';
+    var peutLire = q.dit !== undefined || a.audio;
+    var html = (q.vis ? '<div class="vis">' + q.vis + '</div>' : '') +
+      '<div class="ask"><p id="q">' + (q.q || '') + '</p>' + (peutLire ? '<button class="ico" type="button" id="redire" aria-label="Écouter" title="Écouter">🔊</button>' : '') + '</div>';
+    if (q.saisie) {
+      html += '<div class="saisie"><output id="val" aria-live="polite">&nbsp;</output><div class="pave">' +
+        [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button class="btn" type="button" data-k="' + n + '">' + n + '</button>'; }).join('') +
+        (q.saisie === 'decimal' ? '<button class="btn" type="button" data-k=",">,</button>' : '<button class="btn" type="button" data-k="c" aria-label="Effacer">⌫</button>') +
+        '<button class="btn" type="button" data-k="0">0</button>' +
+        (q.saisie === 'decimal' ? '<button class="btn" type="button" data-k="c" aria-label="Effacer">⌫</button>' : '<button class="btn main" type="button" data-k="ok">OK</button>') +
+        '</div>' + (q.saisie === 'decimal' ? '<button class="btn main valider" type="button" data-k="ok">Valider</button>' : '') + '</div>';
+    } else {
+      var grand = ch.every(function (c) { return texte(c.t).length <= 3; });
+      html += '<div class="qcm c' + (q.cols || (ch.length === 3 && grand ? 3 : 2)) + (grand ? ' grand' : '') + '">' + ch.map(function (c, i) { return '<button class="btn" type="button" data-i="' + i + '">' + c.t + '</button>'; }).join('') + '</div>';
+    }
+    html += '<div id="aide" hidden></div>';
+    $('#carte').innerHTML = html;
+    if (peutLire) { $('#redire').addEventListener('click', function () { lire(q); }); setTimeout(function () { if (S.q[S.i] === q) lire(q); }, 250); }
+    if (q.saisie) {
+      var v = '';
+      var aff = function () { $('#val').textContent = v || ' '; };
+      var touche = function (k) {
+        if (S.fini) return;
+        if (k === 'c') v = v.slice(0, -1);
+        else if (k === 'ok') { if (v) repondre(v.replace(',', '.'), null); return; }
+        else if (k === ',' ) { if (v.indexOf(',') < 0) v = (v || '0') + ','; }
+        else if (v.length < 9) v += k;
+        aff();
+      };
+      $('#carte').querySelectorAll('[data-k]').forEach(function (b) { b.addEventListener('click', function () { touche(b.getAttribute('data-k')); }); });
+      S.clavier = function (e) {
+        if (/^[0-9]$/.test(e.key)) touche(e.key); else if (e.key === ',' || e.key === '.') touche(q.saisie === 'decimal' ? ',' : ''); else if (e.key === 'Backspace') touche('c'); else if (e.key === 'Enter') touche('ok');
+      };
+    } else {
+      S.clavier = null;
+      $('#carte').querySelectorAll('[data-i]').forEach(function (b) { b.addEventListener('click', function () { var c = ch[+b.getAttribute('data-i')]; if (a.lang === 'en' && c.dit && q.ecouteChoix) W.dire(c.dit, 'en'); repondre(c.v, b); }); });
+    }
+    S.fini = false;
+  }
+  function egal(x, y) {
+    if (typeof y === 'number' || /^-?\d+([.,]\d+)?$/.test(String(y))) return Math.abs(parseFloat(String(x).replace(',', '.')) - parseFloat(String(y).replace(',', '.'))) < 1e-9;
+    return String(x) === String(y);
+  }
+  function repondre(v, b) {
+    if (S.fini) return; S.fini = true;
+    var q = S.q[S.i], a = atelierDe(q), juste = egal(v, q.rep), d = D();
+    if (q.saisie) $('#val').classList.add(juste ? 'ok' : 'ko');
+    else {
+      $('#carte').querySelectorAll('[data-i]').forEach(function (x) { var c = choixNorm(q)[+x.getAttribute('data-i')]; if (egal(c.v, q.rep)) x.classList.add('ok'); x.disabled = true; });
+      if (!juste && b) b.classList.add('ko');
+    }
+    if (juste) {
+      S.score++; W.ok();
+      if (d.erreurs && d.erreurs[q.cle]) { delete d.erreurs[q.cle]; W.save(M.id, d); }
+      setTimeout(suivante, 900);
+    } else {
+      W.non(); S.rate.push(q);
+      d.erreurs = d.erreurs || {}; d.erreurs[q.cle] = q; W.save(M.id, d);
+      var bonne = choixNorm(q).filter(function (c) { return egal(c.v, q.rep); })[0];
+      var bonneTxt = bonne ? bonne.t : esc(R.nb(q.rep));
+      $('#aide').innerHTML = '<p class="corr">La bonne réponse : <b>' + bonneTxt + '</b></p>' + (q.expl ? '<p class="expl">' + q.expl + '</p>' : '') + '<button class="btn main" type="button" id="suite">Continuer →</button>';
+      $('#aide').hidden = false;
+      var dit = bonne && bonne.dit ? bonne.dit : texte(bonneTxt);
+      if (a.audio || a.lang === 'en') W.dire(a.lang === 'en' ? [['La bonne réponse :', 'fr'], [dit, 'en']] : 'La bonne réponse : ' + dit);
+      $('#suite').addEventListener('click', suivante);
+      $('#suite').focus({ preventScroll: true });
+    }
+  }
+  function suivante() {
+    S.i++;
+    if (S.i < S.q.length) return question();
+    fin();
+  }
+  function fin() {
+    S.clavier = null;
+    var a = S.at, n = S.q.length, sc = S.score, d = D(), plein = W.droit(), e = etoiles(sc, n);
+    $('#prog').style.width = '100%';
+    var note = S.mode === 'controle' ? Math.round(sc / n * 20) : null;
+    if (S.mode === 'atelier') { d.best = d.best || {}; if (e > (d.best[a.id] || 0)) d.best[a.id] = e; }
+    if (note !== null) { d.notes = (d.notes || []).concat([{ niv: S.niv, note: note, date: Date.now() }]).slice(-20); }
+    W.save(M.id, d); majEtoiles();
+    if (e >= 2 || (note !== null && note >= 15)) { W.gagne(); W.confettis(); }
+    W.track('fin-' + (S.mode === 'atelier' ? a.id : S.mode) + '-' + sc);
+    var titre = note !== null ? W.mention(note) : e === 3 ? 'Parfait !' : e === 2 ? 'Très bien !' : e === 1 ? 'Bien joué !' : 'On recommence ?';
+    var gratuitFini = !plein && S.mode === 'atelier';
+    var nb = M.ateliers.length;
+    $('#carte').innerHTML = '<div class="card fin"><h2>' + titre + '</h2><p class="note">' + (note !== null ? note + ' / 20' : sc + ' / ' + n) + '</p>' +
+      (S.mode === 'atelier' ? '<p class="st gros">' + '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i></p>' : '') +
+      (S.rate.length ? '<details class="revoir"><summary>Revoir mes erreurs (' + S.rate.length + ')</summary><ul>' + S.rate.map(function (q) { var b = choixNorm(q).filter(function (c) { return egal(c.v, q.rep); })[0]; return '<li>' + (q.q ? texte(q.q) + ' ' : '') + '→ <b>' + (b ? b.t : esc(R.nb(q.rep))) + '</b></li>'; }).join('') + '</ul></details>' : '') +
+      '<div class="go"><button class="btn main" type="button" id="encore">Rejouer</button><button class="btn" type="button" id="menu">Autres jeux</button></div>' +
+      (gratuitFini ? '<div class="apres"><p>Tu as aimé ? La version complète ouvre les <b>' + nb + ' jeux</b> du CP et du CM1, le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><p class="petit">' + esc(W.site.titre) + ' : 4,99 € à vie, ou le Pass tous les jeux à 14,99 €.</p><button class="btn gold" type="button" id="voir-offre">Voir la version complète</button></div>' : '') +
+      '</div>';
+    $('#encore').addEventListener('click', function () { if (S.mode === 'atelier') lancer(a.id); else lancer(S.mode); });
+    $('#menu').addEventListener('click', accueil);
+    var vo = $('#voir-offre'); if (vo) vo.addEventListener('click', function () { W.track('fin-offre'); W.offre(); });
+  }
+
+  /* ---------- démarrage ---------- */
+  document.addEventListener('keydown', function (e) { if (S.clavier && !$('.modal')) S.clavier(e); });
+  $('#niveaux').innerHTML = M.niveaux.map(function (n) { return '<button type="button" data-n="' + n + '">' + n + '</button>'; }).join('');
+  $('#niveaux').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { niveau(b.getAttribute('data-n')); }); });
+  var son = $('#son'); son.setAttribute('aria-pressed', W.son()); son.textContent = W.son() ? '🔊' : '🔇';
+  son.addEventListener('click', function () { W.setSon(!W.son()); son.setAttribute('aria-pressed', W.son()); son.textContent = W.son() ? '🔊' : '🔇'; });
+  $('#profil').addEventListener('click', function () { W.profilsUI(function () { accueil(); }); });
+  document.querySelectorAll('[data-offre]').forEach(function (b) { b.addEventListener('click', function () { W.offre(); }); });
+  var h = location.hash.slice(1).toUpperCase(), n0 = M.niveaux.indexOf(h) >= 0 ? h : W.store.get('niv-' + M.id, M.niveaux[0]);
+  niveau(M.niveaux.indexOf(n0) >= 0 ? n0 : M.niveaux[0]);
+  document.querySelectorAll('a[data-niv]').forEach(function (x) { x.addEventListener('click', function (e) { e.preventDefault(); niveau(x.getAttribute('data-niv')); $('#niveaux').scrollIntoView({ behavior: 'smooth' }); }); });
+  W.initAchat();
+  window.__moteur = { etat: function () { return S; }, R: R, M: M, lancer: lancer, accueil: accueil, niveau: niveau,
+    /* pour les tests : la question en cours et l'indice de la bonne réponse */
+    aide: function () { var q = S.q[S.i]; if (!q || S.mode === 'accueil') return null; var ch = choixNorm(q), idx = -1; ch.forEach(function (c, i) { if (egal(c.v, q.rep)) idx = i; }); return { saisie: q.saisie || null, rep: String(q.rep).replace('.', ','), idx: idx, n: ch.length }; },
+    /* pour les tests : vérifie qu'un atelier fabrique des questions justes (bonne réponse présente, choix distincts) */
+    verifier: function (id, n) { var a = parId(id), pb = []; for (var k = 0; k < (n || 200); k++) { var q = a.gen(R), ch = choixNorm(q), vus = {}, txt = {};
+      if (q.saisie) { if (!/^-?\d+(\.\d+)?$/.test(String(q.rep))) pb.push('saisie non numérique ' + q.rep); continue; }
+      if (ch.length < 2) pb.push('moins de 2 choix'); var bon = ch.filter(function (c) { return egal(c.v, q.rep); }).length; if (bon !== 1) pb.push(bon + ' bonnes réponses : ' + texte(q.q || '') + ' / ' + q.rep + ' / ' + ch.map(function (c) { return c.v; }).join('|'));
+      ch.forEach(function (c) { if (vus[String(c.v)] || txt[texte(c.t)]) pb.push('choix en double : ' + texte(c.t) + ' dans ' + texte(q.q || '')); vus[String(c.v)] = 1; txt[texte(c.t)] = 1; }); }
+      return pb.slice(0, 5); } };
+})();

@@ -1,0 +1,18 @@
+# Sciences en jeu, du CP au CM1 (sciences.wagramconseil.fr)
+
+Site statique (GitHub Pages, branche `main` = production). Jeux du CP et du CM1 par ateliers : parties de 10 questions, étoiles, contrôle noté sur 20, révision des erreurs, profils (jusqu'à 4 enfants). Gratuit : les ateliers marqués `gratuit: true`. Version complète 4,99 € (code SC-) ; Pass tous les jeux 14,99 € (code PA-).
+
+| Je veux changer… | Fichier |
+| --- | --- |
+| Les questions, les ateliers, ce qui est gratuit | `js/sciences.js` |
+| Le déroulé des parties (accueil, contrôle, erreurs, écran de fin) | `js/moteur.js` (identique dans maths, francais, anglais, sciences) |
+| Le prix affiché, l'offre, le code d'accès, les profils, la voix | `js/commun.js` (identique dans les 4 dépôts) |
+| Le texte de la page, la liste de l'offre | `index.html` (`window.WG_SITE`) |
+| Les couleurs | `jeux.css` (identique dans les 4 dépôts) |
+| Mentions légales, CGV | `legal.html` |
+
+Les 4 sites sont fabriqués par le même script (`build.py`, dossier de travail de Romulus) : modifier le fichier commun puis le recopier dans les 4 dépôts.
+Prix discrets (consigne de Matthieu) : aucun prix sur la page ; il n'apparaît qu'à la fin d'une partie gratuite et dans la fenêtre d'offre.
+Paiement et codes : Worker Cloudflare `dictee-ia` (dépôt wggaming/dictee, actions `acheter_jeu` avec `produit: 'sciences'`, `retour`, `verifier`). Le code est enregistré dans le navigateur, par site.
+Statistiques : GoatCounter, chemins et événements préfixés `sciences`.
+Tests : `python3 -m http.server 8080` puis `node test/test.mjs sciences` (390 px, paiement simulé).

@@ -1,0 +1,90 @@
+// Parcours complet à 390 px : chaque atelier gratuit, verrou, écran de fin avec l'offre, puis version complète (tous les ateliers, contrôle, erreurs).
+// Usage : python3 -m http.server 8080 (dans le dossier du site) puis node test/test.mjs <site>
+import { createRequire } from 'module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const PORT = process.env.PORT || 8080, site = process.argv[2], PREF = { maths: 'MA', francais: 'LF', anglais: 'AN', sciences: 'SC' }[site];
+const b = await chromium.launch(), errs = [], out = process.env.OUT || '/tmp';
+async function page(code) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true }), p = await ctx.newPage();
+  p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|net::/.test(m.text())) errs.push(m.text()); });
+  await p.route(/gc\.zgo\.at|goatcounter|fonts\.g/, r => r.abort());
+  await p.route(/workers\.dev/, r => { const d = JSON.parse(r.request().postData() || '{}'); r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(d.action === 'verifier' ? { ok: true, produit: d.code.slice(0, 2) } : d.action === 'acheter_jeu' ? { url: 'http://localhost:' + PORT + '/?achat=1', paiement: 'tr_test' } : d.action === 'retour' ? { code: PREF + '-AAAAA-BBBBB', produit: PREF } : { erreur: 'serveur' }) }); });
+  if (code) await p.addInitScript(c => localStorage.setItem('wg-code', JSON.stringify(c)), code);
+  await p.goto('http://localhost:' + PORT + '/'); return p;
+}
+const large = p => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1 ? document.documentElement.scrollWidth : 0);
+async function repondre(p, juste) {
+  const a = await p.evaluate(() => window.__moteur.aide());
+  if (a.saisie) {
+    const v = juste ? a.rep : (a.rep === '7' ? '8' : '7');
+    for (const k of v) await p.click(`.saisie [data-k="${k === ',' ? ',' : k}"]`);
+    await p.click('.saisie [data-k="ok"]');
+  } else {
+    const i = juste ? a.idx : (a.idx + 1) % a.n;
+    await p.click(`.qcm [data-i="${i}"]`);
+  }
+  if (juste) await p.waitForTimeout(1000); else { await p.waitForSelector('#suite'); const w = await large(p); if (w) errs.push('débordement ' + w); await p.click('#suite'); await p.waitForTimeout(150); }
+}
+async function partie(p, id, fautes = []) {
+  await p.click(`[data-a="${id}"]`);
+  const n = await p.evaluate(() => window.__moteur.etat().q.length);
+  for (let i = 0; i < n; i++) await repondre(p, !fautes.includes(i));
+  const note = await p.textContent('.card.fin .note');
+  return { n, note };
+}
+let p = await page();
+const M = await p.evaluate(() => window.__moteur.M.ateliers.map(a => ({ id: a.id, niv: a.niv, gratuit: !!a.gratuit })));
+// 1. les générateurs : bonne réponse présente une seule fois, pas de choix en double
+for (const a of M) { const pb = await p.evaluate(id => window.__moteur.verifier(id, 300), a.id); if (pb.length) errs.push(a.id + ' : ' + pb.join(' ; ')); }
+console.log(M.length, 'ateliers vérifiés');
+// 2. gratuit : chaque atelier gratuit, une partie sans faute + écran de fin avec l'offre
+for (const niv of ['CP', 'CM1']) {
+  await p.click(`#niveaux [data-n="${niv}"]`);
+  if (niv === 'CP') await p.screenshot({ path: `${out}/${site}-accueil-cp.png` });
+  for (const a of M.filter(x => x.niv === niv && x.gratuit)) {
+    const r = await partie(p, a.id, [2]);
+    if (r.note !== `${r.n - 1} / ${r.n}`) errs.push(`${a.id} note ${r.note}`);
+    if (!(await p.isVisible('#voir-offre'))) errs.push(`${a.id} : pas d'offre en fin de partie gratuite`);
+    const w = await large(p); if (w) errs.push(`${a.id} débordement ${w}`);
+    await p.click('#menu');
+  }
+  const ferme = M.find(x => x.niv === niv && !x.gratuit);
+  await p.click(`[data-a="${ferme.id}"]`);
+  if (!(await p.isVisible('.modal .offre.pass'))) errs.push('pas d\'offre sur atelier verrouillé ' + ferme.id);
+  await p.click('.modal .x');
+}
+// prix : absent de la page d'accueil, présent dans l'offre
+const txt = await p.evaluate(() => document.body.innerText);
+if (/€/.test(txt)) errs.push('prix visible sur l\'accueil');
+// achat simulé : retour avec code
+await p.click('[data-offre]'); await p.click(`.modal [data-p="${site}"]`); await p.waitForTimeout(1500);
+const code = await p.evaluate(() => localStorage.getItem('wg-code'));
+if (!code || !code.includes(PREF)) errs.push('achat simulé : pas de code ' + code);
+// 3. version complète : chaque atelier, contrôle, erreurs
+p = await page('PA-AAAAA-BBBBB');
+for (const niv of ['CP', 'CM1']) {
+  await p.click(`#niveaux [data-n="${niv}"]`);
+  for (const a of M.filter(x => x.niv === niv)) {
+    const r = await partie(p, a.id, a.id.length % 3 ? [] : [0]);
+    if (!/\d+ \/ \d+/.test(r.note)) errs.push(a.id + ' note ' + r.note);
+    if (await p.isVisible('#voir-offre')) errs.push('offre affichée avec le Pass');
+    await p.screenshot({ path: `${out}/${site}-${a.id}-fin.png` });
+    await p.click('#menu');
+  }
+  const r = await partie(p, 'controle', [3, 9]);
+  if (r.note !== '18 / 20') errs.push(niv + ' contrôle ' + r.note);
+  await p.click('#menu');
+  const nErr = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('wg-' + window.__moteur.M.id + '-p1')).erreurs).length);
+  if (!nErr) errs.push('aucune erreur enregistrée');
+  await p.click('[data-a="erreurs"]');
+  const n = await p.evaluate(() => window.__moteur.etat().q.length);
+  for (let i = 0; i < n; i++) await repondre(p, true);
+  await p.click('#menu');
+}
+// captures d'une question de chaque atelier
+p = await page('PA-AAAAA-BBBBB');
+for (const niv of ['CP', 'CM1']) {
+  await p.click(`#niveaux [data-n="${niv}"]`);
+  for (const a of M.filter(x => x.niv === niv)) { await p.click(`[data-a="${a.id}"]`); await p.waitForTimeout(150); await p.screenshot({ path: `${out}/${site}-${a.id}.png` }); const w = await large(p); if (w) errs.push(`${a.id} débordement ${w}`); await p.click('#retour'); }
+}
+console.log('ERREURS', errs.length, errs.slice(0, 30)); await b.close(); if (errs.length) process.exit(1);
