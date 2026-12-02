@@ -4,11 +4,13 @@ import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const PORT = process.env.PORT || 8080, site = process.argv[2], PREF = { maths: 'MA', francais: 'LF', anglais: 'AN', sciences: 'SC' }[site];
 const b = await chromium.launch(), errs = [], out = process.env.OUT || '/tmp';
+let achete = '';
+const PFX = { pass: 'PA', classe_cp: 'CP', classe_ce1: 'C1', classe_ce2: 'C2', classe_cm1: 'M1', classe_cm2: 'M2' };
 async function page(code) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true }), p = await ctx.newPage();
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|net::/.test(m.text())) errs.push(m.text()); });
   await p.route(/gc\.zgo\.at|goatcounter|fonts\.g/, r => r.abort());
-  await p.route(/workers\.dev/, r => { const d = JSON.parse(r.request().postData() || '{}'); r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(d.action === 'verifier' ? { ok: true, produit: d.code.slice(0, 2) } : d.action === 'acheter_jeu' ? { url: 'http://localhost:' + PORT + '/?achat=1', paiement: 'tr_test' } : d.action === 'retour' ? { code: PREF + '-AAAAA-BBBBB', produit: PREF } : { erreur: 'serveur' }) }); });
+  await p.route(/workers\.dev/, r => { const d = JSON.parse(r.request().postData() || '{}'); r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(d.action === 'verifier' ? { ok: true, produit: d.code.slice(0, 2) } : d.action === 'acheter_jeu' ? (achete = d.produit, { url: 'http://localhost:' + PORT + '/?achat=1', paiement: 'tr_test' }) : d.action === 'retour' ? { code: PFX[achete] + '-AAAAA-BBBBB', produit: PFX[achete] } : { erreur: 'serveur' }) }); });
   if (code) await p.addInitScript(c => { localStorage.setItem('wg-code', JSON.stringify(c)); localStorage.setItem('wg-c-wg_maitre', JSON.stringify('maitre')); }, code);
   await p.goto('http://localhost:' + PORT + '/'); return p;
 }
@@ -69,9 +71,18 @@ for (const niv of NIV) {
 const txt = await p.evaluate(() => document.body.innerText);
 if (/€/.test(txt)) errs.push('prix visible sur l\'accueil');
 // achat simulé : retour avec code
-await p.click('[data-offre]'); await p.click(`.modal [data-p="${site}"]`); await p.waitForTimeout(1500);
-const code = await p.evaluate(() => localStorage.getItem('wg-code'));
-if (!code || !code.includes(PREF)) errs.push('achat simulé : pas de code ' + code);
+// grille du 02/12/2026 : Pass famille en premier, puis Pass de la classe affichée ; plus de matière seule
+await p.click('[data-offre]');
+const ordre = await p.evaluate(() => [...document.querySelectorAll('.modal [data-p]')].map(x => x.getAttribute('data-p')));
+if (ordre[0] !== 'pass' || !/^classe_/.test(ordre[1] || '') || ordre.length !== 2) errs.push('offre : ordre inattendu ' + ordre);
+const niv = await p.evaluate(() => document.querySelector('#niveaux [aria-pressed="true"]').getAttribute('data-n'));
+if (ordre[1] !== 'classe_' + niv.toLowerCase()) errs.push('offre : Pass classe ' + ordre[1] + ' pour l\'onglet ' + niv);
+await p.click(`.modal [data-p="${ordre[1]}"]`); await p.waitForTimeout(1500);
+const code = await p.evaluate(() => localStorage.getItem('wg-codes'));
+if (!code || !code.includes(PFX[ordre[1]] + '-')) errs.push('achat simulé : pas de code ' + code);
+if (!(await p.evaluate(() => WG.droit()))) errs.push('Pass classe : la classe achetée reste fermée');
+const autre = NIV.find(n => n !== niv); await p.evaluate(n => document.querySelector(`#niveaux [data-n="${n}"]`).click(), autre);
+if (await p.evaluate(() => WG.droit())) errs.push('Pass classe : ouvre aussi ' + autre);
 // 3. version complète : chaque atelier, contrôle, erreurs
 p = await page('PA-AAAAA-BBBBB');
 for (const niv of NIV) {

@@ -2,12 +2,14 @@
    Même fichier dans les dépôts wggaming/maths, francais, anglais et sciences : le garder identique partout.
    Chaque site déclare avant ce fichier : window.WG_SITE = { prod, prefixe, titre, liste: [...] }.
    Le paiement et la vérification des codes passent par le service de Ma dictée (Cloudflare Worker dictee-ia, dépôt wggaming/dictee).
-   Codes : MA = maths, LF = français, AN = anglais, SC = sciences, PA = Pass (tous les jeux). */
+   Codes : PA = Pass famille (tout, toutes les classes) ; CP, C1, C2, M1, M2 = Pass classe (les 4 matières d'une classe) ;
+   MA, LF, AN, SC = matière seule (plus vendue, reste valable). Les codes sont aussi gardés dans le cookie de domaine wg_codes : un code saisi sur un site vaut sur les 4. */
 (function () {
   'use strict';
   var SERVICE = 'https://dictee-ia.wagramconseil15.workers.dev';
   var SITE = window.WG_SITE || { prod: 'maths', prefixe: 'MA', titre: 'Version complète', liste: [] };
-  var PRIX = { site: '4,99 €', pass: '14,99 €' };
+  var PRIX = { classe: '9,99 €', pass: '19,99 €' };
+  var CLASSES = { CP: 'CP', C1: 'CE1', C2: 'CE2', M1: 'CM1', M2: 'CM2' }; // préfixe du Pass classe -> classe (cookie wg_classe)
   var CONTACT = 'matthieu@wagramconseil.fr';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -19,8 +21,20 @@
   };
 
   /* ---------- droits ---------- */
-  function prefixe() { var c = store.get('code', ''); return c ? String(c).slice(0, 2).toUpperCase() : ''; }
-  function droit() { var p = prefixe(); return p === 'PA' || p === SITE.prefixe; }
+  function codes() {
+    var l = [].concat(store.get('codes', []), store.get('code', '') || [], (lireCookie('wg_codes') || '').split('.'));
+    return l.filter(function (c, i) { return c && l.indexOf(c) === i; });
+  }
+  function ajouterCode(c) {
+    var l = codes(); if (l.indexOf(c) < 0) l.push(c);
+    store.set('codes', l); store.set('code', c); poserCookie('wg_codes', l.join('.'));
+  }
+  function classe() { return reglage('wg_classe'); }
+  /* Ouvre la version complète : Pass famille, code de la matière, ou Pass de la classe affichée (onglet = cookie wg_classe). */
+  function droit() {
+    var cl = classe();
+    return codes().some(function (c) { var p = String(c).slice(0, 2).toUpperCase(); return p === 'PA' || p === SITE.prefixe || (CLASSES[p] && CLASSES[p] === cl); });
+  }
   function appeler(action, donnees) {
     return fetch(SERVICE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ action: action }, donnees)) })
       .then(function (r) { return r.json(); }, function () { throw new Error('reseau'); })
@@ -41,15 +55,16 @@
   /* ---------- offre et achat (le prix n'apparaît qu'ici) ---------- */
   function offre(raison, passDabord) {
     track('offre-vue');
-    var unJeu = '<div class="offre"><h3>' + esc(SITE.titre) + ' · <span class="prix">' + PRIX.site + '</span></h3><ul>' + SITE.liste.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
-      '<button class="btn main" type="button" data-p="' + SITE.prod + '">Débloquer pour ' + PRIX.site + ', à vie</button></div>';
-    var lePass = '<div class="offre pass"><h3>Pass tous les jeux · <span class="prix">' + PRIX.pass + '</span></h3><p class="petit" style="margin:0 0 4px"><b>Les 8 jeux pour 14,99 € au lieu de 41,92 € à l\'unité</b>, soit 1,87 € par jeu.</p><ul><li>Les versions complètes de <b>maths, français, anglais et sciences</b></li><li>La carte de France et la frise d\'histoire complètes</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Tables Express illimité, code envoyé par mail</li></ul>' +
+    var cl = classe(), pc = Object.keys(CLASSES).filter(function (k) { return CLASSES[k] === cl; })[0];
+    var laClasse = pc ? '<div class="offre"><h3>Pass ' + cl + ' · <span class="prix">' + PRIX.classe + '</span> à vie</h3><ul><li><b>Maths, français, anglais et sciences</b> du ' + cl + ', tous les jeux</li><li>Le contrôle noté sur 20 et la révision des erreurs</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Un profil par enfant (jusqu\'à 4)</li></ul>' +
+      '<button class="btn main" type="button" data-p="classe_' + cl.toLowerCase() + '">Prendre le Pass ' + cl + ' <span style="white-space:nowrap">' + PRIX.classe + '</span></button></div>' : '';
+    var lePass = '<div class="offre pass"><h3>Pass famille · <span class="prix">' + PRIX.pass + '</span> à vie</h3><p class="petit" style="margin:0 0 4px"><b>' + (pc ? 'Pour 10 € de plus que le Pass ' + cl + ' : ' : '') + 'toutes les classes, du CP au CM2</b>, pour tous les enfants de la maison et les années suivantes.</p><ul><li><b>Maths, français, anglais et sciences</b>, toutes les classes</li><li>La carte de France et la frise d\'histoire complètes</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Tables Express illimité, code envoyé par mail</li></ul>' +
       '<form id="f-pass" hidden><label class="petit">Prénom et nom<input class="field" name="nom" autocomplete="name" required minlength="3"></label><label class="petit">Adresse mail (pour le code Tables Express)<input class="field" name="mail" type="email" autocomplete="email" required></label></form>' +
-      '<button class="btn gold" type="button" data-p="pass">Prendre le Pass : ' + PRIX.pass + ', à vie</button></div>';
-    var m = modal('<h2>' + esc(raison || 'Débloque toute la version complète') + '</h2>' + lePass + unJeu +
+      '<button class="btn gold" type="button" data-p="pass">Prendre le Pass famille <span style="white-space:nowrap">' + PRIX.pass + '</span></button></div>';
+    var m = modal('<h2>' + esc(raison || 'Débloque toute la version complète') + '</h2>' + lePass + laClasse +
       '<p class="petit">Paiement unique et sécurisé, sans abonnement ni publicité. Le code s\'affiche juste après le paiement. <a href="legal.html#cgv">Conditions de vente</a></p>' +
       '<p class="err" id="a-err" hidden></p>' +
-      '<details><summary>J\'ai déjà un code</summary><input class="field" id="a-code" placeholder="' + SITE.prefixe + '-XXXXX-XXXXX" autocapitalize="characters" autocomplete="off"><button class="btn" type="button" id="a-ok">Valider le code</button></details>');
+      '<details><summary>J\'ai déjà un code</summary><input class="field" id="a-code" placeholder="PA-XXXXX-XXXXX" autocapitalize="characters" autocomplete="off"><button class="btn" type="button" id="a-ok">Valider le code</button></details>');
     var err = function (t) { var e = $('#a-err', m); e.textContent = t; e.hidden = !t; };
     m.querySelectorAll('[data-p]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -71,11 +86,13 @@
   }
   function saisirCode(v, m, err) {
     var c = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (!/^[A-Z]{2}[A-Z0-9]{10}$/.test(c)) return err('Ce code ne ressemble pas à un code de jeu (il commence par ' + SITE.prefixe + '- ou PA-).');
+    if (!/^[A-Z][A-Z0-9][A-Z0-9]{10}$/.test(c)) return err('Ce code ne ressemble pas à un code de jeu (par exemple PA-XXXXX-XXXXX).');
     c = c.slice(0, 2) + '-' + c.slice(2, 7) + '-' + c.slice(7);
     appeler('verifier', { code: c }).then(function (r) {
-      if (r.produit !== 'PA' && r.produit !== SITE.prefixe) return err('Ce code est valable, mais pour un autre jeu. Ici, il faut un code ' + SITE.prefixe + '- ou le Pass (PA-).');
-      store.set('code', c); track('code-ok'); m.close(); location.reload();
+      if (r.produit !== 'PA' && r.produit !== SITE.prefixe && !CLASSES[r.produit]) return err('Ce code est valable, mais pour un autre jeu. Ici, il faut un Pass famille (PA-) ou un Pass classe.');
+      ajouterCode(c); track('code-ok'); m.close();
+      if (CLASSES[r.produit] && CLASSES[r.produit] !== classe()) { poserCookie('wg_classe', CLASSES[r.produit]); location.hash = CLASSES[r.produit].toLowerCase(); }
+      location.reload();
     }).catch(function (e) { err(msg(e)); });
   }
   function retourAchat(essai) {
@@ -84,10 +101,11 @@
     var m = $('.modal') || modal('<h2>Merci !</h2><p id="r-txt">Je vérifie le paiement…</p>');
     appeler('retour', { paiement: id }).then(function (r) {
       if (r.attente) { if (essai < 8) return setTimeout(function () { retourAchat(essai + 1); }, 4000); $('#r-txt', m).textContent = 'Le paiement est encore en cours. Recharge la page dans une minute.'; return; }
-      store.set('code', r.code); store.set('paiement', ''); track('achat-ok-' + r.produit);
+      ajouterCode(r.code); store.set('paiement', ''); track('achat-ok-' + r.produit);
       history.replaceState(null, '', location.pathname);
       m.querySelector('.card').innerHTML = '<h2>Merci ! Voici ton code ⭐</h2><p class="code-achat">' + esc(r.code) + '</p><p>Il est déjà enregistré sur cet appareil. <b>Note-le</b> pour l\'utiliser sur une autre tablette ou un autre téléphone.</p>' +
-        (r.produit === 'PA' ? '<p>Avec le Pass, ce même code ouvre tous nos jeux : maths, français, anglais, sciences, géographie, histoire et <a href="https://dictee.wagramconseil.fr/">Ma dictée</a>. Sur chaque site, touche « J\'ai déjà un code » une fois. Le code <a href="https://jeux.wagramconseil.fr/">Tables Express</a> arrive par mail dans quelques minutes.</p>' : '') +
+        (CLASSES[r.produit] ? '<p>Ce code ouvre <b>maths, français, anglais et sciences du ' + CLASSES[r.produit] + '</b> sur nos 4 sites (il y est déjà reconnu sur cet appareil), et les photos de <a href="https://dictee.wagramconseil.fr/">Ma dictée</a> (touche « J\'ai un code » une fois).</p>' : '') +
+        (r.produit === 'PA' ? '<p>Avec le Pass famille, ce même code ouvre tous nos jeux : maths, français, anglais, sciences, géographie, histoire et <a href="https://dictee.wagramconseil.fr/">Ma dictée</a>. Sur chaque site, touche « J\'ai déjà un code » une fois. Le code <a href="https://jeux.wagramconseil.fr/">Tables Express</a> arrive par mail dans quelques minutes.</p>' : '') +
         '<div class="go"><button class="btn main" type="button" onclick="location.reload()">C\'est parti !</button></div>';
     }).catch(function () { $('#r-txt', m).innerHTML = 'Je n\'arrive pas à vérifier le paiement. Écris à <a href="mailto:' + CONTACT + '">' + CONTACT + '</a> : tu recevras ton code.'; });
   }
@@ -199,7 +217,7 @@
       if (/[?&]achat=1/.test(location.search)) return retourAchat(0);
       /* ?offre=pass : arrivée depuis l'écran de fin des parties gratuites d'un autre jeu */
       var o = location.search.match(/[?&]offre=(pass|site)/);
-      if (o) { history.replaceState(null, '', location.pathname + location.hash); if (!droit()) offre(o[1] === 'pass' ? 'Le Pass tous les jeux' : null, o[1] === 'pass'); }
+      if (o) { history.replaceState(null, '', location.pathname + location.hash); if (!droit()) offre(o[1] === 'pass' ? 'Le Pass famille' : null, o[1] === 'pass'); }
     }
   };
 })();
