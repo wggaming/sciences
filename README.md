@@ -1,10 +1,11 @@
-# Sciences en jeu, du CP au CM1 (sciences.wagramconseil.fr)
+# Sciences en jeu, du CP au CM2 (sciences.wagramconseil.fr)
 
-Site statique (GitHub Pages, branche `main` = production). Jeux du CP et du CM1 par ateliers : parties de 10 questions, étoiles, contrôle noté sur 20, révision des erreurs, profils (jusqu'à 4 enfants). Gratuit : 3 parties par appareil (compteur `wg-parties-<site>` dans localStorage, moteur.js). Version complète 4,99 € (code SC-) ; Pass tous les jeux 14,99 € (code PA-).
+Site statique (GitHub Pages, branche `main` = production). Jeux du CP, du CE1, du CM1 et du CM2 par ateliers : parties de 10 questions, étoiles, contrôle noté sur 20, révision des erreurs, profils (jusqu'à 4 enfants). Gratuit : 3 parties par appareil (compteur `wg-parties-<site>` dans localStorage, moteur.js). Version complète 4,99 € (code SC-) ; Pass tous les jeux 14,99 € (code PA-).
 
 | Je veux changer… | Fichier |
 | --- | --- |
 | Les questions, les ateliers, ce qui est gratuit | `js/sciences.js` |
+| « Aller plus loin » : la règle expliquée sous chaque jeu | `js/plus.js` |
 | Le déroulé des parties (accueil, contrôle, erreurs, écran de fin) | `js/moteur.js` (identique dans maths, francais, anglais, sciences) |
 | Le prix affiché, l'offre, le code d'accès, les profils, la voix | `js/commun.js` (identique dans les 4 dépôts) |
 | Le texte de la page, la liste de l'offre | `index.html` (`window.WG_SITE`) |

@@ -9,7 +9,7 @@ async function page(code) {
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|net::/.test(m.text())) errs.push(m.text()); });
   await p.route(/gc\.zgo\.at|goatcounter|fonts\.g/, r => r.abort());
   await p.route(/workers\.dev/, r => { const d = JSON.parse(r.request().postData() || '{}'); r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(d.action === 'verifier' ? { ok: true, produit: d.code.slice(0, 2) } : d.action === 'acheter_jeu' ? { url: 'http://localhost:' + PORT + '/?achat=1', paiement: 'tr_test' } : d.action === 'retour' ? { code: PREF + '-AAAAA-BBBBB', produit: PREF } : { erreur: 'serveur' }) }); });
-  if (code) await p.addInitScript(c => localStorage.setItem('wg-code', JSON.stringify(c)), code);
+  if (code) await p.addInitScript(c => { localStorage.setItem('wg-code', JSON.stringify(c)); localStorage.setItem('wg-c-wg_maitre', JSON.stringify('maitre')); }, code);
   await p.goto('http://localhost:' + PORT + '/'); return p;
 }
 const large = p => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1 ? document.documentElement.scrollWidth : 0);
@@ -28,16 +28,20 @@ async function repondre(p, juste) {
 }
 async function partie(p, id, fautes = []) {
   await p.click(`[data-a="${id}"]`);
+  if (await p.$('.choix-maitre')) { await p.screenshot({ path: `${out}/${site}-maitre.png` }); await p.click('.choix-maitre [data-m="maitresse"]'); await p.waitForTimeout(150); }
+  if (await p.$('details.plus[open]')) errs.push(id + ' : « Aller plus loin » ouvert d\'office');
   const n = await p.evaluate(() => window.__moteur.etat().q.length);
   for (let i = 0; i < n; i++) await repondre(p, !fautes.includes(i));
   const note = await p.textContent('.card.fin .note');
   return { n, note };
 }
 let p = await page();
-const M = await p.evaluate(() => window.__moteur.M.ateliers.map(a => ({ id: a.id, niv: a.niv })));
+const M = await p.evaluate(() => window.__moteur.M.ateliers.map(a => ({ id: a.id, niv: a.niv }))), NIV = await p.evaluate(() => window.__moteur.M.niveaux);
 // 1. les générateurs : bonne réponse présente une seule fois, pas de choix en double
 for (const a of M) { const pb = await p.evaluate(id => window.__moteur.verifier(id, 300), a.id); if (pb.length) errs.push(a.id + ' : ' + pb.join(' ; ')); }
 console.log(M.length, 'ateliers vérifiés');
+const sansPlus = await p.evaluate(() => window.__moteur.M.ateliers.filter(a => !(window.PLUS || {})[a.id]).map(a => a.id));
+if (sansPlus.length) errs.push('sans « Aller plus loin » : ' + sansPlus.join(', '));
 // 2. gratuit : 3 parties au choix (dont un atelier CM1), écran de fin avec l'offre, puis tout se verrouille
 const essais = [M.find(x => x.niv === 'CP'), M.filter(x => x.niv === 'CP')[3], M.find(x => x.niv === 'CM1')];
 for (let k = 0; k < 3; k++) {
@@ -54,7 +58,7 @@ for (let k = 0; k < 3; k++) {
   await p.click('#menu');
 }
 if (!(await p.textContent('.restant')).includes('terminées')) errs.push('compteur pas à zéro après 3 parties');
-for (const niv of ['CP', 'CM1']) {
+for (const niv of NIV) {
   await p.click(`#niveaux [data-n="${niv}"]`);
   const ferme = M.find(x => x.niv === niv);
   await p.click(`[data-a="${ferme.id}"]`);
@@ -70,7 +74,7 @@ const code = await p.evaluate(() => localStorage.getItem('wg-code'));
 if (!code || !code.includes(PREF)) errs.push('achat simulé : pas de code ' + code);
 // 3. version complète : chaque atelier, contrôle, erreurs
 p = await page('PA-AAAAA-BBBBB');
-for (const niv of ['CP', 'CM1']) {
+for (const niv of NIV) {
   await p.click(`#niveaux [data-n="${niv}"]`);
   for (const a of M.filter(x => x.niv === niv)) {
     const r = await partie(p, a.id, a.id.length % 3 ? [] : [0]);
@@ -85,13 +89,14 @@ for (const niv of ['CP', 'CM1']) {
   const nErr = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('wg-' + window.__moteur.M.id + '-p1')).erreurs).length);
   if (!nErr) errs.push('aucune erreur enregistrée');
   await p.click('[data-a="erreurs"]');
+  if (await p.$('details.plus[open]')) errs.push(id + ' : « Aller plus loin » ouvert d\'office');
   const n = await p.evaluate(() => window.__moteur.etat().q.length);
   for (let i = 0; i < n; i++) await repondre(p, true);
   await p.click('#menu');
 }
 // captures d'une question de chaque atelier
 p = await page('PA-AAAAA-BBBBB');
-for (const niv of ['CP', 'CM1']) {
+for (const niv of NIV) {
   await p.click(`#niveaux [data-n="${niv}"]`);
   for (const a of M.filter(x => x.niv === niv)) { await p.click(`[data-a="${a.id}"]`); await p.waitForTimeout(150); await p.screenshot({ path: `${out}/${site}-${a.id}.png` }); const w = await large(p); if (w) errs.push(`${a.id} débordement ${w}`); await p.click('#retour'); }
 }

@@ -110,17 +110,44 @@
     });
   }
 
+  /* ---------- réglages partagés entre tous les sites *.wagramconseil.fr (cookie, car localStorage est propre à chaque sous-domaine) ----------
+     wg_maitre = maitresse | maitre (voix de femme par défaut, voix d'homme si « maître ») ; wg_classe = CP | CE1 | CM1 | CM2.
+     La page d'accueil des jeux pose les mêmes cookies. */
+  function lireCookie(n) { try { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } }
+  function poserCookie(n, v) {
+    try { var dom = /(^|\.)wagramconseil\.fr$/.test(location.hostname) ? '; domain=.wagramconseil.fr' : '';
+      document.cookie = n + '=' + encodeURIComponent(v) + dom + '; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
+    store.set('c-' + n, v);
+  }
+  function reglage(n) { return lireCookie(n) || store.get('c-' + n, ''); }
+  function maitre() { var v = reglage('wg_maitre'); return v === 'maitre' || v === 'maitresse' ? v : ''; }
+  function setMaitre(v) { poserCookie('wg_maitre', v); chercherVoix(); }
+  /* « Tu as une maîtresse ou un maître ? » : posée une seule fois (avant la 1re partie), la réponse choisit la voix. */
+  function demanderMaitre(suite) {
+    if (maitre()) return suite && suite();
+    var fait = false, fin = function () { if (fait) return; fait = true; if (suite) suite(); };
+    var m = modal('<h2>Tu as une maîtresse ou un maître ?</h2><p>La voix du jeu sera comme celle de ta classe.</p>' +
+      '<div class="choix-maitre"><button class="btn main" type="button" data-m="maitresse">👩‍🏫 Une maîtresse</button><button class="btn main" type="button" data-m="maitre">👨‍🏫 Un maître</button></div>', fin);
+    m.querySelectorAll('[data-m]').forEach(function (b) { b.addEventListener('click', function () { setMaitre(b.getAttribute('data-m')); m.close(); }); });
+  }
+
   /* ---------- voix (français et anglais) et sons ---------- */
   var son = store.get('son', true), AC = null, voix = {};
+  /* Le genre d'une voix n'est pas exposé par les navigateurs : on le reconnaît à son nom (Apple, Google, Microsoft, Android). */
+  var FEMME = /female|femme|woman|serena|kate|stephanie|martha|libby|sonia|hazel|susan|mia|maisie|bella|fiona|moira|karen|tessa|samantha|victoria|allison|ava|zira|jenny|aria|emma|amy|amelie|amélie|audrey|aurelie|aurélie|marie|julie|hortense|denise|eloise|vivienne|virginie|celine|céline|léa|\blea\b|chantal|sylvie|coralie|brigitte|google français|google uk english female/i;
+  var HOMME = /\bmale\b|homme|daniel|arthur|oliver|george|ryan|thomas|nicolas|henri|paul|rémy|remy|\bguy\b|\balex\b|\bfred\b|rishi|james|jacques|antoine|alain|reed|rocco|eddy|grandpa|ralph|bruce|aaron|gordon|\blee\b|jean|claude|mathieu|google uk english male/i;
+  function genre(x) { var n = x.name || ''; return FEMME.test(n) && !/\bmale\b/i.test(n) ? 'f' : HOMME.test(n) ? 'h' : ''; }
   function chercherVoix() {
     try {
-      var v = speechSynthesis.getVoices();
-      var fr = v.filter(function (x) { return /^fr/i.test(x.lang); }), en = v.filter(function (x) { return /^en/i.test(x.lang); });
-      /* voix de l'appareil d'abord (les voix « en ligne » de Chrome coupent parfois sans prévenir) */
-      var loc = function (l) { return l.filter(function (x) { return x.localService; }).concat(l.filter(function (x) { return !x.localService; })); };
-      fr = loc(fr); en = loc(en);
-      voix.fr = fr.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || fr[0] || null;
-      voix.en = en.filter(function (x) { return /en[-_]GB/i.test(x.lang); })[0] || en.filter(function (x) { return /en[-_]US/i.test(x.lang); })[0] || en[0] || null;
+      var v = speechSynthesis.getVoices(), g = maitre() === 'maitre' ? 'h' : 'f';
+      /* note : accent d'abord (fr-FR ; en-GB, puis en-US), puis voix de l'appareil (les voix « en ligne » coupent parfois), puis le genre voulu */
+      var meilleure = function (l, accents) {
+        var note = function (x) { var a = accents.findIndex(function (r) { return r.test(x.lang); }); var gx = genre(x);
+          return (a < 0 ? accents.length : a) * 100 + (x.localService ? 0 : 10) + (gx === g ? 0 : gx ? 2 : 1); };
+        return l.slice().sort(function (a, b) { return note(a) - note(b); })[0] || null;
+      };
+      voix.fr = meilleure(v.filter(function (x) { return /^fr/i.test(x.lang); }), [/fr[-_]FR/i, /fr[-_](BE|CH)/i]);
+      voix.en = meilleure(v.filter(function (x) { return /^en/i.test(x.lang); }), [/en[-_]GB/i, /en[-_](IE|AU|NZ)/i, /en[-_]US/i]);
     } catch (e) {}
   }
   try { chercherVoix(); speechSynthesis.onvoiceschanged = chercherVoix; } catch (e) {}
@@ -165,7 +192,7 @@
   window.WG = {
     site: SITE, store: store, droit: droit, offre: offre, modal: modal, esc: esc, track: track,
     profil: profil, profilsUI: profilsUI, data: data, save: save,
-    dire: dire, voixEn: function () { try { chercherVoix(); } catch (e) {} return !!voix.en; }, son: function () { return son; }, setSon: setSon,
+    dire: dire, maitre: maitre, setMaitre: setMaitre, demanderMaitre: demanderMaitre, reglage: reglage, poserCookie: poserCookie, voixEn: function () { try { chercherVoix(); } catch (e) {} return !!voix.en; }, son: function () { return son; }, setSon: setSon,
     ok: function () { ton([[660, .18, 0], [880, .28, .12]]); }, non: function () { ton([[220, .25, 0, 'triangle']]); }, gagne: function () { ton([[523, .2, 0], [659, .2, .15], [784, .2, .3], [1047, .5, .45]]); },
     confettis: confettis, shuffle: shuffle, mention: mention,
     initAchat: function () {

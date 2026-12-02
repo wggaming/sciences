@@ -1,7 +1,7 @@
 /* Moteur des jeux par matière : accueil par niveau (ateliers), parties de 10 questions, contrôle noté sur 20, révision des erreurs.
    Même fichier dans les dépôts wggaming/maths, francais, anglais et sciences : le garder identique partout.
-   Le contenu vient de window.MATIERE = { id, niveaux: ['CP', 'CM1'], ateliers: [...] } (fichier js/<matière>.js).
-   Atelier : { id, niv, titre, emoji, desc, n, audio, lang, gen: function (R) { return question; } }
+   Le contenu vient de window.MATIERE = { id, niveaux: ['CP', 'CE1', 'CM1', 'CM2'], ateliers: [...] } (fichier js/<matière>.js).
+   Atelier : { id, niv, titre, emoji, desc, n, audio, lang, gen: function (R) { return question; } } ; « Aller plus loin » : window.PLUS[id] (js/plus.js)
    Question : { cle, vis (html), q (html), dit (texte lu, ou [[texte,'fr'],[texte,'en']]), choix: [{ t (html), v, dit }] ou ['a','b'],
                rep (valeur juste), saisie ('nombre' ou 'decimal' : clavier à la place des choix), expl (html si erreur), cols } */
 (function () {
@@ -84,7 +84,7 @@
 
   /* ---------- accueil ---------- */
   function niveau(n) {
-    S.niv = n; W.store.set('niv-' + M.id, n);
+    S.niv = n; W.store.set('niv-' + M.id, n); W.poserCookie('wg_classe', n);
     document.querySelectorAll('#niveaux button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-n') === n); });
     if (location.hash.slice(1) !== n.toLowerCase()) history.replaceState(null, '', '#' + n.toLowerCase());
     accueil();
@@ -101,8 +101,10 @@
     }).join('') +
       '<button class="atelier special' + (plein ? '' : ' ferme') + '" type="button" data-a="controle"><span class="em" aria-hidden="true">📝</span><b>Contrôle</b><span class="desc">20 questions de tout le ' + S.niv + ', noté sur 20</span><span class="st">' + (plein ? '' : '🔒') + '</span></button>' +
       '<button class="atelier special' + (plein ? '' : ' ferme') + '" type="button" data-a="erreurs"><span class="em" aria-hidden="true">🔁</span><b>Mes erreurs</b><span class="desc">' + (plein ? (nErr ? nErr + ' à revoir' : 'Rien à revoir pour l\'instant') : 'On révise ce qui coince') + '</span><span class="st">' + (plein ? '' : '🔒') + '</span></button>' +
-      '</div>';
+      '</div>' +
+      (W.maitre() ? '<p class="voix-lien"><button type="button" class="lien" id="ch-voix">🗣️ Voix ' + (W.maitre() === 'maitre' ? 'd\'homme (maître)' : 'de femme (maîtresse)') + ' · changer</button></p>' : '');
     zone.innerHTML = html;
+    var cv = $('#ch-voix'); if (cv) cv.addEventListener('click', function () { W.setMaitre(W.maitre() === 'maitre' ? 'maitresse' : 'maitre'); W.dire('Bonjour ! C\'est moi qui vais te lire les questions.'); accueil(); });
     zone.querySelectorAll('[data-a]').forEach(function (b) { b.addEventListener('click', function () { lancer(b.getAttribute('data-a')); }); });
     majEtoiles();
     var si = document.querySelectorAll('.si-gratuit'); si.forEach(function (x) { x.hidden = plein; });
@@ -110,6 +112,8 @@
 
   /* ---------- parties ---------- */
   function lancer(id) {
+    /* 1re partie : « maîtresse ou maître ? » choisit la voix (la partie démarre dans le même geste, pour l'iPhone) */
+    if (!W.maitre()) return W.demanderMaitre(function () { lancer(id); });
     var plein = W.droit();
     if (id === 'controle' || id === 'erreurs') {
       if (!plein) return W.offre(id === 'controle' ? 'Le contrôle noté sur 20 fait partie de la version complète' : 'La révision des erreurs fait partie de la version complète');
@@ -131,11 +135,16 @@
     W.track('atelier-' + a.id + (plein ? '-payant' : '-gratuit'));
     partie(a, fabriquer(a, a.n || 10), 'atelier');
   }
+  /* « Aller plus loin » : la règle du jeu expliquée, repliée sous la question (window.PLUS, fichier js/plus.js) */
+  function plusLoin(a, mode) {
+    var t = mode === 'atelier' && window.PLUS && window.PLUS[a.id];
+    return t ? '<details class="plus"><summary>💡 Aller plus loin</summary><div class="plus-txt">' + t + '</div></details>' : '';
+  }
   function partie(a, l, mode) {
     S.at = a; S.q = l; S.i = 0; S.score = 0; S.rate = []; S.mode = mode;
     document.body.classList.add('en-jeu');
     zone.innerHTML = '<div class="jeu"><div class="barre"><button class="btn retour" type="button" id="retour" aria-label="Retour aux ateliers">←</button><b class="titre">' + a.emoji + ' ' + esc(a.titre) + '</b><span class="pill" id="compte"></span></div>' +
-      '<div class="prog"><i id="prog"></i></div><div id="carte"></div></div>';
+      '<div class="prog"><i id="prog"></i></div><div id="carte"></div>' + plusLoin(a, mode) + '</div>';
     $('#retour').addEventListener('click', accueil);
     window.scrollTo(0, Math.max(0, zone.getBoundingClientRect().top + window.scrollY - 60));
     question();
@@ -243,7 +252,7 @@
       (S.mode === 'atelier' ? '<p class="st gros">' + '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i></p>' : '') +
       (S.rate.length ? '<details class="revoir"><summary>Revoir mes erreurs (' + S.rate.length + ')</summary><ul>' + S.rate.map(function (q) { var b = choixNorm(q).filter(function (c) { return egal(c.v, q.rep); })[0]; return '<li>' + (q.q ? texte(q.q) + ' ' : '') + '→ <b>' + (b ? b.t : esc(R.nb(q.rep))) + '</b></li>'; }).join('') + '</ul></details>' : '') +
       '<div class="go"><button class="btn main" type="button" id="encore">Rejouer</button><button class="btn" type="button" id="menu">Autres jeux</button></div>' +
-      (gratuitFini ? '<div class="apres"><p>' + (r ? 'Encore <b>' + r + (r > 1 ? ' parties gratuites' : ' partie gratuite') + '</b>. ' : 'C\'était ta dernière partie gratuite. ') + 'La version complète ouvre les <b>' + nb + ' jeux</b> du CP et du CM1, le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><p class="petit">' + esc(W.site.titre) + ' : 4,99 € à vie, ou le Pass tous les jeux à 14,99 €.</p><button class="btn gold" type="button" id="voir-offre">Voir la version complète</button></div>' : '') +
+      (gratuitFini ? '<div class="apres"><p>' + (r ? 'Encore <b>' + r + (r > 1 ? ' parties gratuites' : ' partie gratuite') + '</b>. ' : 'C\'était ta dernière partie gratuite. ') + 'La version complète ouvre les <b>' + nb + ' jeux</b> du ' + M.niveaux.slice(0, -1).join(', du ') + ' et du ' + M.niveaux[M.niveaux.length - 1] + ', le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><p class="petit">' + esc(W.site.titre) + ' : 4,99 € à vie, ou le Pass tous les jeux à 14,99 €.</p><button class="btn gold" type="button" id="voir-offre">Voir la version complète</button></div>' : '') +
       '</div>';
     $('#encore').addEventListener('click', function () { if (S.mode === 'atelier') lancer(a.id); else lancer(S.mode); });
     $('#menu').addEventListener('click', accueil);
@@ -258,7 +267,8 @@
   son.addEventListener('click', function () { W.setSon(!W.son()); son.setAttribute('aria-pressed', W.son()); son.textContent = W.son() ? '🔊' : '🔇'; });
   $('#profil').addEventListener('click', function () { W.profilsUI(function () { accueil(); }); });
   document.querySelectorAll('[data-offre]').forEach(function (b) { b.addEventListener('click', function () { W.offre(); }); });
-  var h = location.hash.slice(1).toUpperCase(), n0 = M.niveaux.indexOf(h) >= 0 ? h : W.store.get('niv-' + M.id, M.niveaux[0]);
+  /* niveau : lien (#cm1) > classe choisie sur la page d'accueil des jeux (cookie wg_classe) > dernier niveau joué ici */
+  var h = location.hash.slice(1).toUpperCase(), cl = W.reglage('wg_classe'), n0 = M.niveaux.indexOf(h) >= 0 ? h : M.niveaux.indexOf(cl) >= 0 ? cl : W.store.get('niv-' + M.id, M.niveaux[0]);
   niveau(M.niveaux.indexOf(n0) >= 0 ? n0 : M.niveaux[0]);
   document.querySelectorAll('a[data-niv]').forEach(function (x) { x.addEventListener('click', function (e) { e.preventDefault(); niveau(x.getAttribute('data-niv')); $('#niveaux').scrollIntoView({ behavior: 'smooth' }); }); });
   W.initAchat();

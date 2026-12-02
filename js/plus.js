@@ -1,0 +1,93 @@
+/* « Aller plus loin » : l'explication derrière chaque jeu, repliée sous le jeu (ouverte seulement si on la touche). */
+window.PLUS = {
+  /* ---------- CP ---------- */
+  'vivant': `<p>Un être <b>vivant</b> naît, grandit, se nourrit, respire, se reproduit et finit par mourir. Les animaux, les plantes et les champignons sont vivants.</p>
+<p>Une pierre, un jouet ou l'eau ne sont pas vivants. Le feu bouge et grandit, mais il ne naît pas d'un parent : il n'est pas vivant.</p>`,
+  'sens': `<ul><li>La <b>vue</b> avec les yeux, l'<b>ouïe</b> avec les oreilles, l'<b>odorat</b> avec le nez.</li>
+<li>Le <b>goût</b> avec la langue : sucré, salé, acide, amer.</li>
+<li>Le <b>toucher</b> avec la peau : chaud, froid, doux, piquant.</li></ul>
+<p>Le nez aide beaucoup la langue : quand on est enrhumé, les aliments ont moins de goût.</p>`,
+  'eau-cp': `<p>L'eau change d'état selon la température :</p>
+<ul><li>Quand il fait très froid, elle devient de la <b>glace</b> (solide).</li>
+<li>Quand on la chauffe très fort, elle devient de la <b>vapeur</b> (gaz) qui s'envole.</li></ul>
+<p>C'est toujours de l'eau : un glaçon qui fond redevient de l'eau liquide.</p>`,
+  'saisons': `<p>Il y a 4 saisons dans l'année : le <b>printemps</b> (les fleurs poussent), l'<b>été</b> (il fait chaud, les jours sont longs), l'<b>automne</b> (les feuilles tombent) et l'<b>hiver</b> (il fait froid, les jours sont courts).</p>
+<p>L'hiver commence vers le 21 décembre, le printemps vers le 20 mars, l'été vers le 21 juin, l'automne vers le 22 septembre.</p>`,
+  'jours-mois': `<p>Une semaine a <b>7 jours</b> : lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche. Une année a <b>12 mois</b>, de janvier à décembre.</p>
+<p>Astuce des poings : compte les mois sur tes bosses de main. Les mois sur une bosse ont 31 jours, ceux dans un creux 30 (sauf février, 28 ou 29).</p>`,
+  'bebes': `<p>Le petit d'un animal porte souvent un nom spécial : le veau (vache), le poulain (cheval), l'agneau (mouton), le chaton (chat), le chiot (chien), le poussin (poule).</p>
+<p>Certains bébés naissent dans le ventre de leur maman (les mammifères), d'autres sortent d'un <b>œuf</b> (oiseaux, poissons, tortues).</p>`,
+  'milieux': `<p>Chaque animal vit dans un <b>milieu</b> où il trouve sa nourriture et un abri. Son corps y est adapté :</p>
+<ul><li>L'ours blanc a une épaisse couche de graisse pour la banquise.</li>
+<li>Le chameau garde des réserves dans ses bosses pour le désert.</li>
+<li>Le poisson respire dans l'eau grâce à ses branchies.</li></ul>`,
+  /* ---------- CM1 ---------- */
+  'eau': `<p>L'eau existe sous 3 états : <b>solide</b> (glace), <b>liquide</b> et <b>gaz</b> (vapeur d'eau, invisible).</p>
+<ul><li>À 0 °C, la glace fond et l'eau gèle : c'est la <b>fusion</b> et la <b>solidification</b>.</li>
+<li>Quand l'eau chauffe, elle s'évapore (<b>vaporisation</b>) ; à 100 °C, elle bout.</li>
+<li>La vapeur qui refroidit redevient liquide : c'est la <b>condensation</b> (la buée sur la vitre).</li></ul>`,
+  'planetes': `<p>Les 8 planètes, de la plus proche du Soleil à la plus lointaine : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune.</p>
+<p>Phrase pour s'en souvenir : « <b>M</b>e <b>V</b>oici <b>T</b>oute <b>M</b>ouillée, <b>J</b>'ai <b>S</b>uivi <b>U</b>n <b>N</b>uage. » Jupiter est la plus grosse, Mercure la plus petite.</p>`,
+  'regimes': `<ul><li><b>Herbivore</b> : mange des végétaux (lapin, vache).</li>
+<li><b>Carnivore</b> : mange d'autres animaux (lion, loup).</li>
+<li><b>Omnivore</b> : mange de tout (ours, humain).</li></ul>
+<p>Une <b>chaîne alimentaire</b> montre qui est mangé par qui : herbe → lapin → renard. La flèche veut dire « est mangé par ». Elle commence toujours par un végétal.</p>`,
+  'classification': `<p>On classe les animaux selon ce qu'ils <b>ont</b>, pas selon ce qu'ils font :</p>
+<ul><li>des <b>poils</b> et des mamelles : mammifères (la baleine aussi !)</li>
+<li>des <b>plumes</b> : oiseaux</li>
+<li>des <b>écailles</b> et des nageoires : poissons ; des écailles sans nageoires : reptiles</li>
+<li>une peau nue et humide : amphibiens (grenouille)</li></ul>`,
+  'plante': `<ul><li>Les <b>racines</b> tiennent la plante et puisent l'eau et les sels minéraux du sol.</li>
+<li>La <b>tige</b> transporte cette sève jusqu'aux feuilles.</li>
+<li>Les <b>feuilles</b> fabriquent la nourriture de la plante grâce à la lumière du soleil.</li>
+<li>La <b>fleur</b> donne le fruit, qui contient les graines des futures plantes.</li></ul>`,
+  'corps': `<ul><li>Le <b>cœur</b> est une pompe qui envoie le sang dans tout le corps.</li>
+<li>Les <b>poumons</b> font entrer l'oxygène de l'air dans le sang.</li>
+<li>Le <b>squelette</b> (206 os chez l'adulte) soutient le corps ; les muscles le font bouger.</li>
+<li>La <b>digestion</b> : bouche → œsophage → estomac → intestin grêle, où les nutriments passent dans le sang.</li></ul>`,
+  'electricite': `<p>Pour qu'une lampe s'allume, le courant doit faire <b>une boucle complète</b> : de la pile à la lampe et retour à la pile, sans coupure. C'est un circuit <b>fermé</b>.</p>
+<p>Un interrupteur ouvert coupe la boucle. Les métaux laissent passer le courant (<b>conducteurs</b>) ; le plastique, le bois et le verre non (<b>isolants</b>).</p>
+<p>Ne jamais jouer avec les prises : le courant de la maison est dangereux.</p>`,
+  'matieres': `<ul><li>Un <b>aimant</b> attire le fer et l'acier (trombone, clou), pas le bois, le plastique ni l'aluminium.</li>
+<li>Le sucre et le sel se <b>dissolvent</b> dans l'eau : ils disparaissent à l'œil mais sont toujours là (l'eau a du goût).</li>
+<li>Le sable ne se dissout pas : on peut le séparer par <b>filtrage</b>.</li></ul>`,
+  'ciel': `<ul><li>La Terre <b>tourne sur elle-même</b> en 24 heures : c'est le jour (face au Soleil) et la nuit (de l'autre côté).</li>
+<li>Elle <b>tourne autour du Soleil</b> en un an (365 jours et quart).</li>
+<li>Son axe est penché : c'est pour cela qu'il y a des saisons.</li>
+<li>La Lune tourne autour de la Terre en 29 jours et demi environ ; elle ne brille pas, elle renvoie la lumière du Soleil.</li></ul>`
+};
+Object.assign(window.PLUS, {
+  /* ---------- CE1 ---------- */
+  'cycles': `<p>Tous les êtres vivants naissent, grandissent, se reproduisent et meurent : c'est leur <b>cycle de vie</b>.</p>
+<ul><li>Certains changent complètement de forme : c'est la <b>métamorphose</b> (œuf → chenille → chrysalide → papillon ; œuf → têtard → grenouille).</li>
+<li>D'autres ressemblent déjà à leurs parents en naissant (le chaton, le poussin) et grandissent simplement.</li></ul>`,
+  'aliments': `<p>On classe les aliments en familles. Pour être en forme, il faut manger de <b>toutes les familles</b>, chaque jour :</p>
+<ul><li>fruits et légumes (vitamines) · féculents (énergie) · produits laitiers (os solides)</li>
+<li>viande, poisson, œufs (muscles) · et les produits sucrés seulement un peu, pour le plaisir.</li></ul>`,
+  'sante': `<p>Pour grandir en bonne santé : bien <b>dormir</b> (environ 10 h), bien <b>manger</b>, <b>bouger</b> chaque jour et garder une bonne <b>hygiène</b>.</p>
+<p>Les caries viennent des bactéries qui mangent le sucre resté sur les dents : le brossage du soir est le plus important.</p>`,
+  'etats': `<ul><li>Un <b>solide</b> garde sa forme : on peut le prendre dans la main.</li>
+<li>Un <b>liquide</b> coule et prend la forme du récipient ; sa surface reste plate et horizontale.</li></ul>
+<p>Piège : le sable et le sel coulent, mais ce sont des solides en grains. Chaque grain garde sa forme, et on peut faire un tas (impossible avec de l'eau !).</p>`,
+  'deplacements': `<p>Le corps de chaque animal est adapté à sa façon de se déplacer :</p>
+<ul><li>des <b>ailes</b> et des plumes pour voler ; des <b>nageoires</b> pour nager ;</li>
+<li>de longues <b>pattes arrière</b> pour sauter ; un corps sans pattes, qui ondule, pour ramper.</li></ul>
+<p>Certains animaux se déplacent de plusieurs façons : le canard marche, nage et vole !</p>`,
+  'germination': `<p>Une graine contient un minuscule bébé plante et des réserves de nourriture. Avec de l'<b>eau</b> et de la <b>chaleur</b>, elle <b>germe</b> : la racine sort, puis la tige et les premières feuilles.</p>
+<p>Ensuite, la plante a besoin de <b>lumière</b> pour fabriquer sa nourriture. Expérience facile : des lentilles sur du coton mouillé germent en 2 ou 3 jours.</p>`,
+  /* ---------- CM2 ---------- */
+  'energies': `<p>Une énergie est <b>renouvelable</b> quand sa source se reforme sans cesse : soleil, vent, eau qui coule, bois des forêts replantées, chaleur de la Terre.</p>
+<p>Pétrole, charbon et gaz sont des énergies <b>fossiles</b> : formées en des millions d'années, elles s'épuisent et rejettent du CO₂ qui réchauffe le climat. L'uranium (nucléaire) n'est pas renouvelable non plus.</p>`,
+  'dechets': `<p>Trier permet de <b>recycler</b> : une bouteille en plastique peut devenir un pull polaire, une canette une nouvelle canette, et le verre se recycle à l'infini.</p>
+<p>Mieux encore que trier : produire moins de déchets (gourde, sac réutilisable) et réparer. Les règles de tri peuvent changer d'une commune à l'autre : regarde les consignes sur ta poubelle.</p>`,
+  'terre': `<p>La Terre est faite de couches : la <b>croûte</b> (où nous vivons), le <b>manteau</b>, puis le <b>noyau</b> très chaud. La croûte est découpée en grandes <b>plaques</b> qui bougent de quelques centimètres par an.</p>
+<p>Quand deux plaques frottent brusquement : un <b>séisme</b>. Quand le magma remonte par une fissure : un <b>volcan</b>.</p>`,
+  'ecosystemes': `<ul><li>Les <b>producteurs</b> (les plantes) fabriquent leur matière avec la lumière du soleil.</li>
+<li>Les <b>consommateurs</b> (les animaux) mangent des plantes ou d'autres animaux.</li>
+<li>Les <b>décomposeurs</b> (vers, champignons, bactéries) transforment les restes en sels minéraux, qui nourrissent à nouveau les plantes.</li></ul>
+<p>Si un maillon disparaît, toute la chaîne est déséquilibrée.</p>`,
+  'microbes': `<p>Les <b>micro-organismes</b> (bactéries, levures, virus…) sont trop petits pour être vus sans microscope.</p>
+<p>Beaucoup sont <b>utiles</b> : ils font le pain, le yaourt, le fromage, et aident notre intestin à digérer. D'autres rendent malade : on s'en protège par l'hygiène, la cuisson, le froid et les vaccins.</p>`,
+  'vitesses': `<p>La <b>vitesse</b> dit quelle distance on parcourt en un temps donné. 50 km/h veut dire 50 kilomètres en une heure.</p>
+<p>Pour comparer deux trajets, on regarde la distance parcourue pendant le même temps. Le guépard est l'animal terrestre le plus rapide, mais il ne tient sa vitesse que quelques secondes.</p>`
+});
