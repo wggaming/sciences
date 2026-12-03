@@ -1,5 +1,16 @@
 /* « Aller plus loin » : l'explication derrière chaque jeu, repliée sous le jeu (ouverte seulement si on la touche). */
 window.PLUS = {
+  /* ---------- Hiver (en tête de chaque classe en décembre) ---------- */
+  'hiver': `<p>En hiver, les jours sont <b>courts</b> et il fait <b>froid</b>. Les animaux s'adaptent : certains <b>hibernent</b> (le hérisson, la marmotte dorment tout l'hiver), d'autres <b>migrent</b> au chaud (l'hirondelle part en Afrique), d'autres font des <b>réserves</b> (l'écureuil cache des noisettes).</p>
+<p>L'eau <b>gèle</b> à 0 °C et devient de la glace ; au soleil, la neige <b>fond</b> et redevient de l'eau. L'hiver commence au <b>solstice</b>, vers le 21 décembre.</p>`,
+  'hiver-ce1': `<p>En hiver, les jours sont <b>courts</b> et il fait <b>froid</b>. Les animaux s'adaptent : certains <b>hibernent</b> (le hérisson, la marmotte dorment tout l'hiver), d'autres <b>migrent</b> au chaud (l'hirondelle part en Afrique), d'autres font des <b>réserves</b> (l'écureuil cache des noisettes).</p>
+<p>L'eau <b>gèle</b> à 0 °C et devient de la glace ; au soleil, la neige <b>fond</b> et redevient de l'eau. L'hiver commence au <b>solstice</b>, vers le 21 décembre.</p>`,
+  'hiver-ce2': `<p>En hiver, les jours sont <b>courts</b> et il fait <b>froid</b>. Les animaux s'adaptent : certains <b>hibernent</b> (le hérisson, la marmotte dorment tout l'hiver), d'autres <b>migrent</b> au chaud (l'hirondelle part en Afrique), d'autres font des <b>réserves</b> (l'écureuil cache des noisettes).</p>
+<p>L'eau <b>gèle</b> à 0 °C et devient de la glace ; au soleil, la neige <b>fond</b> et redevient de l'eau. L'hiver commence au <b>solstice</b>, vers le 21 décembre.</p>`,
+  'hiver-cm1': `<p>Les saisons ne viennent pas de la distance au Soleil : la Terre en est même au plus près début janvier ! Elles viennent de l'<b>inclinaison de l'axe de la Terre</b>. En hiver, chez nous, le Soleil monte moins haut : ses rayons arrivent plus inclinés et chauffent moins, et les jours sont plus courts.</p>
+<p>Changements d'état : liquide → solide = <b>solidification</b> ; la vapeur d'eau qui se dépose en glace donne le <b>givre</b>. L'eau salée gèle sous 0 °C : d'où le sel sur les routes. Les animaux passent l'hiver en <b>hibernant</b> (marmotte), en <b>migrant</b> (grue cendrée) ou en vivant sur leurs réserves (ours brun).</p>`,
+  'hiver-cm2': `<p>Les saisons ne viennent pas de la distance au Soleil : la Terre en est même au plus près début janvier ! Elles viennent de l'<b>inclinaison de l'axe de la Terre</b>. En hiver, chez nous, le Soleil monte moins haut : ses rayons arrivent plus inclinés et chauffent moins, et les jours sont plus courts.</p>
+<p>Changements d'état : liquide → solide = <b>solidification</b> ; la vapeur d'eau qui se dépose en glace donne le <b>givre</b>. L'eau salée gèle sous 0 °C : d'où le sel sur les routes. Les animaux passent l'hiver en <b>hibernant</b> (marmotte), en <b>migrant</b> (grue cendrée) ou en vivant sur leurs réserves (ours brun).</p>`,
   /* ---------- CP ---------- */
   'vivant': `<p>Un être <b>vivant</b> naît, grandit, se nourrit, respire, se reproduit et finit par mourir. Les animaux, les plantes et les champignons sont vivants.</p>
 <p>Une pierre, un jouet ou l'eau ne sont pas vivants. Le feu bouge et grandit, mais il ne naît pas d'un parent : il n'est pas vivant.</p>`,

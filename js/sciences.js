@@ -93,8 +93,35 @@
   var TEMPS_INSTR = [['Pour mesurer 3 minutes de cuisson d\'un œuf, on peut utiliser…', 'un sablier', ['un calendrier', 'un thermomètre', 'une règle'], 'Le sable s\'écoule en un temps connu.', '⏳'], ['Pour savoir quel jour on est, on regarde…', 'un calendrier', ['un sablier', 'une boussole', 'une balance'], 'Il montre les jours, les semaines et les mois.', '📅'], ['Pour chronométrer une course, on utilise…', 'un chronomètre', ['un calendrier', 'une horloge à eau', 'un mètre'], 'Il mesure les secondes et même les dixièmes.', '⏱️'], ['Autrefois, on lisait l\'heure avec l\'ombre du soleil sur…', 'un cadran solaire', ['un sablier', 'une boussole', 'un miroir'], 'L\'ombre tourne avec le soleil.', '☀️'], ['Combien y a-t-il de jours dans une année ?', '365 (366 les années bissextiles)', ['100', '52', '12'], 'Le temps que met la Terre pour faire le tour du Soleil.', '🌍'], ['Combien de jours dans une semaine ?', '7', ['5', '10', '30'], 'Du lundi au dimanche.', '🗓️']];
   var OMBRES = [['Pour qu\'il y ait une ombre, il faut…', 'une lumière et un objet qui la bloque', ['de l\'eau', 'du vent', 'le noir complet'], 'L\'objet arrête la lumière : derrière lui, c\'est l\'ombre.', '🔦'], ['Ton ombre se trouve…', 'du côté opposé à la lumière', ['toujours devant toi', 'du côté du soleil', 'au-dessus de toi'], 'La lumière va en ligne droite.', '🚶'], ['À midi en été, ton ombre est…', 'très courte', ['très longue', 'invisible la nuit seulement', 'de toutes les couleurs'], 'Le soleil est haut dans le ciel.', '☀️'], ['Le matin et le soir, les ombres sont…', 'longues', ['courtes', 'absentes', 'bleues'], 'Le soleil est bas sur l\'horizon.', '🌅'], ['Si on rapproche l\'objet de la lampe, l\'ombre devient…', 'plus grande', ['plus petite', 'rouge', 'transparente'], 'L\'objet bloque plus de lumière.', '🔦'], ['Une vitre transparente fait-elle une ombre ?', 'presque pas : la lumière la traverse', ['oui, toute noire', 'oui, plus noire qu\'un mur', 'seulement si elle est propre'], 'Les objets opaques font des ombres, pas les transparents.', '🪟']];
 
+  /* ---------- Hiver (en tête de chaque classe en décembre) ---------- */
+  var HIVER = [['En hiver, les journées sont…', 'plus courtes', ['plus longues', 'pareilles qu\'en été'], 'En hiver, le Soleil se lève tard et se couche tôt : la nuit dure plus longtemps.', '🌙'],
+    ['Que fait le hérisson en hiver ?', 'il hiberne', ['il part en Afrique', 'il nage dans la rivière'], 'Le hérisson dort tout l\'hiver dans un nid de feuilles : il hiberne.', '🦔'],
+    ['Où sont les hirondelles en hiver ?', 'en Afrique, au chaud', ['sous la terre', 'dans la neige'], 'Les hirondelles migrent : elles partent au chaud en automne et reviennent au printemps.', '🐦'],
+    ['La neige, c\'est…', 'de l\'eau gelée', ['du sucre', 'du coton'], 'La neige est faite de petits cristaux de glace : de l\'eau gelée.', '❄️'],
+    ['Le bonhomme de neige au soleil…', 'fond', ['grandit', 'devient dur comme une pierre'], 'La chaleur fait fondre la neige : elle redevient de l\'eau liquide.', '⛄'],
+    ['Pour avoir chaud dehors en hiver, on met…', 'un manteau, un bonnet et des gants', ['un maillot de bain', 'des sandales'], 'Les vêtements chauds gardent la chaleur de notre corps.', '🧤'],
+    ['Que fait l\'écureuil avant l\'hiver ?', 'il cache des noisettes', ['il part en voyage', 'il perd ses poils'], 'En automne, l\'écureuil cache des réserves. En hiver, il reste au chaud dans son nid et sort les chercher.', '🐿️'],
+    ['Beaucoup d\'arbres, en hiver…', 'n\'ont plus de feuilles', ['sont couverts de fleurs', 'donnent des fruits'], 'Le chêne ou le pommier perdent leurs feuilles en automne.', '🌳'],
+    ['Quel arbre reste vert en hiver ?', 'le sapin', ['le chêne', 'le pommier'], 'Le sapin garde ses aiguilles toute l\'année.', '🎄'],
+    ['L\'eau de la flaque gèle quand il fait…', 'moins de 0 degré', ['plus de 20 degrés', 'très chaud'], 'L\'eau gèle à 0 °C : en dessous, elle devient de la glace.', '🧊'],
+    ['L\'hiver commence vers le…', '21 décembre', ['1er janvier', '14 juillet'], 'Vers le 21 décembre, c\'est le solstice d\'hiver : la nuit la plus longue de l\'année.', '📅'],
+    ['Pourquoi donne-t-on des graines aux oiseaux en hiver ?', 'ils trouvent moins à manger', ['ils n\'aiment pas la neige', 'pour les faire partir'], 'En hiver, il y a peu d\'insectes et de fruits : les mésanges ont du mal à se nourrir.', '🌰']];
+  var HIVER_CM = [['Pourquoi fait-il plus froid en hiver en France ?', 'le Soleil est plus bas dans le ciel et les jours sont courts', ['la Terre est plus loin du Soleil', 'le Soleil chauffe moins fort'], 'Ce n\'est pas la distance : début janvier, la Terre est même au plus près du Soleil ! C\'est l\'inclinaison de l\'axe de la Terre qui fait les saisons.', '🌍'],
+    ['Le solstice d\'hiver, vers le 21 décembre, c\'est…', 'le jour le plus court de l\'année', ['le jour le plus long', 'le jour où il neige le plus'], 'Dans l\'hémisphère Nord, c\'est le jour où le Soleil reste le moins longtemps dans le ciel.', '📅'],
+    ['Quand c\'est l\'hiver en France, en Australie c\'est…', 'l\'été', ['l\'hiver aussi', 'le printemps'], 'Les saisons sont inversées dans l\'hémisphère Sud : Noël s\'y fête souvent en plein été.', '🏖️'],
+    ['La marmotte passe l\'hiver…', 'en hibernation', ['en migration', 'à chasser'], 'Elle dort plusieurs mois dans son terrier : son cœur bat beaucoup plus lentement et elle vit sur ses réserves.', '🏔️'],
+    ['Les grues cendrées qui partent vers l\'Espagne et l\'Afrique en automne…', 'migrent', ['hibernent', 'font leur nid'], 'Migrer, c\'est partir vers des régions où l\'on trouve à manger, puis revenir au printemps.', '🪽'],
+    ['Le passage de l\'eau liquide à la glace s\'appelle…', 'la solidification', ['la fusion', 'l\'évaporation'], 'Liquide → solide : solidification, à 0 °C pour l\'eau pure.', '🧊'],
+    ['Le givre sur la vitre vient…', 'de la vapeur d\'eau de l\'air', ['de la pluie', 'du sel'], 'Quand il fait très froid, la vapeur d\'eau de l\'air se dépose en glace sur les surfaces froides.', '❄️'],
+    ['Pourquoi met-on du sel sur les routes gelées ?', 'l\'eau salée gèle à une température plus basse', ['le sel chauffe la route', 'le sel colle aux pneus'], 'L\'eau salée ne gèle qu\'en dessous de 0 °C : la glace fond même s\'il fait un peu moins de 0 °C.', '🧂'],
+    ['Pourquoi un manteau tient-il chaud ?', 'il empêche la chaleur du corps de partir', ['il fabrique de la chaleur', 'il attire le soleil'], 'Un manteau est un isolant thermique : c\'est notre corps qui produit la chaleur.', '🧥'],
+    ['Pourquoi une bouteille d\'eau pleine peut éclater au congélateur ?', 'l\'eau prend plus de place en gelant', ['la glace est plus lourde', 'le froid ronge le plastique'], 'En devenant glace, l\'eau augmente de volume : c\'est aussi pour ça que la glace flotte.', '🍾'],
+    ['Les arbres qui perdent leurs feuilles en automne ont des feuilles…', 'caduques', ['persistantes', 'éternelles'], 'Chêne, érable, hêtre : feuilles caduques. Sapin, houx, pin : feuilles persistantes.', '🍂'],
+    ['L\'ours brun en hiver…', 'dort dans sa tanière sans manger', ['part vers le sud', 'chasse dans la neige'], 'Il vit sur ses réserves de graisse jusqu\'au printemps.', '🐻']];
+
   var A = [
     /* ===================== CP ===================== */
+    { id: 'hiver', niv: 'CP', emoji: '⛄', titre: 'L\'hiver', desc: 'Froid, neige, animaux en hiver', audio: true, gen: liste(HIVER, { cols: 1 }) },
     { id: 'vivant', niv: 'CP', emoji: '🌱', titre: 'Vivant ou pas ?', desc: 'Il naît, grandit, se nourrit…', audio: true,
       gen: function (R) { var v = R.un(VIVANT); return { cle: 'vi' + v[0], vis: img(v[0]), q: 'Est-ce que c\'est vivant ?', rep: v[1] ? 'vivant' : 'non vivant', choix: [{ t: '🌱 Vivant', v: 'vivant', dit: 'vivant' }, { t: '🪨 Non vivant', v: 'non vivant', dit: 'non vivant' }], expl: v[1] ? 'C\'est vivant : il naît, se nourrit, grandit, se reproduit et meurt.' : 'Ce n\'est pas vivant : il ne naît pas, ne grandit pas et ne se nourrit pas.' }; } },
     { id: 'sens', niv: 'CP', emoji: '👃', titre: 'Les 5 sens', desc: 'Voir, entendre, sentir, goûter, toucher', audio: true,
@@ -112,6 +139,7 @@
       gen: function (R) { var m = R.un(MILIEUX); return { cle: 'mi' + m[0], vis: img(m[0]), q: 'Où vit cet animal ?', rep: m[1], choix: R.qcm(m[1], R.mel(['dans l\'eau', 'dans le désert', 'sur la banquise', 'dans la forêt tropicale', 'à la ferme']), 4).map(txt), cols: 1 }; } },
 
     /* ===================== CE1 ===================== */
+    { id: 'hiver-ce1', niv: 'CE1', emoji: '⛄', titre: 'L\'hiver', desc: 'Froid, neige, animaux en hiver', audio: true, gen: liste(HIVER, { cols: 1 }) },
     { id: 'cycles', niv: 'CE1', emoji: '🐛', titre: 'Naître et grandir', desc: 'Œuf, chenille, têtard…', audio: true, gen: liste(CYCLES) },
     { id: 'aliments', niv: 'CE1', emoji: '🥕', titre: 'Les familles d\'aliments', desc: 'Pour bien manger', audio: true,
       gen: function (R) { var a = R.un(ALIMENTS); return { cle: 'al' + a[0], vis: img(a[0]), q: 'À quelle famille appartient cet aliment ?', rep: a[1], choix: FAMILLES_AL.map(txt), cols: 1, expl: a[0] + ' : ' + a[1] + '.' }; } },
@@ -123,6 +151,7 @@
     { id: 'germination', niv: 'CE1', emoji: '🌱', titre: 'De la graine à la plante', desc: 'Germer et grandir', audio: true, gen: liste(GERM, { cols: 1 }) },
 
     /* ===================== CE2 ===================== */
+    { id: 'hiver-ce2', niv: 'CE2', emoji: '⛄', titre: 'L\'hiver', desc: 'Froid, neige, animaux en hiver', audio: true, gen: liste(HIVER, { cols: 1 }) },
     { id: 'squelette', niv: 'CE2', emoji: '🦴', titre: 'Os et muscles', desc: 'Le squelette et les mouvements', audio: true, gen: liste(SQUELETTE, { cols: 1 }) },
     { id: 'dents', niv: 'CE2', emoji: '🦷', titre: 'Les dents', desc: 'Incisives, canines, molaires', audio: true, gen: liste(DENTS, { cols: 1 }) },
     { id: 'meteo', niv: 'CE2', emoji: '🌡️', titre: 'La météo', desc: 'Température, pluie, vent', audio: true, gen: liste(METEO, { cols: 1 }) },
@@ -131,6 +160,7 @@
     { id: 'ombres', niv: 'CE2', emoji: '🔦', titre: 'Lumière et ombres', desc: 'D\'où vient l\'ombre ?', audio: true, gen: liste(OMBRES, { cols: 1 }) },
 
     /* ===================== CM1 ===================== */
+    { id: 'hiver-cm1', niv: 'CM1', emoji: '❄️', titre: 'La science de l\'hiver', desc: 'Solstice, givre, hibernation', gen: liste(HIVER_CM, { cols: 1 }) },
     { id: 'eau', niv: 'CM1', emoji: '💧', titre: 'L\'eau', desc: 'Solide, liquide, gaz', gen: liste(EAU) },
     { id: 'planetes', niv: 'CM1', emoji: '🪐', titre: 'Le système solaire', desc: 'Les 8 planètes dans l\'ordre',
       gen: function (R) { if (R.ent(0, 3) === 0) return liste(CIEL)(R); var k = R.ent(0, 7), p = PLANETES[k][0];
@@ -153,6 +183,7 @@
     { id: 'ciel', niv: 'CM1', emoji: '🌍', titre: 'La Terre et la Lune', desc: 'Jour, nuit, année, saisons', gen: liste(CIEL) },
 
     /* ===================== CM2 ===================== */
+    { id: 'hiver-cm2', niv: 'CM2', emoji: '❄️', titre: 'La science de l\'hiver', desc: 'Solstice, givre, hibernation', gen: liste(HIVER_CM, { cols: 1 }) },
     { id: 'energies', niv: 'CM2', emoji: '⚡', titre: 'Les sources d\'énergie', desc: 'Renouvelables ou pas ?',
       gen: function (R) { var e = R.un(ENERGIES); return { cle: 'en' + e[1], vis: img(e[0]), q: esc(e[1].charAt(0).toUpperCase() + e[1].slice(1)) + ' : est-ce une énergie renouvelable ?', rep: e[2], choix: ['renouvelable', 'non renouvelable'].map(txt), cols: 1, expl: e[2] === 'renouvelable' ? 'Elle se reforme sans cesse à l\'échelle d\'une vie humaine.' : 'Son stock est limité : il a mis des millions d\'années à se former, ou il s\'épuise.' }; } },
     { id: 'dechets', niv: 'CM2', emoji: '♻️', titre: 'Trier ses déchets', desc: 'Recycler, composter', 
