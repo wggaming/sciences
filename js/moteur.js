@@ -116,7 +116,7 @@
     if (!W.maitre()) return W.demanderMaitre(function () { lancer(id); });
     var plein = W.droit();
     if (id === 'controle' || id === 'erreurs') {
-      if (!plein) return W.offre(id === 'controle' ? 'Le contrôle noté sur 20 fait partie de la version complète' : 'La révision des erreurs fait partie de la version complète');
+      if (!plein) return verrou(id === 'controle' ? 'Le contrôle noté sur 20 fait partie de la version complète' : 'La révision des erreurs fait partie de la version complète', id);
       var l;
       if (id === 'controle') {
         var at = ateliers(S.niv); l = [];
@@ -130,10 +130,29 @@
       return partie({ id: id, titre: id === 'controle' ? 'Contrôle du ' + S.niv : 'Mes erreurs', emoji: id === 'controle' ? '📝' : '🔁' }, l, id);
     }
     var a = parId(id);
-    if (!libre(a)) { W.track('verrou-' + a.id); return W.offre('Les 3 parties gratuites sont terminées'); }
+    if (!libre(a)) { W.track('verrou-' + a.id); return verrou('« ' + a.titre + ' » fait partie de la version complète', a.id); }
     if (!plein) W.store.set('parties-' + M.id, GRATUITES - reste() + 1);
     W.track('atelier-' + a.id + (plein ? '-payant' : '-gratuit'));
     partie(a, fabriquer(a, a.n || 10), 'atelier');
+  }
+  /* Clic sur un jeu verrouillé (consigne de Matthieu : aucun prix avant la fin des parties gratuites).
+     S'il reste des parties gratuites : message doux et un jeu gratuit proposé tout de suite, pas de prix.
+     Sinon : l'offre, avec ce que débloque le jeu cliqué et un mot pour que l'enfant montre l'écran à un parent.
+     Mesure GoatCounter : verrou-doux-<id> → verrou-doux-jeu (l'enfant rejoue) ; verrou-<id> → offre-vue-verrou → clic-achat-verrou. */
+  function verrou(raison, id) {
+    if (W.droit()) return;
+    var r = reste();
+    if (!r) return W.offre(raison, false, { src: 'verrou', intro: 'Les 3 parties gratuites sont terminées. 👋 Montre cet écran à un parent : la version complète ouvre tous les jeux, sans abonnement.' });
+    W.track('verrou-doux-' + id);
+    var l = ateliers(S.niv), d = D(), pas = l.filter(function (x) { return !(d.best || {})[x.id]; });
+    var sug = R.un(pas.length ? pas : l);
+    var m = W.modal('<h2>' + esc(raison) + '</h2><p>Tu as encore <b>' + r + (r > 1 ? ' parties gratuites' : ' partie gratuite') + '</b> : essaie ce jeu !</p>' +
+      '<button class="atelier suggere" type="button" data-jouer="' + sug.id + '"><span class="em" aria-hidden="true">' + sug.emoji + '</span><b>' + esc(sug.titre) + '</b><span class="desc">' + esc(sug.desc) + '</span></button>' +
+      '<div class="go"><button class="btn main" type="button" data-jouer="' + sug.id + '">▶ Jouer</button><button class="btn" type="button" id="v-autre">Choisir un autre jeu</button></div>' +
+      '<p class="petit" style="margin-top:12px"><button type="button" class="lien" id="v-parent">Parents : voir la version complète</button></p>');
+    m.querySelectorAll('[data-jouer]').forEach(function (b) { b.addEventListener('click', function () { W.track('verrou-doux-jeu'); m.close(); lancer(sug.id); }); });
+    $('#v-autre', m).addEventListener('click', function () { m.close(); });
+    $('#v-parent', m).addEventListener('click', function () { m.close(); W.offre(raison, false, { src: 'doux' }); });
   }
   /* « Aller plus loin » : la règle du jeu expliquée, repliée sous la question (window.PLUS, fichier js/plus.js) */
   function plusLoin(a, mode) {
@@ -255,9 +274,9 @@
       (gratuitFini ? '<div class="apres"><p>' + (r ? 'Encore <b>' + r + (r > 1 ? ' parties gratuites' : ' partie gratuite') + '</b>. ' : 'C\'était ta dernière partie gratuite. ') + 'La version complète ouvre les <b>' + nb + ' jeux</b> du ' + M.niveaux.slice(0, -1).join(', du ') + ' et du ' + M.niveaux[M.niveaux.length - 1] + ', le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><p class="petit">Pass ' + S.niv + ' : 9,99 € à vie (les 4 matières), ou Pass famille : 19,99 € pour toutes les classes.</p><button class="btn gold" type="button" id="voir-offre">Voir la version complète</button></div>' : '') +
       '</div>';
     $('#encore').addEventListener('click', function () { if (S.mode === 'atelier') lancer(a.id); else lancer(S.mode); });
-    $('#defi').onclick = function () { var u = 'https://sciences.wagramconseil.fr/?utm_source=partage&utm_medium=defi&utm_campaign=sciences', t = 'Je révise les sciences en jouant. Viens jouer aussi !'; if (window.track) track('defi-sciences'); if (navigator.share) navigator.share({ title: 'Jeux pour réviser', text: t, url: u }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener'); };
+    $('#defi').onclick = function () { var u = 'https://' + M.id + '.wagramconseil.fr/?utm_source=partage&utm_medium=defi&utm_campaign=' + M.id, t = 'Je révise ' + ({ maths: 'les maths', francais: 'le français', anglais: 'l\'anglais', sciences: 'les sciences' }[M.id] || 'en jouant') + ' en jouant. Viens jouer aussi !'; if (window.track) track('defi-' + M.id); if (navigator.share) navigator.share({ title: 'Jeux pour réviser', text: t, url: u }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener'); };
     $('#menu').addEventListener('click', accueil);
-    var vo = $('#voir-offre'); if (vo) vo.addEventListener('click', function () { W.track('fin-offre'); W.offre(); });
+    var vo = $('#voir-offre'); if (vo) vo.addEventListener('click', function () { W.track('fin-offre'); W.offre(null, false, { src: 'fin' }); });
   }
 
   /* ---------- démarrage ---------- */
@@ -266,14 +285,14 @@
   $('#niveaux').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { niveau(b.getAttribute('data-n')); }); });
   var son = $('#son'); son.setAttribute('aria-pressed', W.son()); son.textContent = W.son() ? '🔊' : '🔇';
   son.addEventListener('click', function () { W.setSon(!W.son()); son.setAttribute('aria-pressed', W.son()); son.textContent = W.son() ? '🔊' : '🔇'; });
-  $('#profil').addEventListener('click', function () { W.profilsUI(function () { accueil(); }); });
-  document.querySelectorAll('[data-offre]').forEach(function (b) { b.addEventListener('click', function () { W.offre(); }); });
+  $('#profil').addEventListener('click', function () { if (!W.droit()) return verrou('Un profil par enfant fait partie de la version complète', 'profil'); W.profilsUI(function () { accueil(); }); });
+  document.querySelectorAll('[data-offre]').forEach(function (b) { b.addEventListener('click', function () { W.offre(null, false, { src: 'bouton' }); }); });
   /* niveau : lien (#cm1) > classe choisie sur la page d'accueil des jeux (cookie wg_classe) > dernier niveau joué ici */
   var h = location.hash.slice(1).toUpperCase(), cl = W.reglage('wg_classe'), n0 = M.niveaux.indexOf(h) >= 0 ? h : M.niveaux.indexOf(cl) >= 0 ? cl : W.store.get('niv-' + M.id, M.niveaux[0]);
   niveau(M.niveaux.indexOf(n0) >= 0 ? n0 : M.niveaux[0]);
   document.querySelectorAll('a[data-niv]').forEach(function (x) { x.addEventListener('click', function (e) { e.preventDefault(); niveau(x.getAttribute('data-niv')); $('#niveaux').scrollIntoView({ behavior: 'smooth' }); }); });
   W.initAchat();
-  window.__moteur = { etat: function () { return S; }, R: R, M: M, lancer: lancer, accueil: accueil, niveau: niveau,
+  window.__moteur = { etat: function () { return S; }, R: R, M: M, lancer: lancer, accueil: accueil, niveau: niveau, reste: reste,
     /* pour les tests : la question en cours et l'indice de la bonne réponse */
     aide: function () { var q = S.q[S.i]; if (!q || S.mode === 'accueil') return null; var ch = choixNorm(q), idx = -1; ch.forEach(function (c, i) { if (egal(c.v, q.rep)) idx = i; }); return { saisie: q.saisie || null, rep: String(q.rep).replace('.', ','), idx: idx, n: ch.length }; },
     /* pour les tests : vérifie qu'un atelier fabrique des questions justes (bonne réponse présente, choix distincts) */

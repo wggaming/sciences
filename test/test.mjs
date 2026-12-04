@@ -44,6 +44,20 @@ for (const a of M) { const pb = await p.evaluate(id => window.__moteur.verifier(
 console.log(M.length, 'ateliers vérifiés');
 const sansPlus = await p.evaluate(() => window.__moteur.M.ateliers.filter(a => !(window.PLUS || {})[a.id]).map(a => a.id));
 if (sansPlus.length) errs.push('sans « Aller plus loin » : ' + sansPlus.join(', '));
+// 2a. verrou avec des parties gratuites restantes (consigne : aucun prix) : message doux + un jeu gratuit proposé, qui se lance
+await p.evaluate(() => { window.__ev = []; const t = window.track; window.track = n => { window.__ev.push(n); t && t(n); }; });
+for (const v of ['controle', 'erreurs']) {
+  await p.click(`[data-a="${v}"]`); if (await p.$('.choix-maitre')) { await p.click('.choix-maitre [data-m="maitresse"]'); }
+  await p.waitForTimeout(150);
+  if (await p.evaluate(() => /€/.test(document.querySelector('.modal')?.innerText || '€'))) errs.push(v + ' verrouillé : prix affiché alors qu\'il reste des parties gratuites');
+  if (!(await p.$('.modal [data-jouer]'))) errs.push(v + ' verrouillé : pas de jeu gratuit proposé');
+  if (v === 'controle') await p.screenshot({ path: `${out}/${site}-verrou-doux.png` });
+  await p.click('.modal .x');
+}
+await p.click('#profil'); if (!(await p.$('.modal [data-jouer]'))) errs.push('profil : pas de message doux'); 
+await p.click('#v-parent'); if (!(await p.isVisible('.modal .offre.pass'))) errs.push('« Parents : voir la version complète » sans offre'); await p.click('.modal .x');
+if (!(await p.evaluate(() => window.__ev.includes('verrou-doux-controle') && window.__ev.includes('offre-vue-doux')))) errs.push('mesure verrou doux absente');
+if ((await p.evaluate(() => window.__moteur.reste())) !== 3) errs.push('le message doux a consommé une partie');
 // 2. gratuit : 3 parties au choix (dont un atelier CM1), écran de fin avec l'offre, puis tout se verrouille
 const essais = [M.find(x => x.niv === 'CP'), M.filter(x => x.niv === 'CP')[3], M.find(x => x.niv === 'CM1')];
 for (let k = 0; k < 3; k++) {
@@ -65,6 +79,8 @@ for (const niv of NIV) {
   const ferme = M.find(x => x.niv === niv);
   await p.click(`[data-a="${ferme.id}"]`);
   if (!(await p.isVisible('.modal .offre.pass'))) errs.push('pas d\'offre après 3 parties sur ' + ferme.id);
+  if (!(await p.isVisible('.modal .intro-offre'))) errs.push('offre après 3 parties : pas de mot pour le parent');
+  if (niv === NIV[0]) await p.screenshot({ path: `${out}/${site}-verrou-offre.png` });
   await p.click('.modal .x');
 }
 // prix : absent de la page d'accueil, présent dans l'offre
@@ -77,7 +93,10 @@ const ordre = await p.evaluate(() => [...document.querySelectorAll('.modal [data
 if (ordre[0] !== 'pass' || !/^classe_/.test(ordre[1] || '') || ordre.length !== 2) errs.push('offre : ordre inattendu ' + ordre);
 const niv = await p.evaluate(() => document.querySelector('#niveaux [aria-pressed="true"]').getAttribute('data-n'));
 if (ordre[1] !== 'classe_' + niv.toLowerCase()) errs.push('offre : Pass classe ' + ordre[1] + ' pour l\'onglet ' + niv);
-await p.click(`.modal [data-p="${ordre[1]}"]`); await p.waitForTimeout(1500);
+await p.evaluate(() => { window.__ev = []; const t = window.track; window.track = n => { window.__ev.push(n); t && t(n); }; });
+await p.click(`.modal [data-p="${ordre[1]}"]`);
+const evA = await p.evaluate(() => window.__ev.slice()); if (!evA.includes('clic-achat-bouton') || !evA.includes('clic-achat-' + ordre[1])) errs.push('mesure clic achat : ' + evA);
+await p.waitForTimeout(1500);
 const code = await p.evaluate(() => localStorage.getItem('wg-codes'));
 if (!code || !code.includes(PFX[ordre[1]] + '-')) errs.push('achat simulé : pas de code ' + code);
 if (!(await p.evaluate(() => WG.droit()))) errs.push('Pass classe : la classe achetée reste fermée');

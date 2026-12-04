@@ -16,6 +16,7 @@ Site statique (GitHub Pages, branche `main` = production). Jeux du CP au CM2 (CP
 
 Les 4 sites sont fabriqués par le même script (`build.py`, dossier de travail de Romulus) : modifier le fichier commun puis le recopier dans les 4 dépôts.
 Prix discrets (consigne de Matthieu) : aucun prix sur la page ; il n'apparaît qu'à la fin d'une partie gratuite et dans la fenêtre d'offre.
+Clic sur un jeu verrouillé (`verrou()` dans moteur.js) : tant qu'il reste des parties gratuites, message doux et un jeu gratuit proposé, sans prix ; ensuite, l'offre avec un mot pour le parent. Mesure : `verrou-doux-<id>`, `verrou-doux-jeu`, `verrou-<id>`, `offre-vue-<source>`, `clic-achat-<source>` (source : verrou, doux, fin, bouton, lien).
 Paiement et codes : Worker Cloudflare `dictee-ia` (dépôt wggaming/dictee, actions `acheter_jeu` avec `produit: 'sciences'`, `retour`, `verifier`). Le code est enregistré dans le navigateur, par site.
 Statistiques : GoatCounter, chemins et événements préfixés `sciences`.
 Tests : `python3 -m http.server 8080` puis `node test/test.mjs sciences` (390 px, paiement simulé).
