@@ -64,15 +64,17 @@
   }
 
   /* ---------- offre et achat (le prix n'apparaît qu'ici) ---------- */
-  function offre(raison, passDabord) {
-    track('offre-vue');
+  /* o = { src: d'où vient le clic (verrou, doux, fin, bouton, lien), intro: phrase sous le titre } ; mesure : offre-vue-<src>, clic-achat-<src> */
+  function offre(raison, passDabord, o) {
+    o = o || {}; var src = o.src || 'autre';
+    track('offre-vue'); track('offre-vue-' + src);
     var cl = classe(), pc = Object.keys(CLASSES).filter(function (k) { return CLASSES[k] === cl; })[0];
     var laClasse = pc ? '<div class="offre"><h3>Pass ' + cl + ' · <span class="prix">' + PRIX.classe + '</span> à vie</h3><ul><li><b>Maths, français, anglais et sciences</b> du ' + cl + ', tous les jeux</li><li>Le contrôle noté sur 20 et la révision des erreurs</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Un profil par enfant (jusqu\'à 4)</li></ul>' +
       '<button class="btn main" type="button" data-p="classe_' + cl.toLowerCase() + '">Prendre le Pass ' + cl + ' <span style="white-space:nowrap">' + PRIX.classe + '</span></button></div>' : '';
     var lePass = '<div class="offre pass"><h3>Pass famille · <span class="prix">' + PRIX.pass + '</span> à vie</h3><p class="petit" style="margin:0 0 4px"><b>' + (pc ? 'Pour 10 € de plus que le Pass ' + cl + ' : ' : '') + 'toutes les classes, du CP au CM2</b>, pour tous les enfants de la maison et les années suivantes.</p><ul><li><b>Maths, français, anglais et sciences</b>, toutes les classes</li><li>La carte de France et la frise d\'histoire complètes</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Tables Express illimité, code envoyé par mail</li></ul><p class="petit" style="margin:6px 0 0">8 jeux, soit moins de 2,50 € par jeu. 🎁 <b>À offrir pour Noël</b> : le code s\'affiche juste après le paiement, il suffit de le recopier dans une carte.</p>' +
       '<form id="f-pass" hidden><label class="petit">Prénom et nom<input class="field" name="nom" autocomplete="name" required minlength="3"></label><label class="petit">Adresse mail (pour le code Tables Express)<input class="field" name="mail" type="email" autocomplete="email" required></label></form>' +
       '<button class="btn gold" type="button" data-p="pass">Prendre le Pass famille <span style="white-space:nowrap">' + PRIX.pass + '</span></button></div>';
-    var m = modal('<h2>' + esc(raison || 'Débloque toute la version complète') + '</h2>' + lePass + laClasse +
+    var m = modal('<h2>' + esc(raison || 'Débloque toute la version complète') + '</h2>' + (o.intro ? '<p class="intro-offre">' + esc(o.intro) + '</p>' : '') + lePass + laClasse +
       '<p class="petit">Paiement unique et sécurisé, sans abonnement ni publicité. Le code s\'affiche juste après le paiement. <a href="legal.html#cgv">Conditions de vente</a></p>' +
       '<p class="err" id="a-err" hidden></p>' +
       '<details><summary>J\'ai déjà un code</summary><input class="field" id="a-code" placeholder="PA-XXXXX-XXXXX" autocapitalize="characters" autocomplete="off"><button class="btn" type="button" id="a-ok">Valider le code</button></details>');
@@ -86,7 +88,7 @@
           extra = { nom: f.nom.value.trim(), mail: f.mail.value.trim() };
           if (extra.nom.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(extra.mail)) return err(MSG.donnees);
         }
-        track('clic-achat-' + p); err(''); b.disabled = true; var t = b.textContent; b.textContent = 'Ouverture du paiement…';
+        track('clic-achat-' + p); track('clic-achat-' + src); err(''); b.disabled = true; var t = b.textContent; b.textContent = 'Ouverture du paiement…';
         appeler('acheter_jeu', Object.assign({ produit: p, page: '/' }, extra))
           .then(function (r) { store.set('paiement', r.paiement); location.href = r.url; })
           .catch(function (e) { b.disabled = false; b.textContent = t; err(msg(e)); });
@@ -228,7 +230,7 @@
       if (/[?&]achat=1/.test(location.search)) return retourAchat(0);
       /* ?offre=pass : arrivée depuis l'écran de fin des parties gratuites d'un autre jeu */
       var o = location.search.match(/[?&]offre=(pass|site)/);
-      if (o) { history.replaceState(null, '', location.pathname + location.hash); if (!droit()) offre(o[1] === 'pass' ? 'Le Pass famille' : null, o[1] === 'pass'); }
+      if (o) { history.replaceState(null, '', location.pathname + location.hash); if (!droit()) offre(o[1] === 'pass' ? 'Le Pass famille' : null, o[1] === 'pass', { src: 'lien' }); }
     }
   };
 })();
