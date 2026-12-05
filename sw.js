@@ -1,0 +1,34 @@
+/* Hors connexion : garde les jeux en cache pour jouer sans réseau (train, voiture, appli sur l'écran d'accueil).
+   Pages et scripts : réseau d'abord (toujours la dernière version), cache si pas de réseau. Polices : cache d'abord.
+   Ne touche ni aux statistiques (stats.js, GoatCounter), ni au paiement ni aux codes (autres domaines, requêtes POST). */
+var CACHE = 'sciences-v5';
+var BASE = ["/", "/index.html", "/legal.html", "/sciences-ce1.html", "/sciences-ce2.html", "/sciences-cm1.html", "/sciences-cm2.html", "/sciences-cp.html", "/ecran-accueil.js", "/jeux.css", "/js/commun.js", "/js/moteur.js", "/js/plus.js", "/js/sciences.js", "/favicon.svg", "/apple-touch-icon.png", "/icon-192.png"];
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return Promise.all(BASE.map(function (u) { return c.add(u).catch(function () {}); }));
+  }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener('fetch', function (e) {
+  var r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET') return;
+  if (u.origin === location.origin) {
+    if (u.pathname.endsWith('stats.js')) return;
+    e.respondWith(fetch(r).then(function (res) {
+      if (res.ok && res.type === 'basic') { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(r, copy); }); }
+      return res;
+    }).catch(function () {
+      return caches.match(r, { ignoreSearch: true }).then(function (m) {
+        return m || (r.mode === 'navigate' ? caches.match('/') : Response.error());
+      });
+    }));
+  } else if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
+    e.respondWith(caches.match(r).then(function (m) {
+      return m || fetch(r).then(function (res) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(r, copy); }); return res; });
+    }));
+  }
+});

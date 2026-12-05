@@ -24,3 +24,7 @@ Tests : `python3 -m http.server 8080` puis `node test/test.mjs sciences` (390 px
 ## Pages par classe (référencement)
 
 `sciences-cp.html` … `sciences-cm2.html` sont générées par `romulus/seo/pages-classes.py` (fichiers du projet) à partir des sections « Au CP… » de `index.html`. Après chaque `build.py`, relancer ce script : sinon les liens « Par classe » et les 5 URL du sitemap disparaissent.
+
+## Pages « notion » (nouveaux programmes CP et CM1)
+
+Une page par nouveau jeu (ex. `probabilites-cm1.html`, `conducteurs-isolants-cm1.html`) : règle, exemples tirés du vrai jeu, FAQ, bouton « Jouer » vers `./?jeu=<id>#<classe>` (moteur.js ouvre la bonne classe et met le jeu en avant, mesure `lien-jeu-<id>`). Générées par `romulus/seo/pages-notions.py` (fichiers du projet), qui ajoute aussi le bloc « une fiche par notion » dans les pages de classe et les URL du sitemap. À relancer APRÈS `pages-classes.py`.
