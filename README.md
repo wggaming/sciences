@@ -20,6 +20,7 @@ Clic sur un jeu verrouillé (`verrou()` dans moteur.js) : tant qu'il reste des p
 Paiement et codes : Worker Cloudflare `dictee-ia` (dépôt wggaming/dictee, actions `acheter_jeu` avec `produit: 'sciences'`, `retour`, `verifier`). Le code est enregistré dans le navigateur, par site.
 Statistiques : GoatCounter, chemins et événements préfixés `sciences`.
 Tests : `python3 -m http.server 8080` puis `node test/test.mjs sciences` (390 px, paiement simulé).
+Fautes de français : `node test/accords.mjs` (génère 400 questions par atelier ; échoue sur « de le », « de étoiles », « 1 dizaines », « la boîte… laisse-t-il », espace avant un point). Lancé sur chaque PR (`.github/workflows/fautes.yml`). Règle : zéro faute dans un jeu d'apprentissage ; un gabarit à nom variable porte le genre et le nombre du nom (`'f'`, `'mp'`…) pour accorder pronoms et adjectifs, ou se tourne sans pronom.
 
 ## Pages par classe (référencement)
 
