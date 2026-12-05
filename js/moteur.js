@@ -290,6 +290,9 @@
   /* niveau : lien (#cm1) > classe choisie sur la page d'accueil des jeux (cookie wg_classe) > dernier niveau joué ici */
   var h = location.hash.slice(1).toUpperCase(), cl = W.reglage('wg_classe'), n0 = M.niveaux.indexOf(h) >= 0 ? h : M.niveaux.indexOf(cl) >= 0 ? cl : W.store.get('niv-' + M.id, M.niveaux[0]);
   niveau(M.niveaux.indexOf(n0) >= 0 ? n0 : M.niveaux[0]);
+  /* lien direct vers un jeu (?jeu=<id>, pages « notion » du référencement) : bonne classe + jeu mis en avant, sans le lancer (l'iPhone exige un geste pour la voix) */
+  var pj = (location.search.match(/[?&]jeu=([\w-]+)/) || [])[1], aj = pj && parId(pj);
+  if (aj) { if (aj.niv !== S.niv) niveau(aj.niv); var bj = document.querySelector('[data-a="' + aj.id + '"]'); if (bj) { bj.classList.add('vise'); setTimeout(function () { bj.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 250); } W.track('lien-jeu-' + aj.id); }
   document.querySelectorAll('a[data-niv]').forEach(function (x) { x.addEventListener('click', function (e) { e.preventDefault(); niveau(x.getAttribute('data-niv')); $('#niveaux').scrollIntoView({ behavior: 'smooth' }); }); });
   W.initAchat();
   window.__moteur = { etat: function () { return S; }, R: R, M: M, lancer: lancer, accueil: accueil, niveau: niveau, reste: reste,
