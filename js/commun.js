@@ -70,6 +70,7 @@
     track('offre-vue'); track('offre-vue-' + src);
     var cl = classe(), pc = Object.keys(CLASSES).filter(function (k) { return CLASSES[k] === cl; })[0];
     var laClasse = pc ? '<div class="offre"><h3>Pass ' + cl + ' · <span class="prix">' + PRIX.classe + '</span> à vie</h3><ul><li><b>Maths, français, anglais et sciences</b> du ' + cl + ', tous les jeux</li><li>Le contrôle noté sur 20 et la révision des erreurs</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Un profil par enfant (jusqu\'à 4)</li></ul>' +
+      '<label class="petit" style="display:block;margin:6px 0">Ton mail pour recevoir le reçu et le code <span style="opacity:.7">(facultatif)</span><input class="field" id="f-classe-mail" type="email" autocomplete="email" inputmode="email"></label>' +
       '<button class="btn main" type="button" data-p="classe_' + cl.toLowerCase() + '">Prendre le Pass ' + cl + ' <span style="white-space:nowrap">' + PRIX.classe + '</span></button></div>' : '';
     var lePass = '<div class="offre pass"><h3>Pass famille · <span class="prix">' + PRIX.pass + '</span> à vie</h3><p class="petit" style="margin:0 0 4px"><b>' + (pc ? 'Pour 10 € de plus que le Pass ' + cl + ' : ' : '') + 'toutes les classes, du CP au CM2</b>, pour tous les enfants de la maison et les années suivantes.</p><ul><li><b>Maths, français, anglais et sciences</b>, toutes les classes</li><li>La carte de France et la frise d\'histoire complètes</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Tables Express illimité, code envoyé par mail</li></ul><p class="petit" style="margin:6px 0 0">8 jeux, soit moins de 2,50 € par jeu. 🎁 <b>À offrir pour Noël</b> : le code s\'affiche juste après le paiement, il suffit de le recopier dans une carte.</p>' +
       '<form id="f-pass" hidden><label class="petit">Prénom et nom<input class="field" name="nom" autocomplete="name" required minlength="3"></label><label class="petit">Adresse mail (pour le code Tables Express)<input class="field" name="mail" type="email" autocomplete="email" required></label></form>' +
@@ -87,6 +88,10 @@
           if (f.hidden) { f.hidden = false; b.textContent = 'Payer ' + PRIX.pass; f.querySelector('input').focus(); return; }
           extra = { nom: f.nom.value.trim(), mail: f.mail.value.trim() };
           if (extra.nom.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(extra.mail)) return err(MSG.donnees);
+        } else if (/^classe_/.test(p)) {
+          var mc = $('#f-classe-mail', m).value.trim();
+          if (mc && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mc)) return err('Cette adresse mail ne semble pas valide. Corrige-la ou laisse la case vide.');
+          if (mc) { extra = { mail: mc }; track('recu-mail'); }
         }
         track('clic-achat-' + p); track('clic-achat-' + src); err(''); b.disabled = true; var t = b.textContent; b.textContent = 'Ouverture du paiement…';
         appeler('acheter_jeu', Object.assign({ produit: p, page: '/' }, extra))
