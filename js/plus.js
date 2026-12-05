@@ -117,3 +117,30 @@ Object.assign(window.PLUS, {
   'ombres': `<p>La lumière voyage en <b>ligne droite</b>. Quand un objet opaque la bloque, il y a une zone sans lumière derrière lui : l'<b>ombre</b>.</p>
 <p>L'ombre est toujours du côté opposé à la lumière. Elle est courte quand le soleil est haut (midi), longue quand il est bas (matin et soir).</p>`
 });
+
+Object.assign(window.PLUS, {
+  /* ---------- nouveaux jeux CP et CM1 (programme 2026) ---------- */
+  'matieres-premieres': `<p>Les objets sont fabriqués avec des <b>matières premières</b> prises dans la nature, puis <b>transformées</b> par l'homme.</p>
+<ul><li>Le <b>sable</b>, chauffé à très haute température, fond et devient du <b>verre</b>.</li>
+<li>Le <b>bois</b> des arbres donne des meubles, et aussi le <b>papier</b> et le carton.</li>
+<li>La <b>laine</b> du mouton et le <b>coton</b> donnent nos vêtements ; l'<b>argile</b> cuite donne les briques et les pots.</li>
+<li>Certains objets demandent beaucoup de transformations : la bouteille en <b>plastique</b> vient du <b>pétrole</b>.</li></ul>`,
+  'naturel': `<p>Un matériau <b>naturel</b> se trouve tel quel dans la nature : la pierre, le sable, le bois, l'argile, la laine du mouton.</p>
+<p>Un matériau <b>transformé</b> a été fabriqué par l'homme à partir d'une matière première : le verre (avec du sable), le papier et le carton (avec du bois), la brique (avec de l'argile), le plastique (avec du pétrole), le métal (avec des roches).</p>`,
+  'vivant-fabrique': `<p>On peut trier ce qui nous entoure en trois groupes :</p>
+<ul><li>les <b>êtres vivants</b> : ils naissent, se nourrissent, grandissent, se reproduisent et meurent (l'abeille, l'arbre) ;</li>
+<li>ce qui est <b>fabriqué par un être vivant</b> : le nid de l'oiseau, le miel des abeilles, la toile de l'araignée, la laine du mouton, le lait de la vache ;</li>
+<li>le <b>non vivant</b> : la pierre, l'eau, le sable, les nuages.</li></ul>`,
+  'conducteurs': `<p>Un matériau <b>conducteur</b> laisse passer le courant électrique : les <b>métaux</b> (fer, cuivre, aluminium, acier) et le graphite de la mine du crayon.</p>
+<p>Un matériau <b>isolant</b> ne le laisse pas passer : plastique, bois, verre, papier, tissu, caoutchouc. Pour le savoir, on place l'objet dans un circuit avec une pile et une lampe : si la lampe s'allume, il est conducteur.</p>
+<p>Sécurité : on fait les expériences avec des piles, jamais avec les prises de la maison.</p>`,
+  'lumiere': `<ul><li><b>Transparent</b> : la lumière passe et on voit nettement à travers (vitre, eau claire).</li>
+<li><b>Translucide</b> : la lumière passe, mais on ne voit pas net (papier calque, verre dépoli).</li>
+<li><b>Opaque</b> : la lumière ne passe pas (carton, bois, métal) ; l'objet fait une <b>ombre</b>.</li></ul>
+<p>L'<b>ombre propre</b> est la partie non éclairée de l'objet ; l'<b>ombre portée</b> est projetée derrière lui, du côté opposé à la source de lumière.</p>`,
+  'melanges': `<p>Dans un mélange <b>hétérogène</b>, on distingue les constituants à l'œil nu (eau et sable). Dans un mélange <b>homogène</b>, on ne les distingue plus (eau sucrée).</p>
+<ul><li><b>Tamiser</b> : séparer des grains de tailles différentes, du tamis aux plus gros trous au plus fin.</li>
+<li><b>Décanter</b> : laisser reposer pour que les particules lourdes tombent au fond.</li>
+<li><b>Filtrer</b> : un filtre retient les solides et laisse passer le liquide. Un solide <b>dissous</b> (sel, sucre) passe à travers le filtre.</li></ul>
+<p>Au-delà d'une certaine quantité, le sel ne se dissout plus : l'eau est <b>saturée</b>.</p>`
+});
