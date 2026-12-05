@@ -6,7 +6,7 @@
                rep (valeur juste), saisie ('nombre' ou 'decimal' : clavier à la place des choix), expl (html si erreur), cols } */
 (function () {
   'use strict';
-  var M = window.MATIERE, W = window.WG, $ = function (s, r) { return (r || document).querySelector(s); };
+  var M = window.MATIERE, W = window.WG, F = window.WGF, $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = W.esc;
 
   /* ---------- aides au tirage, passées aux générateurs ---------- */
@@ -94,7 +94,7 @@
     try { speechSynthesis.cancel(); } catch (e) {}
     document.body.classList.remove('en-jeu');
     var d = D(), plein = W.droit(), nErr = Object.keys(d.erreurs || {}).filter(function (k) { var q = d.erreurs[k]; var a = parId(q.at); return a && a.niv === S.niv; }).length;
-    var html = (plein ? '' : '<p class="restant">' + (reste() ? '🎁 ' + reste() + (reste() > 1 ? ' parties gratuites restantes' : ' partie gratuite restante') : 'Les 3 parties gratuites sont terminées') + '</p>') + '<div class="ateliers">' + ateliers(S.niv).map(function (a) {
+    var html = (plein ? '' : '<p class="restant">' + (reste() ? '🎁 ' + reste() + (reste() > 1 ? ' parties gratuites restantes' : ' partie gratuite restante') : 'Les 3 parties gratuites sont terminées') + '</p>') + (F ? F.ligne(M, S.niv, d) : '') + '<div class="ateliers">' + ateliers(S.niv).map(function (a) {
       var e = d.best[a.id] || 0;
       return '<button class="atelier' + (libre(a) ? '' : ' ferme') + '" type="button" data-a="' + a.id + '"><span class="em" aria-hidden="true">' + a.emoji + '</span><b>' + esc(a.titre) + '</b><span class="desc">' + esc(a.desc) + '</span>' +
         '<span class="st" aria-label="' + e + ' étoiles sur 3">' + (libre(a) ? '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i>' : '🔒') + '</span></button>';
@@ -106,6 +106,7 @@
     zone.innerHTML = html;
     var cv = $('#ch-voix'); if (cv) cv.addEventListener('click', function () { W.setMaitre(W.maitre() === 'maitre' ? 'maitresse' : 'maitre'); W.dire('Bonjour ! C\'est moi qui vais te lire les questions.'); accueil(); });
     zone.querySelectorAll('[data-a]').forEach(function (b) { b.addEventListener('click', function () { lancer(b.getAttribute('data-a')); }); });
+    if (F) F.brancher(zone, M, S.niv, d, lancer);
     majEtoiles();
     var si = document.querySelectorAll('.si-gratuit'); si.forEach(function (x) { x.hidden = plein; });
   }
@@ -115,6 +116,12 @@
     /* 1re partie : « maîtresse ou maître ? » choisit la voix (la partie démarre dans le même geste, pour l'iPhone) */
     if (!W.maitre()) return W.demanderMaitre(function () { lancer(id); });
     var plein = W.droit();
+    /* Défi du jour (js/fidelite.js) : 5 questions de 5 jeux différents de la classe, gratuit, hors des 3 parties gratuites */
+    if (id === 'jour') {
+      W.track('jour-lance');
+      var lj = []; W.shuffle(ateliers(S.niv)).slice(0, 5).forEach(function (x) { lj = lj.concat(fabriquer(x, 1)); });
+      return partie({ id: 'jour', titre: 'Défi du jour', emoji: '🎯' }, lj, 'jour');
+    }
     if (id === 'controle' || id === 'erreurs') {
       if (!plein) return verrou(id === 'controle' ? 'Le contrôle noté sur 20 fait partie de la version complète' : 'La révision des erreurs fait partie de la version complète', id);
       var l;
@@ -259,21 +266,24 @@
     var a = S.at, n = S.q.length, sc = S.score, d = D(), plein = W.droit(), e = etoiles(sc, n);
     $('#prog').style.width = '100%';
     var note = S.mode === 'controle' ? Math.round(sc / n * 20) : null;
-    if (S.mode === 'atelier') { d.best = d.best || {}; if (e > (d.best[a.id] || 0)) d.best[a.id] = e; }
+    var avant = (d.best || {})[a.id] || 0, rec = (d.rec || {})[a.id] || 0;
+    if (S.mode === 'atelier') { d.best = d.best || {}; if (e > avant) d.best[a.id] = e; d.rec = d.rec || {}; if (sc > rec) d.rec[a.id] = sc; }
     if (note !== null) { d.notes = (d.notes || []).concat([{ niv: S.niv, note: note, date: Date.now() }]).slice(-20); }
     W.save(M.id, d); majEtoiles();
     if (e >= 2 || (note !== null && note >= 15)) { W.gagne(); W.confettis(); }
     W.track('fin-' + (S.mode === 'atelier' ? a.id : S.mode) + '-' + sc);
+    var extra = F ? F.fin({ M: M, niv: S.niv, mode: S.mode, a: a, sc: sc, n: n, e: e, avant: avant, rec: rec }) : '';
     var titre = note !== null ? W.mention(note) : e === 3 ? 'Parfait !' : e === 2 ? 'Très bien !' : e === 1 ? 'Bien joué !' : 'On recommence ?';
     var gratuitFini = !plein && S.mode === 'atelier', r = reste();
     var nb = M.ateliers.length;
     $('#carte').innerHTML = '<div class="card fin"><h2>' + titre + '</h2><p class="note">' + (note !== null ? note + ' / 20' : sc + ' / ' + n) + '</p>' +
-      (S.mode === 'atelier' ? '<p class="st gros">' + '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i></p>' : '') +
+      (S.mode === 'atelier' ? '<p class="st gros">' + '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i></p>' : '') + extra +
       (S.rate.length ? '<details class="revoir"><summary>Revoir mes erreurs (' + S.rate.length + ')</summary><ul>' + S.rate.map(function (q) { var b = choixNorm(q).filter(function (c) { return egal(c.v, q.rep); })[0]; return '<li>' + (q.q ? texte(q.q) + ' ' : '') + '→ <b>' + (b ? b.t : esc(R.nb(q.rep))) + '</b></li>'; }).join('') + '</ul></details>' : '') +
-      '<div class="go"><button class="btn main" type="button" id="encore">Rejouer</button><button class="btn" type="button" id="menu">Autres jeux</button></div><p style="margin:10px 0 0"><button class="btn" type="button" id="defi">📲 Défier un copain</button></p>' +
+      '<div class="go">' + (S.mode === 'jour' ? '' : '<button class="btn main" type="button" id="encore">Rejouer</button>') + '<button class="btn" type="button" id="menu">Autres jeux</button></div><p style="margin:10px 0 0"><button class="btn" type="button" id="defi">📲 Défier un copain</button></p>' +
       (gratuitFini ? '<div class="apres"><p>' + (r ? 'Encore <b>' + r + (r > 1 ? ' parties gratuites' : ' partie gratuite') + '</b>. ' : 'C\'était ta dernière partie gratuite. ') + 'La version complète ouvre les <b>' + nb + ' jeux</b> du ' + M.niveaux.slice(0, -1).join(', du ') + ' et du ' + M.niveaux[M.niveaux.length - 1] + ', le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><p class="petit">Pass ' + S.niv + ' : 9,99 € à vie (les 4 matières), ou Pass famille : 19,99 € pour toutes les classes.</p><button class="btn gold" type="button" id="voir-offre">Voir la version complète</button></div>' : '') +
       '</div>';
-    $('#encore').addEventListener('click', function () { if (S.mode === 'atelier') lancer(a.id); else lancer(S.mode); });
+    if (F) F.brancherFin($('#carte'), majEtoiles);
+    if ($('#encore')) $('#encore').addEventListener('click', function () { if (S.mode === 'atelier') lancer(a.id); else lancer(S.mode); });
     $('#defi').onclick = function () { var u = 'https://' + M.id + '.wagramconseil.fr/?utm_source=partage&utm_medium=defi&utm_campaign=' + M.id, t = 'Je révise ' + ({ maths: 'les maths', francais: 'le français', anglais: 'l\'anglais', sciences: 'les sciences' }[M.id] || 'en jouant') + ' en jouant. Viens jouer aussi !'; if (window.track) track('defi-' + M.id); if (navigator.share) navigator.share({ title: 'Jeux pour réviser', text: t, url: u }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener'); };
     $('#menu').addEventListener('click', accueil);
     var vo = $('#voir-offre'); if (vo) vo.addEventListener('click', function () { W.track('fin-offre'); W.offre(null, false, { src: 'fin' }); });
