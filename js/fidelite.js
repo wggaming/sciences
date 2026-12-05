@@ -79,7 +79,7 @@
     zone.querySelectorAll('[data-fid]').forEach(function (b) {
       b.addEventListener('click', function () {
         if (b.getAttribute('data-fid') === 'aventure') return aventure(M, niv, d, lancer);
-        if (jourFait(M, niv)) return W.modal('<h2>Défi réussi ✅</h2><p>Tu as déjà fait le défi du jour. Un nouveau défi t\'attend demain !</p>');
+        if (jourFait(M, niv)) return W.modal('<h2>Défi du jour fait ✅</h2><p>Tu as déjà fait le défi du jour. Un nouveau défi t\'attend demain !</p>');
         lancer('jour');
       });
     });
@@ -94,8 +94,8 @@
     else if (o.mode === 'atelier' && o.rec && o.sc > o.rec) { W.track('record'); lignes.push('🏆 <b>Nouveau record !</b> (avant : ' + o.rec + ')'); }
     else if (o.mode === 'atelier' && o.rec) lignes.push('Ton record : ' + Math.max(o.rec, o.sc) + ' / ' + o.n);
     if (s && s.n > 1) lignes.push('🔥 <b>' + s.n + ' jours d\'affilée !</b>');
-    if (o.mode === 'jour') lignes.push('Défi du jour réussi. Un nouveau défi demain 🌙');
-    if (bravo) setTimeout(function () { W.dire((o.e >= 3 || o.sc === o.n ? 'Bravo' : 'Très bien') + (p ? ' ' + p : '') + ' !' + (s && s.n > 1 ? ' ' + s.n + ' jours d\'affilée !' : '')); }, 700);
+    if (o.mode === 'jour') lignes.push((o.sc >= 3 ? 'Défi du jour réussi !' : 'Défi du jour terminé.') + ' Un nouveau défi t\'attend demain 🌙');
+    if (bravo) setTimeout(function () { W.dire((o.e >= 3 || o.sc === o.n ? 'Bravo' : 'Très bien') + (p ? ', ' + p : '') + ' !' + (s && s.n > 1 ? ' ' + s.n + ' jours d\'affilée !' : '')); }, 700);
     var html = lignes.length ? '<p class="fid-fin">' + lignes.join('<br>') + '</p>' : '';
     var vu = store.get('prenom-vu', 0);
     if (!p && !store.get('prenom-non', false) && vu < 3 && store.set('prenom-vu', vu + 1) === undefined) html += '<form class="fid-prenom" id="fid-prenom"><label for="fid-pn">Ton prénom, pour que je te félicite ?</label><span><input class="field" id="fid-pn" maxlength="20" autocomplete="given-name" enterkeyhint="done"><button class="btn" type="submit">OK</button></span><button type="button" class="lien petit" id="fid-non">Non merci</button></form>';
@@ -103,7 +103,7 @@
   }
   function brancherFin(racine, ok) {
     var f = racine.querySelector('#fid-prenom'); if (!f) return;
-    f.addEventListener('submit', function (e) { e.preventDefault(); var v = f.querySelector('input').value.trim(); if (!v) return; poserPrenom(v); W.track('prenom-oui'); f.innerHTML = '<p class="fid-fin">Enchanté' + ' ' + esc(prenom()) + ' ! 👋</p>'; W.dire((W.maitre() === 'maitre' ? 'Enchanté ' : 'Enchantée ') + prenom() + ' !'); if (ok) ok(); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); var v = f.querySelector('input').value.trim(); if (!v) return; poserPrenom(v); W.track('prenom-oui'); var en = W.maitre() === 'maitre' ? 'Enchanté, ' : 'Enchantée, '; f.innerHTML = '<p class="fid-fin">' + en + esc(prenom()) + ' ! 👋</p>'; W.dire(en + prenom() + ' !'); if (ok) ok(); });
     f.querySelector('#fid-non').addEventListener('click', function () { store.set('prenom-non', true); W.track('prenom-non'); f.remove(); });
   }
 
