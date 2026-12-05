@@ -29,6 +29,8 @@
     var l = codes(); if (l.indexOf(c) < 0) l.push(c);
     store.set('codes', l); store.set('code', c); poserCookie('wg_codes', l.join('.'));
   }
+  /* Réécrit le cookie à chaque visite : Safari efface après 7 jours les cookies posés en JavaScript. */
+  (function () { var l = codes(); if (l.length) poserCookie('wg_codes', l.join('.')); })();
   function classe() { return reglage('wg_classe'); }
   /* Ouvre la version complète : Pass famille, code de la matière, ou Pass de la classe affichée (onglet = cookie wg_classe). */
   function droit() {
