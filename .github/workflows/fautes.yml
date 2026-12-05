@@ -1,0 +1,18 @@
+# Zéro faute de français dans les jeux : chaque PR génère des centaines de questions par atelier
+# et échoue si un gabarit n'accorde pas (contractions, élisions, pluriels, pronom il/elle, ponctuation).
+name: Fautes de français
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  accords:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-package-lock playwright@1
+      - run: npx playwright install --with-deps chromium
+      - run: node test/accords.mjs
