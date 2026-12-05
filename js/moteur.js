@@ -182,7 +182,7 @@
     /* appareil sans voix anglaise : on écrit le mot anglais pour que le jeu reste jouable */
     var ecrit = a.lang === 'en' && typeof q.dit === 'string' && !W.voixEn() ? '<p class="sans-voix">' + esc(q.dit) + '</p>' : '';
     var html = (q.vis || ecrit ? '<div class="vis">' + (q.vis || '') + ecrit + '</div>' : '') +
-      '<div class="ask"><p id="q">' + (q.q || '') + '</p>' + (peutLire ? '<button class="ico" type="button" id="redire" aria-label="Écouter" title="Écouter">🔊</button>' : '') + '</div>';
+      '<div class="ask"><p id="q">' + (q.q || '') + '</p>' + (peutLire ? '<button class="ico reecouter" type="button" id="redire" aria-label="Réécouter la question" title="Réécouter"><span aria-hidden="true">🔊</span> Réécouter</button>' : '') + '</div>';
     if (q.saisie) {
       html += '<div class="saisie"><output id="val" aria-live="polite">&nbsp;</output><div class="pave">' +
         [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button class="btn" type="button" data-k="' + n + '">' + n + '</button>'; }).join('') +
