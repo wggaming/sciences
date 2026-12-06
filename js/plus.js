@@ -162,7 +162,29 @@ Object.assign(window.PLUS, {
   'objets-techniques': `<p>Un objet technique répond à un <b>besoin</b> (s'éclairer, se déplacer, communiquer). Au fil du temps, les solutions évoluent : bougie, ampoule, LED.</p>
 <p>Chaque partie a une <b>fonction</b> et on choisit le matériau selon cette fonction (verre transparent pour une vitre, bois isolant pour un manche).</p>`,
   'ombres-cm1': `<p>Ombre <b>propre</b> : la partie non éclairée de l'objet. Ombre <b>portée</b> : la zone sombre projetée sur le sol ou le mur, du côté opposé à la source.</p>
-<p>Plus la lampe est proche de l'objet, plus l'ombre portée est grande. Le Soleil haut donne des ombres courtes, le Soleil bas des ombres longues.</p>`
+<p>Plus la lampe est proche de l'objet, plus l'ombre portée est grande. Le Soleil haut donne des ombres courtes, le Soleil bas des ombres longues.</p>`,
+  'changements-etat': `<p>L'eau peut être <b>solide</b> (glace), <b>liquide</b> ou <b>gazeuse</b> (vapeur d'eau, invisible).</p>
+<ul><li>Solide → liquide : la <b>fusion</b> (à 0 °C pour la glace). Liquide → solide : la <b>solidification</b>.</li>
+<li>Liquide → gaz : la <b>vaporisation</b> (évaporation, ou ébullition à 100 °C). Gaz → liquide : la <b>condensation</b> (buée).</li></ul>
+<p>Quand l'eau change d'état, sa <b>masse ne change pas</b>, mais son volume peut changer : la glace prend plus de place que l'eau.</p>`,
+  'masse-volume': `<p>La <b>masse</b> (en grammes, kilogrammes) se mesure avec une balance. Le <b>volume</b> (la place occupée, en litres, millilitres) se mesure avec une éprouvette graduée.</p>
+<p>1 L = 100 cL = 1 000 mL ; 1 L = 1 dm³ et 1 mL = 1 cm³. Un litre d'eau pèse environ 1 kg. Quand on dissout du sucre, sa masse s'ajoute à celle de l'eau.</p>`,
+  'fossiles': `<p>Un <b>fossile</b> est un reste (coquille, os) ou une trace (empreinte) d'être vivant conservé dans la roche. Les paléontologues les étudient pour connaître les êtres vivants du passé.</p>
+<p>Les grands dinosaures ont disparu il y a environ <b>66 millions d'années</b>, après la chute d'une énorme météorite. Les oiseaux sont leurs descendants ; les humains sont apparus bien plus tard.</p>`,
+  'risques': `<p>Un <b>risque naturel</b> existe quand un phénomène (séisme, inondation, tempête, éruption, avalanche) peut toucher des personnes.</p>
+<ul><li>Séisme : sous une table solide, loin des fenêtres.</li><li>Inondation : monter dans les étages.</li><li>Tempête, orage : rester à l'abri, jamais sous un arbre isolé.</li></ul>
+<p>Numéros d'urgence : 112 (Europe), 15 (SAMU), 17 (police), 18 (pompiers).</p>`,
+  'aliments-roles': `<ul><li><b>Bâtisseurs</b> : viande, poisson, œufs, lait, fromage. Ils construisent les muscles et les os.</li>
+<li><b>Énergétiques</b> : pain, pâtes, riz, pommes de terre, sucre, beurre, huile. Ils donnent de l'énergie.</li>
+<li><b>Fonctionnels</b> : fruits et légumes. Vitamines, minéraux et fibres aident le corps à bien fonctionner.</li></ul>
+<p>Un repas équilibré contient un peu de chaque famille, et de l'eau.</p>`,
+  'digestion': `<p>Les aliments passent par la bouche, l'œsophage, l'estomac, l'intestin grêle puis le gros intestin. Dans l'<b>intestin grêle</b>, les nutriments passent dans le sang.</p>
+<p>Le <b>cœur</b> pompe le sang : les <b>artères</b> l'emportent vers les organes, les <b>veines</b> le ramènent au cœur. Dans les poumons, le sang se charge en oxygène.</p>`,
+  'climat': `<p>La <b>météo</b>, c'est le temps qu'il fait un jour donné ; le <b>climat</b>, c'est le temps habituel d'une région sur une trentaine d'années (tempéré, polaire, désertique, tropical…).</p>
+<p>En brûlant du charbon, du pétrole ou du gaz, on rejette du dioxyde de carbone qui renforce l'<b>effet de serre</b> : la Terre se réchauffe, les glaciers fondent et la mer monte.</p>`,
+  'programmer': `<p>Un <b>algorithme</b> est une suite d'instructions dans un ordre précis. Un programme le fait exécuter par une machine.</p>
+<ul><li>Une <b>boucle</b> répète des instructions (« répéter 4 fois »).</li><li>Une <b>condition</b> choisit selon la situation (« si obstacle, alors tourner »).</li>
+<li>Le <b>capteur</b> reçoit une information ; le <b>moteur</b> (actionneur) agit.</li></ul>`
 });
 /* Jeux d'électricité aussi en CM2 (programme 2026) : même règle */
 window.PLUS['electricite-cm2'] = window.PLUS.electricite;
