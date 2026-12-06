@@ -1,8 +1,8 @@
 /* Hors connexion : garde les jeux en cache pour jouer sans réseau (train, voiture, appli sur l'écran d'accueil).
    Pages et scripts : réseau d'abord (toujours la dernière version), cache si pas de réseau. Polices : cache d'abord.
    Ne touche ni aux statistiques (stats.js, GoatCounter), ni au paiement ni aux codes (autres domaines, requêtes POST). */
-var CACHE = 'sciences-v5';
-var BASE = ["/", "/index.html", "/legal.html", "/sciences-ce1.html", "/sciences-ce2.html", "/sciences-cm1.html", "/sciences-cm2.html", "/sciences-cp.html", "/ecran-accueil.js", "/jeux.css", "/js/commun.js", "/js/fidelite.js", "/js/moteur.js", "/js/plus.js", "/js/sciences.js", "/favicon.svg", "/apple-touch-icon.png", "/icon-192.png"];
+var CACHE = 'sciences-v6';
+var BASE = ["/", "/index.html", "/legal.html", "/sciences-ce1.html", "/sciences-ce2.html", "/sciences-cm1.html", "/sciences-cm2.html", "/conducteurs-isolants-cm1.html", "/materiaux-naturels-transformes-cp.html", "/matieres-premieres-cp.html", "/melanges-separer-cm1.html", "/transparent-translucide-opaque-cm1.html", "/vivant-ou-fabrique-par-un-vivant-cp.html", "/sciences-cp.html", "/ecran-accueil.js", "/jeux.css", "/js/commun.js", "/js/fidelite.js", "/js/moteur.js", "/js/plus.js", "/js/sciences.js", "/favicon.svg", "/apple-touch-icon.png", "/icon-192.png"];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return Promise.all(BASE.map(function (u) { return c.add(u).catch(function () {}); }));
