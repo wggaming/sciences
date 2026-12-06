@@ -142,5 +142,25 @@ Object.assign(window.PLUS, {
 <ul><li><b>Tamiser</b> : séparer des grains de tailles différentes, du tamis aux plus gros trous au plus fin.</li>
 <li><b>Décanter</b> : laisser reposer pour que les particules lourdes tombent au fond.</li>
 <li><b>Filtrer</b> : un filtre retient les solides et laisse passer le liquide. Un solide <b>dissous</b> (sel, sucre) passe à travers le filtre.</li></ul>
-<p>Au-delà d'une certaine quantité, le sel ne se dissout plus : l'eau est <b>saturée</b>.</p>`
+<p>Au-delà d'une certaine quantité, le sel ne se dissout plus : l'eau est <b>saturée</b>.</p>`,
+
+  /* ---------- CM1 : nouveaux jeux (06/12, programme BO n° 24 du 11/06/2026) ---------- */
+  'phases-lune': `<p>La Lune ne brille pas toute seule : elle renvoie la lumière du Soleil. En tournant autour de la Terre (environ 29 jours et demi), elle nous montre une partie plus ou moins grande de sa moitié éclairée.</p>
+<p>Ordre : nouvelle lune → premier croissant → premier quartier → lune gibbeuse → pleine lune → lune gibbeuse → dernier quartier → dernier croissant.</p>`,
+  'ovipare': `<p><b>Ovipare</b> : la femelle pond des œufs, le petit se développe dans l'œuf (oiseaux, la plupart des poissons, reptiles, amphibiens, insectes). <b>Vivipare</b> : le petit se développe dans le ventre de sa mère (la plupart des mammifères).</p>
+<p>Fécondation <b>externe</b> (dans l'eau : grenouille, truite) ou <b>interne</b> (dans le corps de la femelle : mammifères, oiseaux, reptiles).</p>`,
+  'especes': `<p>Une <b>espèce</b> regroupe les êtres vivants qui peuvent se reproduire entre eux et avoir des petits eux-mêmes féconds.</p>
+<p>Pour classer, on regarde ce que les animaux <b>possèdent</b> (vertèbres, poils, plumes, mamelles…) et on fait des groupes emboîtés : plus deux animaux partagent d'attributs, plus ils sont proches parents.</p>`,
+  'reseaux': `<p>Dans un écosystème, les végétaux sont les <b>producteurs</b> ; les animaux sont des consommateurs. La flèche d'un réseau alimentaire veut dire « est mangé par ».</p>
+<p>Relations : <b>prédation</b> (l'un mange l'autre), <b>coopération</b> (les deux y gagnent, comme l'abeille et la fleur). Toucher à un maillon (pesticide, chasse) change tout le réseau.</p>`,
+  'meteo-cm1': `<ul><li>Thermomètre : température, en °C.</li><li>Pluviomètre : hauteur de pluie, en mm.</li><li>Anémomètre : vitesse du vent, en km/h. Girouette : direction du vent.</li></ul>
+<p>La météo, c'est le temps d'un jour ; le climat, c'est le temps moyen sur de nombreuses années.</p>`,
+  'cerveau': `<p>Le cerveau, protégé par le crâne, reçoit les messages des sens et commande les muscles par les nerfs. Il gère aussi le langage, la mémoire et les émotions.</p>
+<p>Pour bien apprendre : dormir assez, faire une chose à la fois, et revoir ses leçons plusieurs fois en espaçant les révisions.</p>`,
+  'balance': `<p>La masse se mesure avec une balance (g, kg). Sur une balance à plateaux, le plateau le plus lourd descend ; à l'équilibre, les masses sont égales.</p>
+<p>La <b>tare</b> remet la balance à zéro avec le récipient posé dessus : on ne pèse ensuite que ce qu'on y verse.</p>`,
+  'objets-techniques': `<p>Un objet technique répond à un <b>besoin</b> (s'éclairer, se déplacer, communiquer). Au fil du temps, les solutions évoluent : bougie, ampoule, LED.</p>
+<p>Chaque partie a une <b>fonction</b> et on choisit le matériau selon cette fonction (verre transparent pour une vitre, bois isolant pour un manche).</p>`,
+  'ombres-cm1': `<p>Ombre <b>propre</b> : la partie non éclairée de l'objet. Ombre <b>portée</b> : la zone sombre projetée sur le sol ou le mur, du côté opposé à la source.</p>
+<p>Plus la lampe est proche de l'objet, plus l'ombre portée est grande. Le Soleil haut donne des ombres courtes, le Soleil bas des ombres longues.</p>`
 });
