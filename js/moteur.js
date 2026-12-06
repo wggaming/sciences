@@ -71,14 +71,21 @@
     return (q.choix || []).map(function (c) { return typeof c === 'object' ? c : { t: esc(c), v: c }; });
   }
   function texte(h) { var d = document.createElement('div'); d.innerHTML = h; return d.textContent; }
+  /* Anti-répétition d'une partie à l'autre : on retient (par appareil) les 60 dernières questions de chaque jeu
+     et on les évite tant que le jeu en a d'autres en réserve (demande de Matthieu, 06/12 : « varier les questions »). */
+  function empreinte(c) { var h = 5381; c = String(c); for (var i = 0; i < c.length; i++) h = ((h * 33) ^ c.charCodeAt(i)) >>> 0; return h.toString(36); }
   function fabriquer(a, n) {
-    var l = [], vus = {}, essais = 0;
-    while (l.length < n && essais++ < n * 30) {
+    var l = [], vus = {}, essais = 0, cleVu = 'vu-' + M.id + '-' + a.id, recents = W.store.get(cleVu, []) || [], deja = {};
+    recents.forEach(function (k) { deja[k] = 1; });
+    while (l.length < n && essais++ < n * 40) {
       var q = a.gen(R); q.at = a.id;
       if (!q.cle) q.cle = texte(q.q || '') + '|' + String(q.rep);
-      if (vus[q.cle] && essais < n * 25) continue;
-      vus[q.cle] = 1; l.push(q);
+      var e = empreinte(q.cle);
+      if (vus[q.cle] && essais < n * 35) continue;
+      if (deja[e] && essais < n * 15) continue;
+      vus[q.cle] = 1; l.push(q); recents.push(e);
     }
+    W.store.set(cleVu, recents.slice(-60));
     return l;
   }
 
