@@ -197,3 +197,36 @@ Object.assign(window.PLUS, {
 /* Jeux d'électricité aussi en CM2 (programme 2026) : même règle */
 window.PLUS['electricite-cm2'] = window.PLUS.electricite;
 window.PLUS['conducteurs-cm2'] = window.PLUS.conducteurs;
+Object.assign(window.PLUS, {
+  /* ---------- CE1 et CE2 (06/12 soir) ---------- */
+  'circuit-ce1': `<p>Pour allumer une ampoule, il faut un <b>circuit fermé</b> : la pile, des fils, l'ampoule, et retour à la pile, sans coupure.</p>
+<ul><li>Les <b>métaux</b> (fer, cuivre, aluminium) laissent passer le courant : ce sont des <b>conducteurs</b>.</li><li>Le bois, le plastique, le caoutchouc, le verre le bloquent : ce sont des <b>isolants</b>.</li></ul>
+<p>On expérimente seulement avec des piles : les prises de la maison sont dangereuses.</p>`,
+  'plante-besoins': `<p>Une plante verte a besoin d'<b>eau</b> et de <b>lumière</b>.</p>
+<ul><li>Les <b>racines</b> puisent l'eau dans le sol et tiennent la plante.</li><li>La <b>tige</b> la soutient et fait monter l'eau.</li><li>Les <b>feuilles</b> captent la lumière pour fabriquer la nourriture de la plante.</li></ul>`,
+  'regimes-ce1': `<ul><li><b>Herbivore</b> : mange des plantes (vache, lapin, cheval).</li><li><b>Carnivore</b> : mange d'autres animaux (lion, loup, chouette).</li><li><b>Omnivore</b> : mange de tout (ours, cochon, poule… et nous !).</li></ul>`,
+  'sens-animaux': `<p>Comme nous, les animaux ont des sens : la <b>vue</b>, l'<b>ouïe</b>, l'<b>odorat</b>, le <b>goût</b>, le <b>toucher</b>, et l'<b>équilibre</b>.</p>
+<p>Chaque animal a un sens très développé selon sa vie : le nez du chien, les oreilles de la chauve-souris, les yeux de l'aigle.</p>`,
+  'menu-equilibre': `<p>Un repas équilibré contient un peu de chaque famille :</p>
+<ul><li>viande, poisson ou œufs (pour construire le corps) ;</li><li>féculents (pain, pâtes, riz : l'énergie) ;</li><li>légumes et fruits (au moins 5 par jour) ;</li><li>un produit laitier (le calcium des os).</li></ul>
+<p>On boit de l'eau ; le sucre, c'est de temps en temps.</p>`,
+  'electrique-ou-pas': `<p>Certains objets ont besoin d'<b>énergie électrique</b> : on les branche sur une prise, ou ils ont une pile ou une batterie (lampe, téléphone, ordinateur).</p>
+<p>D'autres fonctionnent grâce à notre force (vélo, marteau, ciseaux). L'électricité est pratique, mais il ne faut pas la gaspiller : on éteint la lumière en sortant.</p>`,
+  'proteger-ce1': `<p>On peut aider les animaux près de chez soi : une <b>mangeoire</b> l'hiver, un <b>nichoir</b> pour les oiseaux, un <b>hôtel à insectes</b>, un coin d'herbe haute.</p>
+<p>Et dans la nature : on ne jette rien par terre, on ne cueille pas tout, on reste sur les chemins.</p>`,
+  'vie-plante': `<p>La vie d'une plante à fleurs : la <b>graine</b> germe, la <b>plantule</b> grandit, la plante fait des <b>fleurs</b>.</p>
+<p>Les insectes ou le vent transportent le pollen (la pollinisation) ; la fleur devient un <b>fruit</b> qui contient de nouvelles <b>graines</b>. Et le cycle recommence !</p>`,
+  'larves': `<ul><li>Certains animaux naissent déjà en petit modèle de l'adulte et grandissent (le poussin, l'enfant) : croissance <b>continue</b>.</li><li>D'autres passent par une <b>larve</b> qui se transforme : c'est la <b>métamorphose</b> (têtard → grenouille, chenille → papillon).</li><li>Ceux qui ont une carapace grandissent par <b>mues</b> successives : croissance <b>discontinue</b>.</li></ul>`,
+  'locomotion': `<p>Les animaux se déplacent grâce à des organes adaptés à leur milieu :</p>
+<ul><li>dans l'air : des <b>ailes</b> (oiseau, papillon, chauve-souris) ;</li><li>dans l'eau : des <b>nageoires</b> ou des <b>pattes palmées</b> (poisson, canard) ;</li><li>sur le sol : des <b>pattes</b>, ou le corps entier qui ondule (serpent).</li></ul>`,
+  'chaines-ce2': `<p>Une <b>chaîne alimentaire</b> montre qui mange qui. La flèche veut dire « <b>est mangé par</b> » : herbe → lapin → renard.</p>
+<p>Elle commence toujours par une <b>plante</b> : les plantes fabriquent leur nourriture grâce à la lumière.</p>`,
+  'sol-vivant': `<p>Le <b>sol</b> est plein de vie : vers de terre, cloportes, fourmis, champignons, microbes.</p>
+<p>Ils mangent les feuilles mortes et les restes : c'est la <b>décomposition</b>, qui donne l'<b>humus</b>, une terre riche qui nourrit les plantes. Le compost fait pareil avec nos épluchures.</p>`,
+  'pouls-effort': `<p>Pendant un effort, les muscles ont besoin de plus d'oxygène : le <b>cœur bat plus vite</b> et on <b>respire plus vite</b>.</p>
+<p>On sent le <b>pouls</b> au poignet ou au cou, et on compte les battements en 1 minute avec un chronomètre. Au repos, le rythme redescend.</p>`,
+  'mesures-sc-ce2': `<ul><li>La <b>masse</b> se mesure avec une balance : 1 kg = 1 000 g.</li><li>Le <b>volume</b> d'un liquide se mesure avec un verre gradué (L, cL, mL).</li><li>Un <b>solide</b> garde sa forme ; un <b>liquide</b> prend la forme du récipient, mais garde son volume.</li></ul>
+<p>Un sablier mesure une durée : plus de sable ou un trou plus petit, il dure plus longtemps.</p>`,
+  'ordinateur-ce2': `<p>Un ordinateur fait trois choses :</p>
+<ul><li>la <b>saisie</b> : on entre des informations (clavier, souris, micro, écran tactile) ;</li><li>le <b>traitement</b> : le processeur calcule ;</li><li>la <b>restitution</b> : il montre le résultat (écran, imprimante, haut-parleur).</li></ul>`
+});
