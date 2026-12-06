@@ -184,7 +184,15 @@ Object.assign(window.PLUS, {
 <p>En brûlant du charbon, du pétrole ou du gaz, on rejette du dioxyde de carbone qui renforce l'<b>effet de serre</b> : la Terre se réchauffe, les glaciers fondent et la mer monte.</p>`,
   'programmer': `<p>Un <b>algorithme</b> est une suite d'instructions dans un ordre précis. Un programme le fait exécuter par une machine.</p>
 <ul><li>Une <b>boucle</b> répète des instructions (« répéter 4 fois »).</li><li>Une <b>condition</b> choisit selon la situation (« si obstacle, alors tourner »).</li>
-<li>Le <b>capteur</b> reçoit une information ; le <b>moteur</b> (actionneur) agit.</li></ul>`
+<li>Le <b>capteur</b> reçoit une information ; le <b>moteur</b> (actionneur) agit.</li></ul>`,
+  'thermometre-cp': `<p>Le <b>thermomètre</b> mesure la température en <b>degrés Celsius</b> (°C). On lit le nombre là où s'arrête le liquide rouge, en gardant l'œil à sa hauteur.</p>
+<p>À 0 °C, l'eau gèle. Dans la classe, il fait environ 20 °C.</p>`,
+  'petites-betes': `<p>Un <b>insecte</b> a <b>6 pattes</b> : la fourmi, la coccinelle, l'abeille, le papillon, la mouche. L'araignée a 8 pattes : ce n'est pas un insecte. L'escargot et le ver de terre n'ont pas de pattes.</p>`,
+  'familles-aliments': `<p>On range les aliments en familles : fruits et légumes ; viandes, poissons, œufs ; produits laitiers ; féculents et céréales (pain, pâtes, riz, pommes de terre) ; matières grasses (beurre, huile) ; boissons (l'eau).</p>
+<p>Pour être en forme, on mange un peu de chaque famille chaque jour.</p>`,
+  'origine-aliments': `<p>Un aliment peut venir d'un <b>animal</b> (lait, œuf, miel, viande), d'une <b>plante</b> (fruits, légumes, céréales) ou être <b>minéral</b> (le sel, l'eau).</p>`,
+  'articulations': `<p>Une <b>articulation</b> est l'endroit où deux os se rejoignent. Certaines permettent de <b>plier</b> (coude, genou, doigts), d'autres de <b>tourner</b> (cou, épaule, poignet, cheville).</p>`,
+  'gestes-planete': `<p>Chacun peut protéger la nature : fermer le robinet, éteindre la lumière, trier ses déchets, rapporter les piles usagées, ne rien laisser par terre, aller à l'école à pied ou à vélo quand c'est possible.</p>`
 });
 /* Jeux d'électricité aussi en CM2 (programme 2026) : même règle */
 window.PLUS['electricite-cm2'] = window.PLUS.electricite;
