@@ -356,6 +356,44 @@
     ['Avant de lancer un programme, il est utile de…', 'le tester et vérifier chaque étape', ['éteindre l\'ordinateur', 'effacer les instructions', 'deviner le résultat sans regarder'], 'Tester permet de trouver les bugs.', '✅'],
     ['Un feu tricolore est commandé par un programme. Quelle instruction est une boucle ?', 'répéter sans fin : vert, orange, rouge', ['si un piéton appuie, alors passer au rouge', 'allumer le vert une seule fois', 'éteindre le feu'], 'La séquence vert, orange, rouge se répète sans s\'arrêter.', '🚦']];
 
+  /* ---------- CP (06/12, « tu peux faire des jeux CP aussi ») : programme de sciences et technologie du cycle 2, BO n° 24 du 11/06/2026 ---------- */
+  function thermoCp(v) {
+    var y = function (t) { return 215 - (t + 10) * 3.6; }, c = '<rect x="52" y="24" width="16" height="196" rx="8" fill="#fff" stroke="#555" stroke-width="2"/><circle cx="60" cy="226" r="16" fill="#e63946" stroke="#555" stroke-width="2"/>';
+    c += '<rect x="56" y="' + y(v) + '" width="8" height="' + (226 - y(v)) + '" fill="#e63946"/>';
+    for (var t = -10; t <= 40; t += 5) { c += '<line x1="68" y1="' + y(t) + '" x2="' + (t % 10 ? 76 : 82) + '" y2="' + y(t) + '" stroke="#333" stroke-width="2"/>'; if (t % 10 === 0) c += '<text x="88" y="' + (y(t) + 5) + '" style="font-size:15px" fill="#333">' + t + '</text>'; }
+    return svg(130, 250, c + '<text x="88" y="16" style="font-size:13px" fill="#333">°C</text>');
+  }
+  var BETES = [['🐜', 'la fourmi', 6], ['🐞', 'la coccinelle', 6], ['🐝', 'l\'abeille', 6], ['🦋', 'le papillon', 6], ['🪰', 'la mouche', 6], ['🦗', 'le grillon', 6],
+    ['🕷️', 'l\'araignée', 8], ['🐌', 'l\'escargot', 0], ['🪱', 'le ver de terre', 0]];
+  var FAM_L = { fl: 'fruits et légumes', vpo: 'viandes, poissons, œufs', pl: 'produits laitiers', fc: 'féculents et céréales', mg: 'matières grasses', b: 'boissons' };
+  var FAM_ALIM = [['🍎', 'la pomme', 'fl'], ['🥕', 'la carotte', 'fl'], ['🥦', 'le brocoli', 'fl'], ['🍌', 'la banane', 'fl'], ['🍗', 'le poulet', 'vpo'], ['🐟', 'le poisson', 'vpo'],
+    ['🥚', 'l\'œuf', 'vpo'], ['🥩', 'le steak', 'vpo'], ['🥛', 'le lait', 'pl'], ['🧀', 'le fromage', 'pl', ['mg']], ['🍞', 'le pain', 'fc'], ['🍝', 'les pâtes', 'fc'],
+    ['🍚', 'le riz', 'fc'], ['🥔', 'la pomme de terre', 'fc', ['fl']], ['🧈', 'le beurre', 'mg', ['pl']], ['🫒', 'l\'huile d\'olive', 'mg', ['fl']], ['💧', 'l\'eau', 'b']];
+  var ORIG_L = { a: 'd\'un animal', v: 'd\'une plante', m: 'de la terre ou de l\'eau (minéral)' };
+  var ORIG_ALIM = [['🥛', 'le lait', 'a'], ['🥚', 'l\'œuf', 'a'], ['🍯', 'le miel', 'a'], ['🥩', 'la viande', 'a'], ['🐟', 'le poisson', 'a'], ['🧀', 'le fromage', 'a'],
+    ['🍎', 'la pomme', 'v'], ['🥕', 'la carotte', 'v'], ['🍚', 'le riz', 'v'], ['🌰', 'la châtaigne', 'v'], ['🍞', 'le pain (fait avec du blé)', 'v'], ['🫒', 'l\'olive', 'v'],
+    ['🧂', 'le sel', 'm'], ['💧', 'l\'eau', 'm']];
+  var ARTIC = [['Quelle articulation permet de plier le bras ?', 'le coude', ['le genou', 'la cheville'], 'Le coude relie le bras et l\'avant-bras : il permet de plier et de déplier le bras.', '💪'],
+    ['Quelle articulation permet de plier la jambe ?', 'le genou', ['le coude', 'le poignet'], 'Le genou permet de plier et de déplier la jambe.', '🦵'],
+    ['Quelle articulation permet de tourner la tête ?', 'le cou', ['le genou', 'le coude'], 'Le cou permet de tourner la tête à gauche et à droite.', '🙆'],
+    ['Quelle articulation relie la main au bras ?', 'le poignet', ['la cheville', 'le genou'], 'Le poignet relie la main à l\'avant-bras et la fait tourner.', '✋'],
+    ['Quelle articulation relie le pied à la jambe ?', 'la cheville', ['le poignet', 'le coude'], 'La cheville relie le pied à la jambe.', '🦶'],
+    ['Quelle articulation permet de faire tourner le bras en rond ?', 'l\'épaule', ['le genou', 'la cheville'], 'L\'épaule relie le bras au corps : le bras peut faire de grands cercles.', '🏊'],
+    ['Pour s\'asseoir, on plie surtout…', 'les genoux et les hanches', ['les coudes et les poignets', 'le cou et les épaules'], 'Les genoux et les hanches se plient quand on s\'assoit.', '🪑'],
+    ['Pour applaudir, on plie surtout…', 'les coudes', ['les genoux', 'les chevilles'], 'Les bras se plient aux coudes pour rapprocher les mains.', '👏'],
+    ['Une articulation, c\'est…', 'l\'endroit où deux os se rejoignent et bougent', ['un muscle', 'un os très long', 'la peau'], 'Grâce aux articulations, le squelette peut bouger.', '🦴'],
+    ['Pour taper dans un ballon, on plie…', 'le genou', ['le coude', 'le cou'], 'La jambe se plie au genou, puis se déplie pour frapper.', '⚽']];
+  var GESTES_CP = [['fermer le robinet pendant qu\'on se brosse les dents', ['laisser couler l\'eau', 'jouer avec l\'eau du robinet']],
+    ['éteindre la lumière en sortant', ['laisser la télé allumée', 'ouvrir la fenêtre avec le chauffage allumé']],
+    ['mettre les papiers dans la poubelle de tri', ['jeter les papiers par terre', 'brûler les déchets dans le jardin']],
+    ['rapporter les piles usagées au magasin', ['jeter les piles dans la nature', 'mettre les piles dans la poubelle de la cuisine']],
+    ['aller à l\'école à pied ou à vélo', ['prendre la voiture pour 100 mètres', 'laisser le moteur de la voiture tourner']],
+    ['ramasser ses déchets après le pique-nique', ['laisser ses déchets dans l\'herbe', 'cacher ses déchets sous un caillou']],
+    ['utiliser une gourde', ['acheter une bouteille en plastique chaque jour', 'jeter sa gourde après une journée']],
+    ['laisser les fleurs sauvages dans la prairie', ['arracher toutes les fleurs', 'marcher sur les jeunes plantes']],
+    ['mettre les épluchures dans le compost', ['jeter les épluchures dans la rivière', 'jeter les épluchures par terre']],
+    ['dessiner des deux côtés de la feuille', ['jeter une feuille après un seul trait', 'prendre une feuille neuve à chaque dessin']]];
+
   var A = [
     /* ===================== CP ===================== */
     { id: 'hiver', niv: 'CP', emoji: '⛄', titre: 'L\'hiver', desc: 'Froid, neige, animaux en hiver', audio: true, gen: liste(HIVER, { cols: 1 }) },
@@ -482,7 +520,24 @@
     { id: 'climat', niv: 'CM2', emoji: '🌍', titre: 'Le climat change', desc: 'Climat, météo, effet de serre', gen: liste(CLIMAT, { cols: 1 }) },
     { id: 'programmer', niv: 'CM2', emoji: '🤖', titre: 'Programmer un robot', desc: 'Algorithme, boucle, condition',
       gen: function (R) { if (R.ent(0, 2) === 0) { var n = R.ent(2, 5), k = R.ent(2, 4), c = n * k; return { cle: 'pg' + n + 'x' + k, vis: img('🤖'), q: 'Répéter ' + n + ' fois : avancer de ' + k + ' cases. De combien de cases le robot avance-t-il en tout ?', rep: c, saisie: 'nombre', expl: 'La boucle refait ' + n + ' fois la même instruction : ' + n + ' × ' + k + ' = ' + c + ' cases.' }; }
-        return liste(PROG, { cols: 1 })(R); } }
+        return liste(PROG, { cols: 1 })(R); } },
+    /* ---------- CP (06/12) : ajoutés en fin de liste ---------- */
+    { id: 'thermometre-cp', niv: 'CP', emoji: '🌡️', titre: 'Lire un thermomètre', desc: 'Chaud ou froid ? Combien de degrés ?', audio: true,
+      gen: function (R) { var v = R.un([-5, 0, 5, 10, 15, 20, 25, 30, 35]), au = [v + 5, v - 5, v + 10, v - 10].filter(function (x) { return x >= -10 && x <= 40; });
+        return { cle: 'th' + v, vis: thermoCp(v), q: 'Quelle température indique le thermomètre ?', dit: 'Quelle température indique le thermomètre ?', rep: v, choix: R.qcm(v, au, 4).map(function (x) { return { t: (x < 0 ? '−' + (-x) : x) + ' °C', v: x, dit: (x < 0 ? 'moins ' + (-x) : x) + ' degrés' }; }), cols: 2, expl: 'Le liquide rouge s\'arrête au niveau de ' + (v < 0 ? '−' + (-v) : v) + ' °C. ' + (v <= 0 ? 'À 0 °C ou moins, l\'eau gèle : il fait très froid.' : v >= 25 ? 'Il fait chaud.' : v >= 15 ? 'Il fait doux.' : 'Il fait frais.') }; } },
+    { id: 'petites-betes', niv: 'CP', emoji: '🐞', titre: 'Les petites bêtes', desc: 'Insecte ou pas ? Combien de pattes ?', audio: true,
+      gen: function (R) { var b = R.un(BETES), ins = b[2] === 6, raison = b[2] === 6 ? 'Elle a 6 pattes : c\'est un insecte.' : b[2] === 8 ? 'Elle a 8 pattes : ce n\'est pas un insecte, c\'est une araignée.' : 'Elle n\'a pas de pattes : ce n\'est pas un insecte.';
+        raison = raison.replace(/^Elle/, /^(le |l'escargot)/.test(b[1]) ? 'Il' : 'Elle');
+        if (R.ent(0, 1)) return { cle: 'pb' + b[1], vis: img(b[0]), q: 'Combien de pattes a ' + b[1] + ' ?', rep: b[2], choix: [0, 6, 8].map(function (x) { return { t: String(x), v: x }; }), cols: 3, expl: raison };
+        return { cle: 'pi' + b[1], vis: img(b[0]), q: 'Est-ce que ' + b[1] + ' est un insecte ?', rep: ins ? 'oui' : 'non', choix: [{ t: 'oui', v: 'oui' }, { t: 'non', v: 'non' }], cols: 2, expl: raison }; } },
+    { id: 'familles-aliments', niv: 'CP', emoji: '🥗', titre: 'Les familles d\'aliments', desc: 'Fruits, féculents, produits laitiers…', audio: true,
+      gen: function (R) { var x = R.un(FAM_ALIM), ex = [x[2]].concat(x[3] || []), au = R.tirer(Object.keys(FAM_L).filter(function (k) { return ex.indexOf(k) < 0; }), 2);
+        return { cle: 'fa' + x[1], vis: img(x[0]), q: 'Dans quelle famille range-t-on ' + x[1] + ' ?', rep: FAM_L[x[2]], choix: R.mel([x[2]].concat(au)).map(function (k) { return { t: FAM_L[k], v: FAM_L[k] }; }), cols: 1, expl: x[1].charAt(0).toUpperCase() + x[1].slice(1) + ' : ' + FAM_L[x[2]] + '. Pour bien grandir, on mange un peu de chaque famille, et on boit de l\'eau.' }; } },
+    { id: 'origine-aliments', niv: 'CP', emoji: '🌾', titre: 'D\'où viennent les aliments ?', desc: 'Animal, plante ou minéral', audio: true,
+      gen: function (R) { var x = R.un(ORIG_ALIM); return { cle: 'oa' + x[1], vis: img(x[0]), q: 'D\'où vient ' + x[1] + ' ?', rep: ORIG_L[x[2]], choix: ['a', 'v', 'm'].map(function (k) { return { t: ORIG_L[k], v: ORIG_L[k] }; }), cols: 1, expl: { a: 'C\'est un aliment d\'origine animale : il vient d\'un animal.', v: 'C\'est un aliment d\'origine végétale : il vient d\'une plante.', m: 'C\'est un aliment d\'origine minérale : il ne vient ni d\'un animal ni d\'une plante.' }[x[2]] }; } },
+    { id: 'articulations', niv: 'CP', emoji: '🦴', titre: 'Bouger son corps', desc: 'Coude, genou, épaule, cheville', audio: true, gen: liste(ARTIC, { cols: 1 }) },
+    { id: 'gestes-planete', niv: 'CP', emoji: '🌱', titre: 'Protéger la nature', desc: 'Les bons gestes au quotidien', audio: true,
+      gen: function (R) { var x = R.un(GESTES_CP); return { cle: 'gp' + x[0], q: 'Quel geste protège la nature ?', rep: x[0], choix: R.mel([x[0]].concat(x[1])).map(function (k) { return { t: k.charAt(0).toUpperCase() + k.slice(1), v: k }; }), cols: 1, expl: 'Bon geste : ' + x[0] + '.' }; } }
   ];
 
   window.MATIERE = { id: 'sciences', niveaux: ['CP', 'CE1', 'CE2', 'CM1', 'CM2'], ateliers: A };
