@@ -370,7 +370,10 @@
     { id: 'cerveau', niv: 'CM1', emoji: '🧠', titre: 'Le cerveau', desc: 'Percevoir, bouger, apprendre, mémoriser', gen: liste(CERVEAU, { cols: 1 }) },
     { id: 'balance', niv: 'CM1', emoji: '⚖️', titre: 'Peser avec une balance', desc: 'Masse, tare, comparer', gen: liste(BALANCE, { cols: 1 }) },
     { id: 'objets-techniques', niv: 'CM1', emoji: '🚲', titre: 'Les objets techniques', desc: 'Fonctions, évolution, programmes', gen: liste(OBJETS_TECH, { cols: 1 }) },
-    { id: 'ombres-cm1', niv: 'CM1', emoji: '🔦', titre: 'Ombre propre, ombre portée', desc: 'Où est l\'ombre ? Quelle taille ?', gen: liste(OMBRES_CM.concat(OMBRES_CM1), { cols: 1 }) }
+    { id: 'ombres-cm1', niv: 'CM1', emoji: '🔦', titre: 'Ombre propre, ombre portée', desc: 'Où est l\'ombre ? Quelle taille ?', gen: liste(OMBRES_CM.concat(OMBRES_CM1), { cols: 1 }) },
+    /* CM2 : l'électricité est au programme du CM2 (BO n° 24 du 11/06/2026) ; les jeux restent aussi en CM1 (pages et vidéos pointent dessus) */
+    { id: 'electricite-cm2', niv: 'CM2', emoji: '💡', titre: 'Les circuits électriques', desc: 'La lampe s\'allume-t-elle ?', gen: function (R) { return A.filter(function (a) { return a.id === 'electricite'; })[0].gen(R); } },
+    { id: 'conducteurs-cm2', niv: 'CM2', emoji: '🔌', titre: 'Conducteur ou isolant ?', desc: 'Le courant passe-t-il ?', gen: function (R) { return A.filter(function (a) { return a.id === 'conducteurs'; })[0].gen(R); } }
   ];
 
   window.MATIERE = { id: 'sciences', niveaux: ['CP', 'CE1', 'CE2', 'CM1', 'CM2'], ateliers: A };

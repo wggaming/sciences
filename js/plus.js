@@ -164,3 +164,6 @@ Object.assign(window.PLUS, {
   'ombres-cm1': `<p>Ombre <b>propre</b> : la partie non éclairée de l'objet. Ombre <b>portée</b> : la zone sombre projetée sur le sol ou le mur, du côté opposé à la source.</p>
 <p>Plus la lampe est proche de l'objet, plus l'ombre portée est grande. Le Soleil haut donne des ombres courtes, le Soleil bas des ombres longues.</p>`
 });
+/* Jeux d'électricité aussi en CM2 (programme 2026) : même règle */
+window.PLUS['electricite-cm2'] = window.PLUS.electricite;
+window.PLUS['conducteurs-cm2'] = window.PLUS.conducteurs;
