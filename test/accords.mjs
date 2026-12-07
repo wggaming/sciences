@@ -91,7 +91,7 @@ for (const x of textes) {
 const niveau = (l, n) => l.findIndex(x => x.includes(n));
 const SENS = {
   sciences: [
-    ['chaines-ce2', r => { const L = [['le blé', 'l\'herbe', 'la feuille', 'la salade', 'la plante d\'eau', 'les graines', 'les feuilles mortes', 'le nectar des fleurs'], ['la souris', 'le lapin', 'la chenille', 'l\'escargot', 'le petit poisson', 'le moineau', 'le ver de terre', 'le papillon']];
+    ['chaines-ce2', r => { const L = [['le blé', 'l\'herbe', 'la feuille', 'la salade', 'la plante d\'eau', 'les graines', 'les feuilles mortes', 'le nectar des fleurs', 'les algues', 'les feuilles d\'acacia', 'les jeunes pousses'], ['la souris', 'le lapin', 'la chenille', 'l\'escargot', 'le petit poisson', 'le moineau', 'le ver de terre', 'le papillon', 'le têtard', 'la girafe', 'le chevreuil', 'la sauterelle']];
       const n = niveau(L, r.rep); return r.leurres.some(l => niveau(L, l) === n || (n === 1 && niveau(L, l) !== 0) || (n === 0 && l === 'l\'araignée')) && 'un leurre pourrait aussi être mangé par cet animal'; }],
     ['regimes', r => { if (!/^Qui manque/.test(r.q)) return false; const L = [['🌿', '🌾', '🍃', '🌱'], ['🐰', '🐭', '🐛', '🐌', '🦗', '🐇', '🐟', '🦌']];
       const n = niveau(L, r.rep); return r.leurres.some(l => n === 0 ? niveau(L, l) !== -1 : niveau(L, l) !== 0) && 'un leurre forme aussi une chaîne alimentaire possible'; }],
