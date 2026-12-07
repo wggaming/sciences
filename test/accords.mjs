@@ -11,6 +11,7 @@ import path from 'path';
 const req = createRequire(import.meta.url);
 let pw; try { pw = req('playwright'); } catch (e) { pw = createRequire(process.cwd() + '/')('playwright'); }
 const RACINE = process.cwd(), TOURS = +process.env.TOURS || 400;
+let SITE = '';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png' };
 const srv = http.createServer((q, r) => {
   let f = path.join(RACINE, decodeURIComponent(q.url.split('?')[0]));
@@ -33,10 +34,19 @@ const textes = await p.evaluate(TOURS => {
       let g; try { g = a.gen(window.__moteur.R); } catch (e) { out.push({ id: a.id, champ: 'erreur', t: String(e) }); break; }
       add('q', g.q); add('expl', g.expl); add('dit', g.dit, g.lang ? /^en/.test(g.lang) : undefined);
       (g.choix || []).forEach(c => { const v = typeof c === 'object' ? c.v : c; add(String(v) === String(g.rep) ? 'choix' : 'leurre', typeof c === 'object' ? c.t : c); });
+      /* ce que lit la voix (même logique que js/moteur.js) : la question, puis la bonne réponse si l'enfant se trompe */
+      const parle = (x, lang) => { if (x == null || x === '') return; const t = T(x); const k = a.id + 'voix' + lang + t; if (!vus.has(k)) { vus.add(k); out.push({ id: a.id, champ: 'voix', t, en: lang === 'en', lang }); } };
+      if (g.dit !== undefined) { if (Array.isArray(g.dit)) g.dit.forEach(x => parle(x[0], x[1])); else parle(g.dit, en ? 'en' : 'fr'); }
+      else if (a.audio) parle(g.q, en ? 'en' : 'fr');
+      const ch = (g.choix || []).map(c => typeof c === 'object' ? c : { t: c, v: c }), bonne = ch.find(c => String(c.v) === String(g.rep));
+      if (bonne && (a.audio || en)) parle(bonne.dit || bonne.t, en ? 'en' : 'fr');
+      if (en && g.ecouteChoix) ch.forEach(c => c.dit && parle(c.dit, 'en'));
+      const kq = a.id + 'qcm' + T(g.q) + T(g.vis || '') + ch.map(c => T(c.t)).sort().join('|');
+      if (ch.length && !vus.has(kq)) { vus.add(kq); out.push({ id: a.id, champ: 'qcm', q: T(g.q), vis: T(g.vis || ''), rep: bonne ? T(bonne.t) : '', leurres: ch.filter(c => c !== bonne).map(c => T(c.t)), t: '' }); }
     }
   }
-  return out;
-}, TOURS);
+  return { out, site: window.__moteur.M.id };
+}, TOURS).then(r => { SITE = r.site; return r.out; });
 await b.close(); srv.close();
 
 // Mots en s au singulier (« 1 fois », « 1 mois ») : pas des pluriels fautifs.
@@ -51,6 +61,8 @@ const REGLES = [
   ['pronom féminin pour un nom masculin', t => t.match(/^(Le|Un|Mon|Ton|Son) [^:?!.]*?\s?[:,]?\s?[^?]*?-t-elle\b/)],
   ['pronom singulier pour un nom pluriel', t => t.match(/^(Les|Des|Ces|Mes|Tes|Ses) [^?]*?-t-(il|elle)\b/)],
   ['espace avant un point ou une virgule', t => t.match(/\p{L} [.,](?!\.)(\s|$)/u)],
+  ['« des » devant un adjectif (de petites bêtes)', (t, en) => !en && sansCitations(t).match(/\bdes (petites|grandes|belles|beaux|grosses|longues|vieilles|nouveaux|nouvelles|petits (?!pois|déjà|vivants|ensemble|qui |que |de |du |d'|à )) ?\p{L}/iu)],
+  ['question « Pourquoi + nom » sans inversion (peut-elle, est-il…)', (t, en) => !en && /^Pourquoi (le|la|les|l'|un|une|des|ce|cette|ces|mon|ma|mes|ton|ta|tes|son|sa|ses)\b[^?]*\?$/i.test(t) && !/-(t-)?(il|elle|ils|elles|on)\b/.test(t) && t.match(/^Pourquoi .{0,60}/)],
   ['double espace ou mot répété', t => t.match(/\b(\p{L}{2,}) \1\b/iu)],
 ];
 const PERMIS = [/\bnous nous\b|\bvous vous\b/i, /\b(bye|very|no|so|hip) \1\b/i, /\b(tic|tac|toc|cot|ding|dong|ha|hi|ho)\b/i];
@@ -64,6 +76,32 @@ for (const x of textes) {
     const m = f(x.t, x.en);
     if (m && !PERMIS.some(r => r.test(m[0]))) fautes.push(`${x.id} [${x.champ}] ${nom} : « ${m[0].trim()} » dans « ${x.t.slice(0, 160)} »`);
   }
+}
+// Voix (relecture du 07/12) : ce que lit la synthèse vocale, question et bonne réponse.
+const VOIX = [
+  ['émoji ou symbole lu par la voix (°C, −, →, cL, km/h…)', t => t.match(/\p{Extended_Pictographic}|[←-⇿−°]|\d ?(cL|mL|km\/h|kg)\b/u)],
+  ['« son, mon, ton » devant une voyelle (liaison mal lue par la voix)', (t, en) => !en && t.match(/\b(son|mon|ton) [aeiouyéèêàâîôû]\p{L}*/iu)],
+  ['texte français envoyé à la voix anglaise', (t, en) => en && t.match(/[éèêàçùœ«»]|\b(le|la|les|des|une|est|et|quel|quelle|bonne|réponse|c'est|qui|avec)\b/i)],
+];
+for (const x of textes) {
+  if (x.champ !== 'voix') continue;
+  for (const [nom, f] of VOIX) { const m = f(x.t, x.en); if (m) fautes.push(`${x.id} [voix ${x.lang}] ${nom} : « ${m[0].trim()} » dans « ${x.t.slice(0, 160)} »`); }
+}
+// Sens (relecture du 07/12) : une seule bonne réponse, aucun leurre défendable. Règles propres à chaque site.
+const niveau = (l, n) => l.findIndex(x => x.includes(n));
+const SENS = {
+  sciences: [
+    ['chaines-ce2', r => { const L = [['le blé', 'l\'herbe', 'la feuille', 'la salade', 'la plante d\'eau', 'les graines', 'les feuilles mortes', 'le nectar des fleurs'], ['la souris', 'le lapin', 'la chenille', 'l\'escargot', 'le petit poisson', 'le moineau', 'le ver de terre', 'le papillon']];
+      const n = niveau(L, r.rep); return r.leurres.some(l => niveau(L, l) === n || (n === 1 && niveau(L, l) !== 0) || (n === 0 && l === 'l\'araignée')) && 'un leurre pourrait aussi être mangé par cet animal'; }],
+    ['regimes', r => { if (!/^Qui manque/.test(r.q)) return false; const L = [['🌿', '🌾', '🍃', '🌱'], ['🐰', '🐭', '🐛', '🐌', '🦗', '🐇', '🐟', '🦌']];
+      const n = niveau(L, r.rep); return r.leurres.some(l => n === 0 ? niveau(L, l) !== -1 : niveau(L, l) !== 0) && 'un leurre forme aussi une chaîne alimentaire possible'; }],
+    ['matieres-premieres', r => ((/cacao|chocolat/.test(r.rep) && r.leurres.some(l => /lait|fromage/.test(l))) || (/lait|fromage/.test(r.rep) && r.leurres.some(l => /cacao|chocolat/.test(l)))) && 'le chocolat au lait contient du lait : leurre défendable'],
+    ['classification', r => /^Il a des écailles\. /.test(r.q) && 'des écailles : poisson ou reptile, deux réponses possibles'],
+  ],
+};
+for (const x of textes) {
+  if (x.champ !== 'qcm') continue;
+  for (const [id, f] of (SENS[SITE] || [])) { if (id !== x.id) continue; const m = f(x); if (m) fautes.push(`${x.id} [sens] ${m} : « ${x.q} » ${x.vis} → ${x.rep} | leurres : ${x.leurres.join(' / ')}`); }
 }
 console.log(`${textes.length} textes vérifiés (${TOURS} tirages par atelier).`);
 if (fautes.length) { console.log(`\n${fautes.length} faute(s) :\n` + fautes.join('\n')); process.exit(1); }

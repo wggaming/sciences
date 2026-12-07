@@ -63,7 +63,7 @@ window.PLUS = {
 <li>Le sucre et le sel se <b>dissolvent</b> dans l'eau : ils disparaissent à l'œil mais sont toujours là (l'eau a du goût).</li>
 <li>Le sable ne se dissout pas : on peut le séparer par <b>filtrage</b>.</li></ul>`,
   'ciel': `<ul><li>La Terre <b>tourne sur elle-même</b> en 24 heures : c'est le jour (face au Soleil) et la nuit (de l'autre côté).</li>
-<li>Elle <b>tourne autour du Soleil</b> en un an (365 jours et quart).</li>
+<li>Elle <b>tourne autour du Soleil</b> en un an (365 jours et un quart).</li>
 <li>Son axe est penché : c'est pour cela qu'il y a des saisons.</li>
 <li>La Lune tourne autour de la Terre en 29 jours et demi environ ; elle ne brille pas, elle renvoie la lumière du Soleil.</li></ul>`
 };
@@ -146,7 +146,7 @@ Object.assign(window.PLUS, {
 
   /* ---------- CM1 : nouveaux jeux (06/12, programme BO n° 24 du 11/06/2026) ---------- */
   'phases-lune': `<p>La Lune ne brille pas toute seule : elle renvoie la lumière du Soleil. En tournant autour de la Terre (environ 29 jours et demi), elle nous montre une partie plus ou moins grande de sa moitié éclairée.</p>
-<p>Ordre : nouvelle lune → premier croissant → premier quartier → lune gibbeuse → pleine lune → lune gibbeuse → dernier quartier → dernier croissant.</p>`,
+<p>Ordre : nouvelle lune → premier croissant → premier quartier → lune gibbeuse croissante → pleine lune → lune gibbeuse décroissante → dernier quartier → dernier croissant.</p>`,
   'ovipare': `<p><b>Ovipare</b> : la femelle pond des œufs, le petit se développe dans l'œuf (oiseaux, la plupart des poissons, reptiles, amphibiens, insectes). <b>Vivipare</b> : le petit se développe dans le ventre de sa mère (la plupart des mammifères).</p>
 <p>Fécondation <b>externe</b> (dans l'eau : grenouille, truite) ou <b>interne</b> (dans le corps de la femelle : mammifères, oiseaux, reptiles).</p>`,
   'especes': `<p>Une <b>espèce</b> regroupe les êtres vivants qui peuvent se reproduire entre eux et avoir des petits eux-mêmes féconds.</p>
@@ -228,5 +228,5 @@ Object.assign(window.PLUS, {
   'mesures-sc-ce2': `<ul><li>La <b>masse</b> se mesure avec une balance : 1 kg = 1 000 g.</li><li>Le <b>volume</b> d'un liquide se mesure avec un verre gradué (L, cL, mL).</li><li>Un <b>solide</b> garde sa forme ; un <b>liquide</b> prend la forme du récipient, mais garde son volume.</li></ul>
 <p>Un sablier mesure une durée : plus de sable ou un trou plus petit, il dure plus longtemps.</p>`,
   'ordinateur-ce2': `<p>Un ordinateur fait trois choses :</p>
-<ul><li>la <b>saisie</b> : on entre des informations (clavier, souris, micro, écran tactile) ;</li><li>le <b>traitement</b> : le processeur calcule ;</li><li>la <b>restitution</b> : il montre le résultat (écran, imprimante, haut-parleur).</li></ul>`
+<ul><li>la <b>saisie</b> : on entre des informations (clavier, souris, micro, écran tactile) ;</li><li>le <b>traitement</b> : le processeur calcule ;</li><li>la <b>restitution</b> : il donne le résultat, qu'on voit ou qu'on entend (écran, imprimante, haut-parleur).</li></ul>`
 });
