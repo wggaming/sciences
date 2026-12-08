@@ -511,10 +511,10 @@
     { id: 'eau-cp', niv: 'CP', emoji: '💧', titre: 'L\'eau', desc: 'Glace, eau, vapeur', audio: true, gen: liste(EAU_CP) },
     { id: 'saisons', niv: 'CP', emoji: '🍂', titre: 'Les saisons', desc: 'Printemps, été, automne, hiver', audio: true,
       gen: function (R) { if (R.ent(0, 2)) { var s = R.un(SAISONS); return { cle: 'sa' + s[0], vis: img(s[0]), q: 'C\'est quelle saison ?', rep: s[1], choix: S4.map(txt), expl: 'C\'est ' + esc(s[1]) + '.' }; }
-        var i = R.ent(0, 3); return { cle: 'sa-apres' + i, q: 'Quelle saison vient après ' + esc(S4[i]) + ' ?', rep: S4[(i + 1) % 4], choix: S4.filter(function (x, j) { return j !== i; }).map(txt), cols: 1, expl: 'Printemps, été, automne, hiver, puis on recommence.' }; } },
+        var i = R.ent(0, 3); return { cle: 'sa-apres' + i, q: 'Quelle saison vient après ' + esc(S4[i]) + ' ?', rep: S4[(i + 1) % 4], choix: S4.filter(function (x, j) { return j !== i; }).map(txt), cols: 1, expl: 'Printemps, été, automne, hiver, puis on recommence.' + anFile(S4, i, (i + 1) % 4, 'Après ' + S4[i] + ' vient ' + S4[(i + 1) % 4] + '.') }; } },
     { id: 'jours-mois', niv: 'CP', emoji: '📅', titre: 'Les jours et les mois', desc: 'Le temps qui passe', audio: true,
       gen: function (R) { var L = R.ent(0, 1) ? JOURS : MOIS, i = R.ent(0, L.length - 1), apres = R.ent(0, 1), b = apres ? L[(i + 1) % L.length] : L[(i - 1 + L.length) % L.length];
-        return { cle: 'jm' + L[i] + apres, q: 'Quel ' + (L === JOURS ? 'jour' : 'mois') + ' vient ' + (apres ? 'après' : 'avant') + ' ' + L[i] + ' ?', rep: b, choix: R.qcm(b, R.mel(L.filter(function (x) { return x !== L[i]; })), 4).map(txt), expl: L.join(', ') + '.' }; } },
+        return { cle: 'jm' + L[i] + apres, q: 'Quel ' + (L === JOURS ? 'jour' : 'mois') + ' vient ' + (apres ? 'après' : 'avant') + ' ' + L[i] + ' ?', rep: b, choix: R.qcm(b, R.mel(L.filter(function (x) { return x !== L[i]; })), 4).map(txt), expl: L.join(', ') + '.' + anFile(L, i, L.indexOf(b), (apres ? 'Après ' : 'Avant ') + L[i] + ', c\'est ' + b + '.') }; } },
     { id: 'bebes', niv: 'CP', emoji: '🐣', titre: 'Les bébés des animaux', desc: 'Le petit de la vache ?', audio: true,
       gen: function (R) { var b = R.un(BEBES); return { cle: 'be' + b[1], vis: img(b[0]), q: 'Comment s\'appelle le petit ' + esc(b[1].replace(/^le /, 'du ').replace(/^les /, 'des ').replace(/^la /, 'de la ').replace(/^l'/, 'de l\'')) + ' ?', rep: b[2], choix: R.qcm(b[2], R.mel(BEBES.map(function (x) { return x[2]; })), 4).map(txt), expl: 'Le petit ' + esc(b[1].replace(/^le /, 'du ').replace(/^les /, 'des ').replace(/^la /, 'de la ').replace(/^l'/, 'de l\'')) + ', c\'est ' + esc(b[2]) + '.' }; } },
     { id: 'milieux', niv: 'CP', emoji: '🏝️', titre: 'Où vivent les animaux ?', desc: 'Eau, désert, banquise, forêt', audio: true,
@@ -538,7 +538,7 @@
       gen: function (R) { var a = R.un(ALIMENTS); return { cle: 'al' + a[0], vis: img(a[0]), q: 'À quelle famille appartient cet aliment ?', rep: a[1], choix: FAMILLES_AL.map(txt), cols: 1, expl: a[0] + ' : ' + a[1] + '.' }; } },
     { id: 'sante', niv: 'CE1', emoji: '🪥', titre: 'Prendre soin de soi', desc: 'Dents, sommeil, hygiène', audio: true, gen: liste(SANTE, { cols: 1 }) },
     { id: 'etats', niv: 'CE1', emoji: '🧪', titre: 'Solide ou liquide ?', desc: 'Il coule ou il garde sa forme ?', audio: true,
-      gen: function (R) { var e = R.un(ETATS), b = /^solide/.test(e[1]) ? 'solide' : 'liquide'; return { cle: 'et' + e[0], vis: img(e[0]), q: 'Est-ce un solide ou un liquide ?', rep: b, choix: ['solide', 'liquide'].map(txt), cols: 2, expl: b === 'liquide' ? 'Un liquide coule et prend la forme du récipient, avec une surface plate.' : e[1] === 'solide (en grains)' ? 'Il coule un peu, mais chaque grain est un petit solide qui garde sa forme : on peut en faire un tas.' : 'Un solide garde sa forme, on peut le tenir dans la main.' }; } },
+      gen: function (R) { var e = R.un(ETATS), b = /^solide/.test(e[1]) ? 'solide' : 'liquide'; return { cle: 'et' + e[0], vis: img(e[0]), q: 'Est-ce un solide ou un liquide ?', rep: b, choix: ['solide', 'liquide'].map(txt), cols: 2, expl: (b === 'liquide' ? 'Un liquide coule et prend la forme du récipient, avec une surface plate.' : e[1] === 'solide (en grains)' ? 'Il coule un peu, mais chaque grain est un petit solide qui garde sa forme : on peut en faire un tas.' : 'Un solide garde sa forme, on peut le tenir dans la main.') + (e[1] === 'solide (en grains)' ? '' : anEtat(b === 'liquide', e[0])) }; } },
     { id: 'deplacements', niv: 'CE1', emoji: '🐾', titre: 'Comment se déplacent-ils ?', desc: 'Voler, nager, ramper, sauter', audio: true,
       gen: function (R) { var d = R.un(DEPL); return { cle: 'dp' + d[0], vis: img(d[0]), q: 'Comment cet animal se déplace-t-il surtout ?', rep: d[1], choix: R.qcm(d[1], R.mel(DEPL_L), 4).map(txt), cols: 2, expl: 'Son corps est adapté : ailes pour voler, nageoires pour nager, longues pattes arrière pour sauter.' }; } },
     { id: 'germination', niv: 'CE1', emoji: '🌱', titre: 'De la graine à la plante', desc: 'Germer et grandir', audio: true, gen: liste(GERM, { cols: 1 }) },
@@ -632,7 +632,7 @@
     { id: 'thermometre-cp', niv: 'CP', emoji: '🌡️', titre: 'Lire un thermomètre', desc: 'Chaud ou froid ? Combien de degrés ?', audio: true,
       gen: function (R) { var v = R.un([-10, -5, 0, 5, 10, 15, 20, 25, 30, 35, 40]), au = [v + 5, v - 5, v + 10, v - 10].filter(function (x) { return x >= -10 && x <= 40; });
         if (R.ent(0, 2) === 0) { var res = v <= 0 ? 'très froid' : v >= 25 ? 'chaud' : v >= 15 ? 'doux' : 'frais'; return { cle: 'tc' + v, vis: thermoCp(v), q: 'Le thermomètre indique ' + (v < 0 ? '−' + (-v) : v) + ' °C. Il fait…', dit: 'Le thermomètre indique ' + (v === 0 ? 'zéro degré' : (v < 0 ? 'moins ' + (-v) : v) + ' degrés') + '. Il fait…', rep: res, choix: ['très froid', 'frais', 'doux', 'chaud'].map(function (x) { return { t: x, v: x }; }), cols: 2, expl: (v <= 0 ? 'À 0 °C ou moins, l\'eau gèle : il fait très froid.' : v >= 25 ? 'À ' + v + ' °C, il fait chaud.' : v >= 15 ? 'À ' + v + ' °C, il fait doux.' : 'À ' + v + ' °C, il fait frais.') }; }
-        return { cle: 'th' + v, vis: thermoCp(v), q: 'Quelle température indique le thermomètre ?', dit: 'Quelle température indique le thermomètre ?', rep: v, choix: R.qcm(v, au, 4).map(function (x) { return { t: (x < 0 ? '−' + (-x) : x) + ' °C', v: x, dit: x === 0 ? 'zéro degré' : (x < 0 ? 'moins ' + (-x) : x) + ' degrés' }; }), cols: 2, expl: 'Le liquide rouge s\'arrête au niveau de ' + (v < 0 ? '−' + (-v) : v) + ' °C. ' + (v <= 0 ? 'À 0 °C ou moins, l\'eau gèle : il fait très froid.' : v >= 25 ? 'Il fait chaud.' : v >= 15 ? 'Il fait doux.' : 'Il fait frais.') }; } },
+        return { cle: 'th' + v, vis: thermoCp(v), q: 'Quelle température indique le thermomètre ?', dit: 'Quelle température indique le thermomètre ?', rep: v, choix: R.qcm(v, au, 4).map(function (x) { return { t: (x < 0 ? '−' + (-x) : x) + ' °C', v: x, dit: x === 0 ? 'zéro degré' : (x < 0 ? 'moins ' + (-x) : x) + ' degrés' }; }), cols: 2, expl: 'Le liquide rouge s\'arrête au niveau de ' + (v < 0 ? '−' + (-v) : v) + ' °C. ' + (v <= 0 ? 'À 0 °C ou moins, l\'eau gèle : il fait très froid.' : v >= 25 ? 'Il fait chaud.' : v >= 15 ? 'Il fait doux.' : 'Il fait frais.') + anThermo(v) }; } },
     { id: 'petites-betes', niv: 'CP', emoji: '🐞', titre: 'Les petites bêtes', desc: 'Insecte ou pas ? Combien de pattes ?', audio: true,
       gen: function (R) { var b = R.un(BETES), ins = b[2] === 6, raison = b[2] === 6 ? 'Elle a 6 pattes : c\'est un insecte.' : b[2] === 8 ? 'Elle a 8 pattes : ce n\'est pas un insecte, c\'est une araignée.' : 'Elle n\'a pas de pattes : ce n\'est pas un insecte.';
         raison = raison.replace(/^Elle/, /^(le |l'escargot)/.test(b[1]) ? 'Il' : 'Elle');
@@ -1239,6 +1239,45 @@
     ['Quel astronaute a marché le premier sur la Lune, en 1969 ?', 'Neil Armstrong', ['Thomas Pesquet', 'Christophe Colomb', 'Louis Pasteur'], 'Il a posé le pied sur la Lune le 21 juillet 1969 (heure française).', '👨‍🚀'],
     ['Pendant une éclipse de Lune…', 'la Terre passe entre le Soleil et la Lune', ['la Lune s\'éteint toute seule', 'le Soleil passe entre la Terre et la Lune', 'la Lune tombe sur la Terre'], 'La Lune entre dans l\'ombre de la Terre.', '🌘']);
   CE_CHAINES.push([['🌿', 'les algues'], ['🐸', 'le têtard'], ['🐟', 'le brochet']], [['🍃', 'les feuilles d\'acacia'], ['🦒', 'la girafe'], ['🦁', 'le lion']], [['🌱', 'les jeunes pousses'], ['🦌', 'le chevreuil'], ['🐺', 'le loup']], [['🌾', 'l\'herbe'], ['🦗', 'la sauterelle'], ['🦎', 'le lézard']]);
+
+  /* ---------- corrections animées (08/12/2026, Matthieu : « des animations qui permettent de mieux comprendre ») ---------- */
+  (function () {
+    if (typeof document === 'undefined' || document.getElementById('an-css')) return;
+    var st = document.createElement('style'); st.id = 'an-css';
+    st.textContent = '.an{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 8px;margin:10px auto 6px;font-size:clamp(22px,6vw,30px);line-height:1.2}'
+      + '.an .rg{width:100%;height:0}.an .ln{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;width:100%}'
+      + '.an .it{display:inline-block;position:relative;opacity:0;animation:an-pop .35s ease-out forwards}'
+      + '.an .it i{position:absolute;right:-8px;top:-10px;font-style:normal;font-size:11px;font-weight:700;background:#3b82f6;color:#fff;border-radius:9px;padding:0 5px;line-height:17px;font-family:system-ui,sans-serif}'
+      + '.an .it.out{opacity:1;text-decoration:line-through;text-decoration-color:#ef476f;animation:an-out .5s ease-in forwards}'
+      + '.an .tu{display:inline-block;padding:4px 9px;border-radius:9px;background:#e0f2fe;border:2px solid #38bdf8;font:700 18px system-ui,sans-serif;color:#0c4a6e}'
+      + '.an .tu.hi{background:#ffd166;border-color:#f59e0b;color:#7c2d12}.an .tu.bl{background:#dbeafe;border-color:#2563eb}'
+      + '.an mark{background:#ffd166;color:#7c2d12;border-radius:4px;padding:0 2px}.an .tu.hi mark{background:#ef476f;color:#fff}'
+      + '.an .fl{font:700 18px system-ui,sans-serif;color:#64748b}'
+      + '.an .eg{width:100%;text-align:center;font-size:17px;font-weight:700;font-family:system-ui,sans-serif;opacity:0;animation:an-pop .4s ease-out forwards}'
+      + '.an .rc{position:relative;display:inline-flex;align-items:flex-end;justify-content:center;border:3px solid #64748b;border-top:0;border-radius:0 0 10px 10px;margin:0 6px}'
+      + '.an .rc .eau{position:absolute;left:0;right:0;bottom:0;height:0;background:#7dd3fc;animation:an-eau 1.2s ease-out forwards}'
+      + '.an .col{display:inline-flex;flex-direction:column;align-items:center;gap:3px}.an .col b{font:700 13px system-ui,sans-serif;color:#334155}'
+      + '@keyframes an-pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}'
+      + '@keyframes an-out{to{opacity:.3;text-decoration:line-through}}@keyframes an-eau{to{height:55%}}'
+      + '@media (prefers-reduced-motion:reduce){.an .it,.an .eg{animation:none;opacity:1}.an .rc .eau{animation:none;height:55%}}';
+    document.head.appendChild(st);
+  })();
+  var AN_it = function (h, t, badge, cls) { return '<span class="it' + (cls ? ' ' + cls : '') + '" style="animation-delay:' + t.toFixed(2) + 's">' + h + (badge != null ? '<i>' + badge + '</i>' : '') + '</span>'; };
+  var AN_fin = function (txt, t) { return '<span class="eg" style="animation-delay:' + t.toFixed(2) + 's">' + txt + '</span>'; };
+  var AN = function (c) { return '<span class="an" aria-hidden="true">' + c + '</span>'; };
+  var AN_tu = function (h, cls) { return '<span class="tu' + (cls ? ' ' + cls : '') + '">' + h + '</span>'; };
+  /* une liste qui défile dans l'ordre : le repère en bleu, la réponse en jaune */
+  function anFile(L, iBase, iRep, fin) { var p = Math.min(.4, 4 / L.length), h = '';
+    L.forEach(function (x, j) { h += AN_it(AN_tu(x, j === iRep ? 'hi' : j === iBase ? 'bl' : ''), j * p, null) + (j < L.length - 1 ? '<span class="fl">›</span>' : ''); });
+    return AN(h + AN_fin(fin, L.length * p + .2)); }
+
+  /* thermomètre : on monte (ou on descend) de 5 en 5 depuis 0 */
+  function anThermo(v) { var p = .4, h = '', k = 0, s = v < 0 ? -5 : 5;
+    for (var x = 0; s > 0 ? x <= v : x >= v; x += s, k++) h += AN_it(AN_tu((x < 0 ? '−' + (-x) : x) + ' °C', x === v ? 'hi' : ''), k * p, null) + (x !== v ? '<span class="fl">' + (s > 0 ? '↑' : '↓') + '</span>' : '');
+    return AN(h + AN_fin('Chaque trait vaut 5 degrés.', k * p + .2)); }
+  /* solide ou liquide : on verse dans un verre puis dans un bol */
+  function anEtat(liq, e) { var c = function (w, hh, t) { return '<span class="col"><span class="rc" style="width:' + w + 'px;height:' + hh + 'px">' + (liq ? '<span class="eau" style="animation-delay:' + t + 's"></span>' : AN_it('<span style="font-size:30px">' + e + '</span>', t, null)) + '</span><b>' + (hh > 60 ? 'un verre' : 'un bol') + '</b></span>'; };
+    return AN(c(44, 80, .2) + c(110, 46, 1.2) + AN_fin(liq ? 'Il prend la forme du récipient.' : 'Il garde sa forme.', 2.2)); }
 
   /* ---------- 6e (08/12/2026, Matthieu : « commencer à faire des jeux pour la 6e ») ----------
      Sciences et technologie de 6e : programme du cycle 3 en vigueur (le nouveau programme du BO n° 24 du 11 juin 2026 ne s'applique
