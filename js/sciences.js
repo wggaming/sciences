@@ -416,6 +416,91 @@
     ['mettre les épluchures dans le compost', ['jeter les épluchures dans la rivière', 'jeter les épluchures par terre']],
     ['dessiner des deux côtés de la feuille', ['jeter une feuille après un seul trait', 'prendre une feuille neuve à chaque dessin']]];
 
+  /* [emoji, avec « un/une », avec « le/la », masse en g, masse lue, féminin] */
+  var CE_MASSES = [['🪶', 'une plume', 'la plume', 0.1, '0,1 g', 1], ['📎', 'un trombone', 'le trombone', 1, '1 g'], ['✏️', 'un crayon', 'le crayon', 5, '5 g'], ['🔑', 'une clé', 'la clé', 15, '15 g', 1], ['📓', 'un cahier', 'le cahier', 100, '100 g'], ['🍌', 'une banane', 'la banane', 120, '120 g', 1], ['🍎', 'une pomme', 'la pomme', 150, '150 g', 1], ['👟', 'une chaussure', 'la chaussure', 350, '350 g', 1], ['⚽', 'un ballon de foot', 'le ballon de foot', 430, '430 g'], ['📕', 'un gros livre', 'le gros livre', 600, '600 g'], ['💧', 'une bouteille d\'eau d\'un litre', 'la bouteille d\'eau', 1000, '1 kg', 1], ['🍉', 'une pastèque', 'la pastèque', 3000, '3 kg', 1], ['🎳', 'une boule de bowling', 'la boule de bowling', 6000, '6 kg', 1]];
+  /* [question, bonne, leurres, explication, emoji] */
+  var CE_MILIEUX = [
+    ['Où vit la grenouille ?', 'près d\'une mare', ['dans le désert', 'sur la banquise', 'dans une grotte sèche'], 'La grenouille a besoin d\'eau : elle pond ses œufs dans la mare.', '🐸'],
+    ['Où vit l\'ours blanc ?', 'sur la banquise', ['dans la forêt tropicale', 'dans le désert', 'dans une mare'], 'Sa fourrure épaisse et sa graisse le protègent du grand froid.', '🐻‍❄️'],
+    ['Où vit le dromadaire ?', 'dans le désert', ['sur la banquise', 'dans la mer', 'dans une mare'], 'Il peut rester longtemps sans boire : il est adapté au désert chaud et sec.', '🐪'],
+    ['Où vit l\'écureuil ?', 'dans la forêt', ['dans la mer', 'dans le désert', 'sur la banquise'], 'Il grimpe aux arbres et mange des noisettes et des glands.', '🐿️'],
+    ['Où vit le crabe ?', 'au bord de la mer', ['dans la forêt', 'dans le désert', 'en haut des arbres'], 'Le crabe vit sur les plages et les rochers, au bord de l\'eau salée.', '🦀'],
+    ['Où vit le ver de terre ?', 'dans le sol', ['dans les nuages', 'dans la mer', 'sur la banquise'], 'Il creuse des galeries dans la terre humide.', '🪱'],
+    ['Pourquoi le pelage du lièvre variable devient-il blanc en hiver ?', 'pour se cacher dans la neige', ['pour avoir plus chaud au soleil', 'pour être vu de loin', 'parce qu\'il est malade'], 'Blanc dans la neige, il est plus difficile à voir pour ses prédateurs.', '🐇'],
+    ['Pourquoi le canard a-t-il des pattes palmées ?', 'pour bien nager', ['pour grimper aux arbres', 'pour creuser', 'pour courir dans le désert'], 'Les palmes poussent l\'eau comme des rames.', '🦆'],
+    ['Pourquoi le chameau peut-il vivre dans le désert ?', 'il peut rester longtemps sans boire', ['il aime la neige', 'il nage très bien', 'il mange des poissons'], 'Le désert est chaud et sec : l\'eau y est rare.', '🐫'],
+    ['En hiver, on voit moins d\'hirondelles. Pourquoi ?', 'elles sont parties dans les pays chauds', ['elles dorment sous la neige', 'elles se cachent dans la mer', 'elles sont devenues blanches'], 'Elles migrent vers l\'Afrique, où elles trouvent des insectes à manger.', '🐦'],
+    ['Au printemps, que voit-on de plus dans un pré ?', 'des fleurs, des insectes et des oiseaux', ['de la neige et de la glace', 'des feuilles mortes', 'moins d\'animaux qu\'en hiver'], 'Au printemps, les plantes poussent et les animaux reviennent ou se réveillent.', '🌼'],
+    ['Que fait le hérisson pendant l\'hiver ?', 'il hiberne : il dort tout l\'hiver', ['il part en Afrique', 'il change de couleur', 'il vit dans la mer'], 'Il y a peu de nourriture en hiver : le hérisson dort à l\'abri des feuilles.', '🦔'],
+    ['L\'oiseau mange la chenille. Quel lien y a-t-il entre eux ?', 'un lien d\'alimentation', ['un lien d\'habitat', 'un lien de protection', 'aucun lien'], 'L\'un mange l\'autre : c\'est un lien d\'alimentation.', '🐛'],
+    ['L\'oiseau fait son nid dans l\'arbre. Quel lien y a-t-il entre eux ?', 'un lien d\'habitat', ['un lien d\'alimentation', 'un lien de transport', 'aucun lien'], 'L\'arbre sert de maison à l\'oiseau : c\'est un lien d\'habitat.', '🪺'],
+    ['Le chien transporte des graines de bardane accrochées à ses poils. Quel lien est-ce ?', 'un lien de transport', ['un lien d\'alimentation', 'un lien d\'habitat', 'un lien de protection'], 'Le chien emporte les graines loin de la plante : c\'est un lien de transport.', '🐕'],
+    ['Le poisson-clown se cache dans l\'anémone de mer. Quel lien est-ce ?', 'un lien de protection', ['un lien d\'alimentation', 'un lien de transport', 'aucun lien'], 'Les piquants de l\'anémone le protègent de ses ennemis.', '🐠'],
+    ['L\'abeille butine la fleur et transporte son pollen. Quel lien est-ce ?', 'un lien de transport (du pollen)', ['un lien d\'habitat', 'un lien de protection', 'aucun lien'], 'L\'abeille emporte le pollen d\'une fleur à l\'autre.', '🐝'],
+    ['Le lapin mange les carottes du jardin. Quel lien est-ce ?', 'un lien d\'alimentation', ['un lien d\'habitat', 'un lien de transport', 'un lien de protection'], 'Le lapin se nourrit de la plante : lien d\'alimentation.', '🐰'],
+    ['Le pivert creuse un trou dans le tronc pour y vivre. Quel lien est-ce ?', 'un lien d\'habitat', ['un lien d\'alimentation', 'un lien de transport', 'aucun lien'], 'Le tronc lui sert de maison.', '🌳'],
+    ['Les poussins se cachent sous les ailes de la poule. Quel lien est-ce ?', 'un lien de protection', ['un lien d\'alimentation', 'un lien de transport', 'un lien d\'habitat'], 'La poule protège ses petits du froid et des dangers.', '🐔'],
+    ['L\'écureuil enterre des glands qu\'il oublie, et un chêne pousse. Quel lien est-ce ?', 'un lien de transport (des graines)', ['un lien de protection', 'un lien d\'habitat', 'aucun lien'], 'L\'écureuil a transporté les glands loin de l\'arbre.', '🌰'],
+    ['Quel animal vit dans la mare ?', 'le têtard', ['le dromadaire', 'l\'ours blanc', 'le lion'], 'Le têtard, la future grenouille, vit dans l\'eau de la mare.', '🌿'],
+    ['Quel animal vit dans la forêt ?', 'la biche', ['le requin', 'le pingouin', 'le chameau'], 'La biche trouve dans la forêt de quoi manger et se cacher.', '🦌'],
+    ['Quel animal vit dans la mer ?', 'la méduse', ['le hérisson', 'l\'écureuil', 'la taupe'], 'La méduse ne peut vivre que dans l\'eau salée.', '🌊'],
+    ['Pourquoi trouve-t-on des champignons surtout en automne ?', 'il fait humide et doux', ['il fait très sec', 'il neige beaucoup', 'les jours sont très longs'], 'Les champignons aiment l\'humidité : la pluie d\'automne les fait sortir.', '🍄'],
+    ['Que mange le pivert ?', 'des insectes cachés sous l\'écorce', ['des poissons', 'du foin', 'des feuilles mortes'], 'Il frappe le tronc avec son bec pour attraper des larves et des insectes.', '🪵']
+  ];
+  var CE_OBJETS_TECH = [
+    ['À quoi sert le guidon d\'un vélo ?', 'à diriger le vélo', ['à freiner', 'à éclairer la route', 'à gonfler les pneus'], 'En tournant le guidon, on tourne la roue avant.', '🚲'],
+    ['À quoi servent les pédales d\'un vélo ?', 'à faire avancer le vélo', ['à diriger le vélo', 'à s\'asseoir', 'à sonner'], 'Les pédales font tourner la chaîne, qui fait tourner la roue arrière.', '🚲'],
+    ['À quoi servent les freins d\'un vélo ?', 'à ralentir et s\'arrêter', ['à aller plus vite', 'à tourner', 'à porter un sac'], 'Les patins serrent la roue pour la ralentir.', '🚲'],
+    ['Pourquoi la poignée d\'une casserole est-elle souvent en plastique ou en bois ?', 'pour ne pas se brûler', ['pour qu\'elle soit plus lourde', 'pour cuire plus vite', 'pour qu\'elle brille'], 'Le bois et le plastique laissent mal passer la chaleur.', '🍳'],
+    ['Pourquoi le fond d\'une casserole est-il en métal ?', 'pour bien chauffer les aliments', ['pour ne pas se brûler', 'pour qu\'elle flotte', 'pour qu\'elle soit légère'], 'Le métal laisse bien passer la chaleur du feu.', '🍳'],
+    ['À quoi sert la lame d\'une paire de ciseaux ?', 'à couper', ['à tenir les ciseaux', 'à coller', 'à mesurer'], 'Les deux lames se croisent et coupent le papier.', '✂️'],
+    ['À quoi servent les anneaux d\'une paire de ciseaux ?', 'à passer les doigts pour les tenir', ['à couper', 'à accrocher les ciseaux au mur', 'à décorer'], 'On passe le pouce et les doigts dans les anneaux.', '✂️'],
+    ['Pourquoi un parapluie est-il fait de tissu imperméable ?', 'pour que l\'eau ne passe pas', ['pour qu\'il soit lourd', 'pour qu\'il laisse passer la pluie', 'pour qu\'il brille la nuit'], 'Un tissu imperméable ne laisse pas passer l\'eau.', '☂️'],
+    ['À quoi sert le manche d\'un parapluie ?', 'à le tenir', ['à l\'ouvrir tout seul', 'à arrêter la pluie', 'à le plier en quatre'], 'On tient le parapluie par le manche.', '☂️'],
+    ['Pourquoi les vitres d\'une fenêtre sont-elles en verre ?', 'pour laisser passer la lumière', ['pour faire du bruit', 'pour qu\'elles soient souples', 'pour cacher le jardin'], 'Le verre est transparent : on voit à travers.', '🪟'],
+    ['À quoi sert la mine d\'un crayon ?', 'à laisser une trace sur la feuille', ['à tenir le crayon', 'à effacer', 'à décorer le crayon'], 'La mine s\'use en écrivant : on la taille.', '✏️'],
+    ['À quoi sert la gomme au bout du crayon ?', 'à effacer', ['à écrire', 'à tailler', 'à colorier'], 'La gomme enlève la trace de la mine.', '✏️'],
+    ['À quoi sert la fermeture éclair d\'un cartable ?', 'à le fermer', ['à le porter', 'à le rendre plus lourd', 'à l\'éclairer'], 'Elle ferme le cartable pour ne rien perdre.', '🎒'],
+    ['À quoi servent les bretelles d\'un cartable ?', 'à le porter sur le dos', ['à le fermer', 'à ranger les crayons', 'à le décorer'], 'Les bretelles répartissent le poids sur les deux épaules.', '🎒'],
+    ['Pourquoi les pneus d\'un vélo sont-ils en caoutchouc ?', 'pour amortir et accrocher la route', ['pour être plus lourds', 'pour briller', 'pour flotter'], 'Le caoutchouc est souple : il amortit les chocs et ne glisse pas.', '🚲'],
+    ['Quel objet utilise une source d\'énergie électrique ?', 'une lampe de poche', ['une paire de ciseaux', 'un vélo', 'un parapluie'], 'La lampe de poche fonctionne avec des piles.', '🔦'],
+    ['Quel objet n\'a pas besoin d\'électricité pour fonctionner ?', 'une trottinette', ['un ordinateur', 'un aspirateur', 'une lampe de chevet'], 'La trottinette avance grâce à la force du pied.', '🛴'],
+    ['À quoi sert l\'interrupteur d\'une lampe ?', 'à l\'allumer et l\'éteindre', ['à la rendre plus lourde', 'à la décorer', 'à changer sa couleur'], 'L\'interrupteur ouvre ou ferme le circuit.', '💡'],
+    ['Dans une lampe de poche, que fournit la pile ?', 'l\'énergie électrique', ['la lumière du soleil', 'l\'eau', 'la chaleur du feu'], 'La pile fournit le courant qui allume l\'ampoule.', '🔋'],
+    ['À quoi sert la roue d\'une brouette ?', 'à déplacer la charge en roulant', ['à freiner', 'à décorer', 'à tenir la brouette debout seule'], 'La roue roule : on pousse la charge sans la porter.', '🛞'],
+    ['Pourquoi utilise-t-on une cuillère en bois pour remuer la soupe chaude ?', 'parce que le bois ne chauffe pas la main', ['le bois fond dans la soupe', 'le bois sucre la soupe', 'le bois rend la soupe froide'], 'Le bois laisse mal passer la chaleur.', '🥄'],
+    ['On commande un petit robot : « avance de 3 cases, tourne à droite ». Que fait-on ?', 'on programme un déplacement', ['on dessine un robot', 'on recharge sa pile', 'on le répare'], 'Une suite d\'ordres simples s\'appelle un programme.', '🤖'],
+    ['À quoi sert la semelle d\'une chaussure ?', 'à protéger le pied et à ne pas glisser', ['à fermer la chaussure', 'à décorer', 'à tenir chaud aux mains'], 'La semelle touche le sol : elle est solide et accroche.', '👟'],
+    ['À quoi servent les lacets ?', 'à serrer la chaussure sur le pied', ['à marcher plus vite', 'à protéger du froid', 'à décorer seulement'], 'Bien serrée, la chaussure tient au pied.', '👟'],
+    ['Pourquoi une bouteille est-elle munie d\'un bouchon ?', 'pour fermer la bouteille', ['pour la rendre plus lourde', 'pour la remplir', 'pour la décorer'], 'Le bouchon empêche le liquide de couler.', '🍾']
+  ];
+  var CE_CROISSANCE = [
+    ['Avec quoi mesure-t-on sa taille ?', 'une toise ou un mètre ruban', ['une balance', 'un thermomètre', 'une horloge'], 'La toise mesure la taille, en centimètres.', '📏'],
+    ['Avec quoi mesure-t-on sa masse ?', 'une balance', ['une toise', 'un thermomètre', 'une règle'], 'La balance mesure la masse, en kilogrammes.', '⚖️'],
+    ['Quelle unité utilise-t-on pour la taille d\'un enfant ?', 'le centimètre', ['le kilogramme', 'le litre', 'le degré'], 'Un enfant de 7 ans mesure environ 120 centimètres.', '📏'],
+    ['Quelle unité utilise-t-on pour la masse d\'un enfant ?', 'le kilogramme', ['le centimètre', 'le litre', 'la minute'], 'Un enfant de 7 ans pèse environ 22 kilogrammes.', '⚖️'],
+    ['Combien un enfant de 7 ans mesure-t-il environ ?', '1 m 20', ['20 cm', '3 m', '5 m'], 'Environ 120 cm, c\'est-à-dire 1 m 20.', '🧒'],
+    ['À la naissance, un bébé mesure environ…', '50 cm', ['5 cm', '1 m 50', '2 m'], 'Un nouveau-né mesure environ 50 cm et pèse environ 3 kg.', '👶'],
+    ['À la naissance, un bébé pèse environ…', '3 kg', ['300 g', '30 kg', '100 kg'], 'Environ 3 kg : comme une pastèque.', '👶'],
+    ['Deux enfants du même âge ont-ils toujours la même taille ?', 'non, chacun grandit à son rythme', ['oui, toujours', 'oui, s\'ils sont dans la même classe', 'oui, s\'ils mangent pareil'], 'On ne grandit pas tous à la même vitesse : c\'est normal.', '🧒'],
+    ['Quand grandit-on le plus vite ?', 'quand on est bébé', ['quand on est adulte', 'quand on est très âgé', 'on ne grandit jamais vite'], 'Un bébé grandit d\'environ 25 cm pendant sa première année.', '👶'],
+    ['Un adulte continue-t-il à grandir ?', 'non, sa taille ne change presque plus', ['oui, de 10 cm par an', 'oui, toute sa vie', 'oui, seulement l\'été'], 'Vers 18 à 20 ans, la croissance s\'arrête.', '🧑'],
+    ['Combien un enfant a-t-il de dents de lait ?', '20', ['10', '32', '50'], 'Il y a 20 dents de lait, qui tombent entre 6 et 12 ans environ.', '🦷'],
+    ['Combien un adulte a-t-il de dents définitives ?', '32', ['20', '10', '100'], 'Avec les dents de sagesse, un adulte a 32 dents.', '🦷'],
+    ['Vers quel âge les premières dents de lait tombent-elles ?', 'vers 6 ans', ['vers 1 an', 'vers 15 ans', 'vers 30 ans'], 'Vers 6 ans, les dents définitives poussent et font tomber les dents de lait.', '🦷'],
+    ['Pourquoi une dent de lait tombe-t-elle ?', 'une dent définitive pousse en dessous', ['on a mangé trop de bonbons', 'on s\'est trop brossé les dents', 'elle est cassée'], 'La dent définitive pousse et prend sa place.', '🦷'],
+    ['Une dent définitive qui tombe repousse-t-elle ?', 'non, il faut en prendre soin', ['oui, toujours', 'oui, au bout d\'un mois', 'oui, si on mange des carottes'], 'Les dents définitives sont faites pour toute la vie.', '🪥'],
+    ['Combien de temps faut-il se brosser les dents ?', '2 minutes', ['10 secondes', '20 minutes', '1 heure'], '2 minutes, matin et soir, pour bien nettoyer toutes les faces.', '🪥'],
+    ['Combien de fois par jour se brosse-t-on les dents ?', 'au moins deux fois : matin et soir', ['une fois par semaine', 'seulement quand elles font mal', 'jamais'], 'Matin et soir, surtout après le dernier repas.', '🪥'],
+    ['Que protège-t-on en se brossant les dents ?', 'l\'émail des dents et les gencives', ['les cheveux', 'les ongles', 'la peau des mains'], 'L\'émail est la couche dure qui recouvre les dents.', '🪥'],
+    ['Quels aliments abîment le plus les dents s\'il y en a souvent ?', 'les bonbons et les sodas', ['l\'eau', 'les légumes', 'le pain complet'], 'Le sucre nourrit les microbes qui font des caries.', '🍬'],
+    ['De quoi le corps a-t-il besoin pour bien grandir ?', 'manger varié, dormir et bouger', ['manger seulement des gâteaux', 'dormir 3 heures par nuit', 'rester assis toute la journée'], 'Une alimentation équilibrée, du sommeil et de l\'activité physique.', '🥦'],
+    ['Combien d\'heures un enfant de 7 ans doit-il dormir environ ?', '10 à 11 heures', ['3 heures', '5 heures', '20 heures'], 'Le sommeil aide à grandir et à apprendre.', '😴'],
+    ['Que fait-on pour suivre sa croissance ?', 'on mesure sa taille plusieurs fois dans l\'année', ['on compte ses cheveux', 'on regarde l\'heure', 'on mesure sa température'], 'On note les mesures sur une courbe ou un tableau.', '📈'],
+    ['Léa mesurait 115 cm en septembre et 119 cm en juin. De combien a-t-elle grandi ?', '4 cm', ['119 cm', '234 cm', '15 cm'], '119 − 115 = 4 cm.', '📏'],
+    ['Hugo pesait 21 kg l\'an dernier. Il pèse 23 kg. Que s\'est-il passé ?', 'il a pris 2 kg en grandissant', ['il a perdu 2 kg', 'il a grandi de 23 cm', 'il n\'a pas changé'], '23 − 21 = 2 kg : c\'est normal quand on grandit.', '⚖️'],
+    ['Que devient un bébé en grandissant ?', 'un enfant, puis un adolescent, puis un adulte', ['un adulte tout de suite', 'un bébé pour toujours', 'un enfant pour toujours'], 'Ce sont les grandes étapes de la vie.', '👶']
+  ];
   var A = [
     /* ===================== CP ===================== */
     { id: 'hiver', niv: 'CP', emoji: '⛄', titre: 'L\'hiver', desc: 'Froid, neige, animaux en hiver', audio: true, gen: liste(HIVER, { cols: 1 }) },
@@ -586,6 +671,19 @@
     { id: 'mesures-sc-ce2', niv: 'CE2', emoji: '⚖️', titre: 'Masse, volume et sablier', desc: 'Mesurer en sciences', audio: true, gen: liste(CE_MESURES_SC, { cols: 1 }) },
     { id: 'ordinateur-ce2', niv: 'CE2', emoji: '💻', titre: 'L\'ordinateur', desc: 'Saisir, traiter, afficher', audio: true,
       gen: function (R) { var x = R.un(CE_ORDI); return { cle: 'or' + x[1], vis: img(x[0]), q: 'À quelle étape sert ' + esc(x[1]) + ' ?', rep: x[2], choix: CE_ORDI_L.map(txt), cols: 1, expl: 'Avec ' + esc(x[1]) + ', c\'est ' + esc(x[2]) + '. On saisit (clavier, souris, micro), l\'ordinateur traite, puis il restitue (écran, imprimante, haut-parleur).' }; } },
+    /* ---------- 08/12/2026 : CE1, annexe 1 du BO n° 24 du 11/06/2026 (masses, milieux et relations, objets techniques, croissance) ---------- */
+    { id: 'balance-ce1', niv: 'CE1', emoji: '⚖️', titre: 'La balance', desc: 'Plus lourd, plus léger', audio: true,
+      gen: function (R) { var t = R.ent(0, 2), P, a, b, c, q, rep, ch, ex;
+        do { P = R.tirer(CE_MASSES, 3); P.sort(function (x, y) { return x[3] - y[3]; }); a = P[0]; b = P[1]; c = P[2]; } while (b[3] < 3 * a[3] || c[3] < 3 * b[3]);
+        if (t < 2) { var D = R.mel([a, c]); q = 'Sur une balance à deux plateaux, on pose ' + D[0][1] + ' d\'un côté et ' + D[1][1] + ' de l\'autre. ' + (t === 0 ? 'Quel objet fait descendre son plateau ?' : 'Quel objet monte avec son plateau ?');
+          rep = t === 0 ? c[2] : a[2]; ex = (t === 0 ? 'Le plateau le plus lourd descend : ' : 'Le plateau le plus léger monte : ') + rep + '. ' + c[2].charAt(0).toUpperCase() + c[2].slice(1) + ' (environ ' + c[4] + ') est plus lourd' + (c[5] ? 'e' : '') + ' que ' + a[2] + ' (environ ' + a[4] + ').';
+          return { cle: 'ba' + t + a[2] + c[2], vis: img(D[0][0] + ' ⚖️ ' + D[1][0]), q: q, rep: rep, choix: D.map(function (x) { return { t: x[0] + ' ' + esc(x[2]), v: x[2], dit: x[2] }; }), cols: 2, expl: ex }; }
+        var O = function (L) { return L.map(function (x) { return x[2]; }).join(', '); }, bon = O([a, b, c]);
+        ch = [bon, O([c, b, a]), O([b, a, c]), O([a, c, b])];
+        return { cle: 'br' + bon, vis: img(R.mel([a, b, c]).map(function (x) { return x[0]; }).join(' ')), q: 'Range ces objets du plus léger au plus lourd.', rep: bon, choix: R.mel(ch).map(function (x) { return { t: esc(x), v: x }; }), cols: 1, expl: 'Du plus léger au plus lourd : ' + a[2] + ' (environ ' + a[4] + '), ' + b[2] + ' (environ ' + b[4] + '), puis ' + c[2] + ' (environ ' + c[4] + ').' }; } },
+    { id: 'milieux-ce1', niv: 'CE1', emoji: '🏞️', titre: 'Qui vit où ?', desc: 'Les milieux et les liens entre vivants', audio: true, gen: liste(CE_MILIEUX, { cols: 1 }) },
+    { id: 'objet-technique-ce1', niv: 'CE1', emoji: '🚲', titre: 'À quoi sert cette partie ?', desc: 'Forme, matériau, fonction', audio: true, gen: liste(CE_OBJETS_TECH, { cols: 1 }) },
+    { id: 'croissance-ce1', niv: 'CE1', emoji: '📏', titre: 'Je grandis', desc: 'Taille, masse, dents de lait', audio: true, gen: liste(CE_CROISSANCE, { cols: 1 }) },
   ];
 
   /* Voix (jeux lus à voix haute, CP à CE2) : la synthèse vocale lit de travers les émojis et les symboles

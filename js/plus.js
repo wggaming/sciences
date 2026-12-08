@@ -230,3 +230,13 @@ Object.assign(window.PLUS, {
   'ordinateur-ce2': `<p>Un ordinateur fait trois choses :</p>
 <ul><li>la <b>saisie</b> : on entre des informations (clavier, souris, micro, écran tactile) ;</li><li>le <b>traitement</b> : le processeur calcule ;</li><li>la <b>restitution</b> : il donne le résultat, qu'on voit ou qu'on entend (écran, imprimante, haut-parleur).</li></ul>`
 });
+Object.assign(window.PLUS, {
+  'balance-ce1': `<p>Sur une balance à deux plateaux (balance de Roberval), le plateau qui porte l'objet le plus <b>lourd</b> descend, l'autre monte. Si les deux restent au même niveau, les masses sont égales.</p>
+<p>Un objet gros n'est pas toujours lourd : un ballon de plage est plus gros qu'une boule de bowling, mais il est bien plus léger.</p>`,
+  'milieux-ce1': `<p>Chaque être vivant vit dans un <b>milieu</b> où il trouve de quoi manger, s'abriter et se reproduire : la mare, la forêt, la mer, le désert, la banquise.</p>
+<p>Les êtres vivants sont reliés entre eux : <b>alimentation</b> (l'un mange l'autre), <b>habitat</b> (l'un sert de maison), <b>protection</b> (l'un abrite l'autre) et <b>transport</b> (l'un emporte des graines ou du pollen). Les animaux et les plantes changent avec les <b>saisons</b>.</p>`,
+  'objet-technique-ce1': `<p>Un objet technique est fait de <b>parties</b>. Chaque partie a une <b>forme</b>, un <b>matériau</b> et une <b>fonction</b> (ce à quoi elle sert) : le guidon du vélo sert à diriger.</p>
+<p>Le matériau est choisi pour la fonction : du métal pour chauffer, du bois ou du plastique pour ne pas se brûler, du verre pour voir à travers. Certains objets ont besoin d'<b>électricité</b> (pile ou prise), d'autres non.</p>`,
+  'croissance-ce1': `<p>On suit sa croissance en mesurant sa <b>taille</b> (toise, en centimètres) et sa <b>masse</b> (balance, en kilogrammes). Chacun grandit à son rythme.</p>
+<p>Vers 6 ans, les 20 <b>dents de lait</b> commencent à tomber et sont remplacées par les dents <b>définitives</b> (32 chez l'adulte), qui ne repoussent pas : on les brosse 2 minutes, matin et soir.</p>`,
+});
