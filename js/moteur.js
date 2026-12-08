@@ -106,7 +106,7 @@
       return '<button class="atelier' + (libre(a) ? '' : ' ferme') + '" type="button" data-a="' + a.id + '"><span class="em" aria-hidden="true">' + a.emoji + '</span><b>' + esc(a.titre) + '</b><span class="desc">' + esc(a.desc) + '</span>' +
         '<span class="st" aria-label="' + e + ' étoiles sur 3">' + (libre(a) ? '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i>' : '🔒') + '</span></button>';
     }).join('') +
-      '<button class="atelier special' + (plein ? '' : ' ferme') + '" type="button" data-a="controle"><span class="em" aria-hidden="true">📝</span><b>Contrôle</b><span class="desc">20 questions de tout le ' + S.niv + ', noté sur 20</span><span class="st">' + (plein ? '' : '🔒') + '</span></button>' +
+      '<button class="atelier special' + (plein ? '' : ' ferme') + '" type="button" data-a="controle"><span class="em" aria-hidden="true">📝</span><b>Contrôle</b><span class="desc">20 questions de tout le programme ' + W.du(S.niv) + ', noté sur 20</span><span class="st">' + (plein ? '' : '🔒') + '</span></button>' +
       '<button class="atelier special' + (plein ? '' : ' ferme') + '" type="button" data-a="erreurs"><span class="em" aria-hidden="true">🔁</span><b>Mes erreurs</b><span class="desc">' + (plein ? (nErr ? nErr + ' à revoir' : 'Rien à revoir pour l\'instant') : 'On révise ce qui coince') + '</span><span class="st">' + (plein ? '' : '🔒') + '</span></button>' +
       '</div>' +
       (W.maitre() ? '<p class="voix-lien"><button type="button" class="lien" id="ch-voix">🗣️ Voix ' + (W.maitre() === 'maitre' ? 'd\'homme (maître)' : 'de femme (maîtresse)') + ' · changer</button></p>' : '');
@@ -138,10 +138,10 @@
         l = W.shuffle(l).slice(0, 20);
       } else {
         var d = D(); l = Object.keys(d.erreurs || {}).map(function (k) { return d.erreurs[k]; }).filter(function (q) { var a = parId(q.at); return a && a.niv === S.niv; });
-        if (!l.length) { W.modal('<h2>Bravo 🎉</h2><p>Aucune erreur à revoir au ' + S.niv + '. Joue un atelier : les questions ratées viendront ici.</p>'); return; }
+        if (!l.length) { W.modal('<h2>Bravo 🎉</h2><p>Aucune erreur à revoir ' + W.au(S.niv) + '. Joue un atelier : les questions ratées viendront ici.</p>'); return; }
         l = W.shuffle(l).slice(0, 10);
       }
-      return partie({ id: id, titre: id === 'controle' ? 'Contrôle du ' + S.niv : 'Mes erreurs', emoji: id === 'controle' ? '📝' : '🔁' }, l, id);
+      return partie({ id: id, titre: id === 'controle' ? 'Contrôle ' + W.du(S.niv) : 'Mes erreurs', emoji: id === 'controle' ? '📝' : '🔁' }, l, id);
     }
     var a = parId(id);
     if (!libre(a)) { W.track('verrou-' + a.id); return verrou('« ' + a.titre + ' » fait partie de la version complète', a.id); }
@@ -258,7 +258,8 @@
       $('#aide').innerHTML = '<p class="corr">La bonne réponse : <b>' + bonneTxt + '</b></p>' + (q.expl ? '<p class="expl">' + q.expl + '</p>' : '') + '<button class="btn main" type="button" id="suite">Continuer →</button>';
       $('#aide').hidden = false;
       var dit = bonne && bonne.dit ? bonne.dit : texte(bonneTxt);
-      if (a.audio || a.lang === 'en') W.dire(a.lang === 'en' ? [['La bonne réponse :', 'fr'], [dit, 'en']] : 'La bonne réponse : ' + dit);
+      /* dit d'un choix en tableau [[texte, langue]…] : la langue est donnée (réponse en français dans un jeu d'anglais) */
+      if (a.audio || a.lang === 'en') W.dire(Array.isArray(dit) ? [['La bonne réponse :', 'fr']].concat(dit) : a.lang === 'en' ? [['La bonne réponse :', 'fr'], [dit, 'en']] : 'La bonne réponse : ' + dit);
       $('#suite').addEventListener('click', suivante);
       $('#suite').focus({ preventScroll: true });
     }
@@ -287,7 +288,7 @@
       (S.mode === 'atelier' ? '<p class="st gros">' + '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i></p>' : '') + extra +
       (S.rate.length ? '<details class="revoir"><summary>Revoir mes erreurs (' + S.rate.length + ')</summary><ul>' + S.rate.map(function (q) { var b = choixNorm(q).filter(function (c) { return egal(c.v, q.rep); })[0]; return '<li>' + (q.q ? texte(q.q) + ' ' : '') + '→ <b>' + (b ? b.t : esc(R.nb(q.rep))) + '</b></li>'; }).join('') + '</ul></details>' : '') +
       '<div class="go">' + (S.mode === 'jour' ? '' : '<button class="btn main" type="button" id="encore">Rejouer</button>') + '<button class="btn" type="button" id="menu">Autres jeux</button></div><p style="margin:10px 0 0"><button class="btn" type="button" id="defi">📲 Défier un copain</button></p>' +
-      (gratuitFini ? '<div class="apres"><p>' + (r ? 'Encore <b>' + r + (r > 1 ? ' parties gratuites' : ' partie gratuite') + '</b>. ' : 'C\'était ta dernière partie gratuite. ') + 'La version complète ouvre les <b>' + nb + ' jeux</b> du ' + M.niveaux.slice(0, -1).join(', du ') + ' et du ' + M.niveaux[M.niveaux.length - 1] + ', le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><p class="petit">Pass ' + S.niv + ' : 9,99 € à vie (les 4 matières), ou Pass famille : 19,99 € pour toutes les classes.</p><button class="btn gold" type="button" id="voir-offre">Voir la version complète</button></div>' : '') +
+      (gratuitFini ? '<div class="apres"><p>' + (r ? 'Encore <b>' + r + (r > 1 ? ' parties gratuites' : ' partie gratuite') + '</b>. ' : 'C\'était ta dernière partie gratuite. ') + 'La version complète ouvre les <b>' + nb + ' jeux</b> ' + M.niveaux.slice(0, -1).map(W.du).join(', ') + ' et ' + W.du(M.niveaux[M.niveaux.length - 1]) + ', le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><p class="petit">' + (S.niv === '6E' ? 'Pass famille : 19,99 € à vie, pour toutes les classes du CP à la 6e (les 4 matières).' : 'Pass ' + S.niv + ' : 9,99 € à vie (les 4 matières), ou Pass famille : 19,99 € pour toutes les classes.') + '</p><button class="btn gold" type="button" id="voir-offre">Voir la version complète</button></div>' : '') +
       '</div>';
     if (F) F.brancherFin($('#carte'), majEtoiles);
     if ($('#encore')) $('#encore').addEventListener('click', function () { if (S.mode === 'atelier') lancer(a.id); else lancer(S.mode); });
@@ -298,7 +299,7 @@
 
   /* ---------- démarrage ---------- */
   document.addEventListener('keydown', function (e) { if (S.clavier && !$('.modal')) S.clavier(e); });
-  $('#niveaux').innerHTML = M.niveaux.map(function (n) { return '<button type="button" data-n="' + n + '">' + n + '</button>'; }).join('');
+  $('#niveaux').innerHTML = M.niveaux.map(function (n) { return '<button type="button" data-n="' + n + '">' + W.nomCl(n) + '</button>'; }).join('');
   $('#niveaux').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { niveau(b.getAttribute('data-n')); }); });
   var son = $('#son'); son.setAttribute('aria-pressed', W.son()); son.textContent = W.son() ? '🔊' : '🔇';
   son.addEventListener('click', function () { W.setSon(!W.son()); son.setAttribute('aria-pressed', W.son()); son.textContent = W.son() ? '🔊' : '🔇'; });

@@ -74,7 +74,7 @@
     var laClasse = pc ? '<div class="offre"><h3>Pass ' + cl + ' · <span class="prix">' + PRIX.classe + '</span> à vie</h3><ul><li><b>Maths, français, anglais et sciences</b> du ' + cl + ', tous les jeux</li><li>Le contrôle noté sur 20 et la révision des erreurs</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Un profil par enfant (jusqu\'à 4)</li></ul>' +
       '<label class="petit" style="display:block;margin:6px 0">Ton mail pour recevoir le reçu et le code <span style="opacity:.7">(facultatif)</span><input class="field" id="f-classe-mail" type="email" autocomplete="email" inputmode="email"></label>' +
       '<button class="btn main" type="button" data-p="classe_' + cl.toLowerCase() + '">Prendre le Pass ' + cl + ' <span style="white-space:nowrap">' + PRIX.classe + '</span></button></div>' : '';
-    var lePass = '<div class="offre pass"><h3>Pass famille · <span class="prix">' + PRIX.pass + '</span> à vie</h3><p class="petit" style="margin:0 0 4px"><b>' + (pc ? 'Pour 10 € de plus que le Pass ' + cl + ' : ' : '') + 'toutes les classes, du CP au CM2</b>, pour tous les enfants de la maison et les années suivantes.</p><ul><li><b>Maths, français, anglais et sciences</b>, toutes les classes</li><li>La carte de France et la frise d\'histoire complètes</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Tables Express illimité, code envoyé par mail</li></ul><p class="petit" style="margin:6px 0 0">8 jeux, soit moins de 2,50 € par jeu. 🎁 <b>À offrir pour Noël</b> : le code s\'affiche juste après le paiement, il suffit de le recopier dans une carte.</p>' +
+    var lePass = '<div class="offre pass"><h3>Pass famille · <span class="prix">' + PRIX.pass + '</span> à vie</h3><p class="petit" style="margin:0 0 4px"><b>' + (pc ? 'Pour 10 € de plus que le Pass ' + cl + ' : ' : '') + 'toutes les classes, du CP à la 6e</b>, pour tous les enfants de la maison et les années suivantes.</p><ul><li><b>Maths, français, anglais et sciences</b>, toutes les classes</li><li>La carte de France et la frise d\'histoire complètes</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Tables Express illimité, code envoyé par mail</li></ul><p class="petit" style="margin:6px 0 0">8 jeux, soit moins de 2,50 € par jeu. 🎁 <b>À offrir pour Noël</b> : le code s\'affiche juste après le paiement, il suffit de le recopier dans une carte.</p>' +
       '<form id="f-pass" hidden><label class="petit">Prénom et nom<input class="field" name="nom" autocomplete="name" required minlength="3"></label><label class="petit">Adresse mail (pour le code Tables Express)<input class="field" name="mail" type="email" autocomplete="email" required></label></form>' +
       '<button class="btn gold" type="button" data-p="pass">Prendre le Pass famille <span style="white-space:nowrap">' + PRIX.pass + '</span></button></div>';
     var m = modal('<h2>' + esc(raison || 'Débloque toute la version complète') + '</h2>' + (o.intro ? '<p class="intro-offre">' + esc(o.intro) + '</p>' : '') + lePass + laClasse +
@@ -153,7 +153,7 @@
   }
 
   /* ---------- réglages partagés entre tous les sites *.wagramconseil.fr (cookie, car localStorage est propre à chaque sous-domaine) ----------
-     wg_maitre = maitresse | maitre (voix de femme par défaut, voix d'homme si « maître ») ; wg_classe = CP | CE1 | CM1 | CM2.
+     wg_maitre = maitresse | maitre (voix de femme par défaut, voix d'homme si « maître ») ; wg_classe = CP | CE1 | CE2 | CM1 | CM2 | 6E (pas de Pass classe 6e : la 6e s'ouvre avec le Pass famille).
      La page d'accueil des jeux pose les mêmes cookies. */
   function lireCookie(n) { try { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } }
   function poserCookie(n, v) {
@@ -168,8 +168,9 @@
   function demanderMaitre(suite) {
     if (maitre()) return suite && suite();
     var fait = false, fin = function () { if (fait) return; fait = true; if (suite) suite(); };
-    var m = modal('<h2>Tu as une maîtresse ou un maître ?</h2><p>La voix du jeu sera comme celle de ta classe.</p>' +
-      '<div class="choix-maitre"><button class="btn main" type="button" data-m="maitresse">👩‍🏫 Une maîtresse</button><button class="btn main" type="button" data-m="maitre">👨‍🏫 Un maître</button></div>', fin);
+    var col = classe() === '6E'; // au collège : professeur
+    var m = modal((col ? '<h2>Tu préfères la voix d\'une professeure ou d\'un professeur ?</h2><p>La voix du jeu sera celle d\'une femme ou d\'un homme.</p>' : '<h2>Tu as une maîtresse ou un maître ?</h2><p>La voix du jeu sera comme celle de ta classe.</p>') +
+      '<div class="choix-maitre"><button class="btn main" type="button" data-m="maitresse">👩‍🏫 ' + (col ? 'Une professeure' : 'Une maîtresse') + '</button><button class="btn main" type="button" data-m="maitre">👨‍🏫 ' + (col ? 'Un professeur' : 'Un maître') + '</button></div>', fin);
     m.querySelectorAll('[data-m]').forEach(function (b) { b.addEventListener('click', function () { setMaitre(b.getAttribute('data-m')); m.close(); }); });
   }
 
@@ -229,6 +230,10 @@
     for (var i = 0; i < 40; i++) { var c = document.createElement('i'); c.className = 'cf'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length]; c.style.animationDuration = (1.8 + Math.random() * 1.8) + 's'; c.style.animationDelay = Math.random() * .5 + 's'; document.body.appendChild(c); setTimeout(c.remove.bind(c), 4500); }
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  /* noms de classe dans les phrases : l'onglet 6E s'affiche « 6e », et l'on dit « de 6e », « en 6e » (pas « du 6E ») */
+  function nomCl(n) { return n === '6E' ? '6e' : n; }
+  function du(n) { return n === '6E' ? 'de 6e' : 'du ' + n; }
+  function au(n) { return n === '6E' ? 'en 6e' : 'au ' + n; }
   function mention(n) { return n >= 18 ? 'Excellent !' : n >= 15 ? 'Très bien !' : n >= 12 ? 'Bien joué !' : n >= 8 ? 'Encore un effort !' : 'Révise et réessaie !'; }
 
   window.WG = {
@@ -236,7 +241,7 @@
     profil: profil, profilsUI: profilsUI, data: data, save: save,
     dire: dire, maitre: maitre, setMaitre: setMaitre, demanderMaitre: demanderMaitre, reglage: reglage, poserCookie: poserCookie, voixEn: function () { try { chercherVoix(); } catch (e) {} return !!voix.en; }, son: function () { return son; }, setSon: setSon,
     ok: function () { ton([[660, .18, 0], [880, .28, .12]]); }, non: function () { ton([[220, .25, 0, 'triangle']]); }, gagne: function () { ton([[523, .2, 0], [659, .2, .15], [784, .2, .3], [1047, .5, .45]]); },
-    confettis: confettis, shuffle: shuffle, mention: mention,
+    confettis: confettis, shuffle: shuffle, mention: mention, nomCl: nomCl, du: du, au: au,
     initAchat: function () {
       if (/[?&]achat=1/.test(location.search)) return retourAchat(0);
       /* ?offre=pass : arrivée depuis l'écran de fin des parties gratuites d'un autre jeu */
