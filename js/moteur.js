@@ -1,7 +1,11 @@
 /* Moteur des jeux par matière : accueil par niveau (ateliers), parties de 10 questions, contrôle noté sur 20, révision des erreurs.
    Même fichier dans les dépôts wggaming/maths, francais, anglais et sciences : le garder identique partout.
    Le contenu vient de window.MATIERE = { id, niveaux: ['CP', 'CE1', 'CM1', 'CM2'], ateliers: [...] } (fichier js/<matière>.js).
-   Atelier : { id, niv, titre, emoji, desc, n, audio, lang, gen: function (R) { return question; } } ; « Aller plus loin » : window.PLUS[id] (js/plus.js)
+   Atelier : { id, niv, titre, emoji, desc, n, audio, lang, options, gen: function (R) { return question; } } ; « Aller plus loin » : window.PLUS[id] (js/plus.js)
+   Réglages (demande de Matthieu, 08/12 : « doubles et moitiés : s'arrêter à 10, 20 ou 50 », réviser juste sa leçon) :
+     options: [{ id, titre, un (un seul choix, sinon cases à cocher), choix: [[valeur, libellé], …], def (valeur, ou liste pour les cases) }].
+     Avant la partie, l'enfant choisit ; c'est retenu sur l'appareil. Le générateur lit R.opt(id, défaut) : la valeur, ou la liste cochée.
+     Contrôle, défi du jour, « Mes erreurs » et tests : réglages par défaut (tout le programme du jeu).
    Question : { cle, vis (html), q (html), dit (texte lu, ou [[texte,'fr'],[texte,'en']]), choix: [{ t (html), v, dit }] ou ['a','b'],
                rep (valeur juste), saisie ('nombre' ou 'decimal' : clavier à la place des choix), expl (html si erreur), cols } */
 (function () {
@@ -23,6 +27,10 @@
       leurres.forEach(function (x) { if (l.length < (n || 4) && !vus[String(x)]) { vus[String(x)] = 1; l.push(x); } });
       return W.shuffle(l);
     },
+    /* réglage choisi pour la partie (voir « Réglages » plus haut) ; d : valeur si le jeu est lancé sans réglage */
+    opt: function (id, d) { var o = R.o || {}; return o[id] !== undefined ? o[id] : d; },
+    /* éléments d'une banque dont le groupe est coché : cle(x) donne le groupe de x */
+    coches: function (id, l, cle) { var c = R.opt(id, null); if (!Array.isArray(c)) return l; var f = l.filter(function (x) { return c.indexOf(cle(x)) >= 0; }); return f.length ? f : l; },
     nb: function (x) { return String(x).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' '); },
     /* nombres en lettres (français, orthographe traditionnelle avec tirets) jusqu'à 999 999 999 */
     lettres: lettres
@@ -74,7 +82,34 @@
   /* Anti-répétition d'une partie à l'autre : on retient (par appareil) les 60 dernières questions de chaque jeu
      et on les évite tant que le jeu en a d'autres en réserve (demande de Matthieu, 06/12 : « varier les questions »). */
   function empreinte(c) { var h = 5381; c = String(c); for (var i = 0; i < c.length; i++) h = ((h * 33) ^ c.charCodeAt(i)) >>> 0; return h.toString(36); }
-  function fabriquer(a, n) {
+  /* ---------- réglages d'un jeu ---------- */
+  function optDefaut(a) {
+    var o = {}; (a.options || []).forEach(function (g) { o[g.id] = g.def !== undefined ? g.def : g.un ? g.choix[0][0] : g.choix.map(function (c) { return c[0]; }); }); return o;
+  }
+  function optLues(a) {
+    var o = optDefaut(a), s = W.store.get('opt-' + M.id + '-' + a.id, null) || {};
+    (a.options || []).forEach(function (g) {
+      var ok = g.choix.map(function (c) { return c[0]; }), v = s[g.id];
+      if (g.un) { if (ok.indexOf(v) >= 0) o[g.id] = v; }
+      else if (Array.isArray(v)) { v = ok.filter(function (x) { return v.indexOf(x) >= 0; }); if (v.length) o[g.id] = v; }
+    });
+    return o;
+  }
+  function optHasard(a) { /* pour les tests : un réglage tiré au hasard */
+    var o = {}; (a.options || []).forEach(function (g) { var l = g.choix.map(function (c) { return c[0]; }); o[g.id] = g.un ? R.un(l) : W.shuffle(l).slice(0, R.ent(1, l.length)); }); return o;
+  }
+  function optResume(a, o) { /* « jusqu'à 20 · les doubles » : rappel du réglage dans la barre du jeu */
+    var t = [];
+    (a.options || []).forEach(function (g) {
+      var v = o[g.id], tous = !g.un && v.length === g.choix.length, def = g.un && v === optDefaut(a)[g.id];
+      if (tous || def) return;
+      var lib = g.choix.filter(function (c) { return g.un ? c[0] === v : v.indexOf(c[0]) >= 0; }).map(function (c) { return c[1]; });
+      t.push((g.court ? g.court + ' ' : '') + lib.join(', '));
+    });
+    return t.join(' · ');
+  }
+  function fabriquer(a, n, o) {
+    R.o = o || optDefaut(a);
     var l = [], vus = {}, essais = 0, cleVu = 'vu-' + M.id + '-' + a.id, recents = W.store.get(cleVu, []) || [], deja = {};
     recents.forEach(function (k) { deja[k] = 1; });
     while (l.length < n && essais++ < n * 40) {
@@ -119,9 +154,9 @@
   }
 
   /* ---------- parties ---------- */
-  function lancer(id) {
+  function lancer(id, direct) {
     /* 1re partie : « maîtresse ou maître ? » choisit la voix (la partie démarre dans le même geste, pour l'iPhone) */
-    if (!W.maitre()) return W.demanderMaitre(function () { lancer(id); });
+    if (!W.maitre()) return W.demanderMaitre(function () { lancer(id, direct); });
     var plein = W.droit();
     /* Défi du jour (js/fidelite.js) : 5 questions de 5 jeux différents de la classe, gratuit, hors des 3 parties gratuites */
     if (id === 'jour') {
@@ -145,9 +180,55 @@
     }
     var a = parId(id);
     if (!libre(a)) { W.track('verrou-' + a.id); return verrou('« ' + a.titre + ' » fait partie de la version complète', a.id); }
+    if (a.options && !direct) return reglage(a);
     if (!plein) W.store.set('parties-' + M.id, GRATUITES - reste() + 1);
     W.track('atelier-' + a.id + (plein ? '-payant' : '-gratuit'));
-    partie(a, fabriquer(a, a.n || 10), 'atelier');
+    var o = optLues(a), r = a.options ? optResume(a, o) : '';
+    partie(r ? Object.create(a, { titre: { value: a.titre + ' · ' + r } }) : a, fabriquer(a, a.n || 10, o), 'atelier');
+  }
+  /* Écran « Qu'est-ce que tu révises ? » avant un jeu qui a des réglages : gros boutons à toucher (tablette, téléphone),
+     cases à cocher (au moins une) ou choix unique, dernier choix déjà sélectionné, puis « C'est parti ». */
+  function reglage(a) {
+    S.at = a; S.mode = 'reglage';
+    document.body.classList.add('en-jeu');
+    var o = optLues(a);
+    zone.innerHTML = '<div class="jeu"><div class="barre"><button class="btn retour" type="button" id="retour" aria-label="Retour aux ateliers">←</button><b class="titre">' + a.emoji + ' ' + esc(a.titre) + '</b></div>' +
+      '<div class="card reglage"><h2>Qu\'est-ce que tu révises ?</h2>' + a.options.map(function (g, gi) {
+        return '<p class="regl-t">' + esc(g.titre) + (g.un ? '' : ' <span class="petit">(plusieurs choix possibles)</span>') + '</p><div class="regl' + (g.un ? '' : ' cases') + '" role="group" aria-label="' + esc(g.titre) + '">' +
+          g.choix.map(function (c, ci) { return '<button class="btn" type="button" data-g="' + gi + '" data-c="' + ci + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>' +
+          (!g.un && g.choix.length > 3 ? '<p class="regl-tout"><button type="button" class="lien" data-tout="' + gi + '">Tout cocher</button> · <button type="button" class="lien" data-rien="' + gi + '">Tout décocher</button></p>' : '');
+      }).join('') + '<p class="regl-msg" id="regl-msg" aria-live="polite"></p><div class="go"><button class="btn main" type="button" id="parti">▶ C\'est parti !</button></div></div>' + plusLoin(a, 'atelier') + '</div>';
+    function maj() {
+      zone.querySelectorAll('[data-g]').forEach(function (b) {
+        var g = a.options[+b.getAttribute('data-g')], v = g.choix[+b.getAttribute('data-c')][0];
+        b.setAttribute('aria-pressed', g.un ? o[g.id] === v : o[g.id].indexOf(v) >= 0);
+      });
+    }
+    zone.querySelectorAll('[data-g]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var g = a.options[+b.getAttribute('data-g')], v = g.choix[+b.getAttribute('data-c')][0];
+        $('#regl-msg').textContent = '';
+        if (g.un) o[g.id] = v;
+        else {
+          var i = o[g.id].indexOf(v);
+          if (i < 0) o[g.id] = g.choix.map(function (c) { return c[0]; }).filter(function (x) { return x === v || o[g.id].indexOf(x) >= 0; });
+          else o[g.id] = o[g.id].filter(function (x) { return x !== v; });
+        }
+        maj();
+      });
+    });
+    zone.querySelectorAll('[data-tout],[data-rien]').forEach(function (b) {
+      b.addEventListener('click', function () { var t = b.hasAttribute('data-tout'), g = a.options[+b.getAttribute(t ? 'data-tout' : 'data-rien')]; o[g.id] = t ? g.choix.map(function (c) { return c[0]; }) : []; $('#regl-msg').textContent = ''; maj(); });
+    });
+    maj();
+    $('#retour').addEventListener('click', accueil);
+    $('#parti').addEventListener('click', function () {
+      if (a.options.some(function (g) { return !g.un && !o[g.id].length; })) { $('#regl-msg').textContent = 'Coche au moins un choix.'; return; }
+      W.store.set('opt-' + M.id + '-' + a.id, o);
+      var r = optResume(a, o); if (r) W.track('reglage-' + a.id);
+      lancer(a.id, true);
+    });
+    window.scrollTo(0, Math.max(0, zone.getBoundingClientRect().top + window.scrollY - 60));
   }
   /* Clic sur un jeu verrouillé (consigne de Matthieu : aucun prix avant la fin des parties gratuites).
      S'il reste des parties gratuites : message doux et un jeu gratuit proposé tout de suite, pas de prix.
@@ -287,13 +368,14 @@
     $('#carte').innerHTML = '<div class="card fin"><h2>' + titre + '</h2><p class="note">' + (note !== null ? note + ' / 20' : sc + ' / ' + n) + '</p>' +
       (S.mode === 'atelier' ? '<p class="st gros">' + '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i></p>' : '') + extra +
       (S.rate.length ? '<details class="revoir"><summary>Revoir mes erreurs (' + S.rate.length + ')</summary><ul>' + S.rate.map(function (q) { var b = choixNorm(q).filter(function (c) { return egal(c.v, q.rep); })[0]; return '<li>' + (q.q ? texte(q.q) + ' ' : '') + '→ <b>' + (b ? b.t : esc(R.nb(q.rep))) + '</b></li>'; }).join('') + '</ul></details>' : '') +
-      '<div class="go">' + (S.mode === 'jour' ? '' : '<button class="btn main" type="button" id="encore">Rejouer</button>') + '<button class="btn" type="button" id="menu">Autres jeux</button></div><p style="margin:10px 0 0"><button class="btn" type="button" id="defi">📲 Défier un copain</button></p>' +
+      '<div class="go">' + (S.mode === 'jour' ? '' : '<button class="btn main" type="button" id="encore">Rejouer</button>') + (S.mode === 'atelier' && a.options ? '<button class="btn" type="button" id="regler">⚙️ Changer ce que je révise</button>' : '') + '<button class="btn" type="button" id="menu">Autres jeux</button></div><p style="margin:10px 0 0"><button class="btn" type="button" id="defi">📲 Défier un copain</button></p>' +
       (gratuitFini ? '<div class="apres"><p>' + (r ? 'Encore <b>' + r + (r > 1 ? ' parties gratuites' : ' partie gratuite') + '</b>. ' : 'C\'était ta dernière partie gratuite. ') + 'La version complète ouvre les <b>' + nb + ' jeux</b> ' + M.niveaux.slice(0, -1).map(W.du).join(', ') + ' et ' + W.du(M.niveaux[M.niveaux.length - 1]) + ', le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><p class="petit">' + (S.niv === '6E' ? 'Pass 6e : 9,99 € à vie (les 4 matières de 6e)' + (W.sixOfferte() ? ', ou Pass famille : 19,99 €, qui ouvre aussi la 6e jusqu\'au 31 décembre.' : '.') : 'Pass ' + S.niv + ' : 9,99 € à vie (les 4 matières), ou Pass famille : 19,99 € pour toutes les classes.') + '</p><button class="btn gold" type="button" id="voir-offre">Voir la version complète</button></div>' : '') +
       '</div>';
     if (F) F.brancherFin($('#carte'), majEtoiles);
-    if ($('#encore')) $('#encore').addEventListener('click', function () { if (S.mode === 'atelier') lancer(a.id); else lancer(S.mode); });
+    if ($('#encore')) $('#encore').addEventListener('click', function () { if (S.mode === 'atelier') lancer(a.id, true); else lancer(S.mode); });
     $('#defi').onclick = function () { var u = 'https://' + M.id + '.wagramconseil.fr/?utm_source=partage&utm_medium=defi&utm_campaign=' + M.id, t = 'Je révise ' + ({ maths: 'les maths', francais: 'le français', anglais: 'l\'anglais', sciences: 'les sciences' }[M.id] || 'en jouant') + ' en jouant. Viens jouer aussi !'; if (window.track) track('defi-' + M.id); if (navigator.share) navigator.share({ title: 'Jeux pour réviser', text: t, url: u }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener'); };
     $('#menu').addEventListener('click', accueil);
+    if ($('#regler')) $('#regler').addEventListener('click', function () { lancer(a.id); });
     var vo = $('#voir-offre'); if (vo) vo.addEventListener('click', function () { W.track('fin-offre'); W.offre(null, false, { src: 'fin' }); });
   }
 
@@ -315,9 +397,10 @@
   W.initAchat();
   window.__moteur = { etat: function () { return S; }, R: R, M: M, lancer: lancer, accueil: accueil, niveau: niveau, reste: reste,
     /* pour les tests : la question en cours et l'indice de la bonne réponse */
-    aide: function () { var q = S.q[S.i]; if (!q || S.mode === 'accueil') return null; var ch = choixNorm(q), idx = -1; ch.forEach(function (c, i) { if (egal(c.v, q.rep)) idx = i; }); return { saisie: q.saisie || null, rep: String(q.rep).replace('.', ','), idx: idx, n: ch.length }; },
+    aide: function () { var q = S.q[S.i]; if (!q || S.mode === 'accueil' || S.mode === 'reglage') return null; var ch = choixNorm(q), idx = -1; ch.forEach(function (c, i) { if (egal(c.v, q.rep)) idx = i; }); return { saisie: q.saisie || null, rep: String(q.rep).replace('.', ','), idx: idx, n: ch.length }; },
     /* pour les tests : vérifie qu'un atelier fabrique des questions justes (bonne réponse présente, choix distincts) */
-    verifier: function (id, n) { var a = parId(id), pb = []; for (var k = 0; k < (n || 200); k++) { var q = a.gen(R), ch = choixNorm(q), vus = {}, txt = {};
+    optHasard: optHasard, optDefaut: optDefaut,
+    verifier: function (id, n) { var a = parId(id), pb = []; for (var k = 0; k < (n || 200); k++) { R.o = a.options && k % 2 ? optHasard(a) : optDefaut(a); var q = a.gen(R), ch = choixNorm(q), vus = {}, txt = {};
       if (q.saisie) { if (!/^-?\d+(\.\d+)?$/.test(String(q.rep))) pb.push('saisie non numérique ' + q.rep); continue; }
       if (ch.length < 2) pb.push('moins de 2 choix'); var bon = ch.filter(function (c) { return egal(c.v, q.rep); }).length; if (bon !== 1) pb.push(bon + ' bonnes réponses : ' + texte(q.q || '') + ' / ' + q.rep + ' / ' + ch.map(function (c) { return c.v; }).join('|'));
       ch.forEach(function (c) { if (vus[String(c.v)] || txt[texte(c.t)]) pb.push('choix en double : ' + texte(c.t) + ' dans ' + texte(q.q || '')); vus[String(c.v)] = 1; txt[texte(c.t)] = 1; }); }

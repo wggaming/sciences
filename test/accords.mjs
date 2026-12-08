@@ -31,6 +31,8 @@ const textes = await p.evaluate(TOURS => {
     const add = (champ, x, lang) => { if (x == null || x === '' || typeof x === 'number') return; const t = T(x); const k = a.id + champ + t; if (!vus.has(k)) { vus.add(k); out.push({ id: a.id, champ, t, en: lang || en }); } };
     add('titre', a.titre, false); add('desc', a.desc, false);
     for (let i = 0; i < TOURS; i++) {
+      /* jeux à réglages (« Qu'est-ce que tu révises ? ») : un tour sur deux avec un réglage tiré au hasard */
+      if (window.__moteur.optHasard) window.__moteur.R.o = a.options && i % 2 ? window.__moteur.optHasard(a) : window.__moteur.optDefaut(a);
       let g; try { g = a.gen(window.__moteur.R); } catch (e) { out.push({ id: a.id, champ: 'erreur', t: String(e) }); break; }
       add('q', g.q); add('expl', g.expl); add('dit', g.dit, g.lang ? /^en/.test(g.lang) : undefined);
       (g.choix || []).forEach(c => { const v = typeof c === 'object' ? c.v : c; add(String(v) === String(g.rep) ? 'choix' : 'leurre', typeof c === 'object' ? c.t : c); });
