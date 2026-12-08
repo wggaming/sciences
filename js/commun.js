@@ -2,17 +2,17 @@
    Même fichier dans les dépôts wggaming/maths, francais, anglais et sciences : le garder identique partout.
    Chaque site déclare avant ce fichier : window.WG_SITE = { prod, prefixe, titre, liste: [...] }.
    Le paiement et la vérification des codes passent par le service de Ma dictée (Cloudflare Worker dictee-ia, dépôt wggaming/dictee).
-   Codes : PA = Pass famille (tout, toutes les classes) ; CP, C1, C2, M1, M2 = Pass classe (les 4 matières d'une classe) ;
+   Codes : PA = Pass famille (tout, toutes les classes) ; CP, C1, C2, M1, M2 = Pass classe (les 4 matières d'une classe) ; S6 = Pass 6e (la 6e est vendue à part) ;
    MA, LF, AN, SC = matière seule (plus vendue, reste valable). Les codes sont aussi gardés dans le cookie de domaine wg_codes : un code saisi sur un site vaut sur les 4. */
 (function () {
   'use strict';
   var SERVICE = 'https://dictee-ia.wagramconseil15.workers.dev';
   var SITE = window.WG_SITE || { prod: 'maths', prefixe: 'MA', titre: 'Version complète', liste: [] };
   var PRIX = { classe: '9,99 €', pass: '19,99 €' };
-  var CLASSES = { CP: 'CP', C1: 'CE1', C2: 'CE2', M1: 'CM1', M2: 'CM2' }; // préfixe du Pass classe -> classe (cookie wg_classe)
+  var CLASSES = { CP: 'CP', C1: 'CE1', C2: 'CE2', M1: 'CM1', M2: 'CM2', S6: '6E' }; // préfixe du Pass classe -> classe (cookie wg_classe)
   var CONTACT = 'matthieu@wagramconseil.fr';
   /* La 6e est traitée à part (Matthieu, 08/12/2026) : le Pass famille ne l'ouvre qu'exceptionnellement, jusqu'au 31 décembre 2026 (heure de Paris).
-     Ensuite, la 6e aura son propre Pass (à créer dans le Worker dictee-ia avant cette date). Les codes matière (MA, LF, AN, SC) n'ouvrent pas la 6e. */
+     La 6e a son propre Pass (préfixe S6, 9,99 €, sans photos de dictée). Les codes matière (MA, LF, AN, SC) n'ouvrent pas la 6e. */
   var FIN_6E = Date.parse('2027-01-01T00:00:00+01:00');
   function sixOfferte() { return Date.now() < FIN_6E; }
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -39,7 +39,7 @@
   /* Ouvre la version complète : Pass famille, code de la matière, ou Pass de la classe affichée (onglet = cookie wg_classe). */
   function droit() {
     var cl = classe();
-    if (cl === '6E') return sixOfferte() && codes().some(function (c) { return String(c).slice(0, 2).toUpperCase() === 'PA'; });
+    if (cl === '6E') return codes().some(function (c) { var p = String(c).slice(0, 2).toUpperCase(); return p === 'S6' || (p === 'PA' && sixOfferte()); });
     return codes().some(function (c) { var p = String(c).slice(0, 2).toUpperCase(); return p === 'PA' || p === SITE.prefixe || (CLASSES[p] && CLASSES[p] === cl); });
   }
   /* Identifiant aléatoire de l'appareil (cookie partagé par tous les sites *.wagramconseil.fr) : le service de paiement accepte chaque code sur 3 appareils au plus. */
@@ -76,13 +76,13 @@
     o = o || {}; var src = o.src || 'autre';
     track('offre-vue'); track('offre-vue-' + src);
     var cl = classe(), pc = Object.keys(CLASSES).filter(function (k) { return CLASSES[k] === cl; })[0];
-    var laClasse = pc ? '<div class="offre"><h3>Pass ' + cl + ' · <span class="prix">' + PRIX.classe + '</span> à vie</h3><ul><li><b>Maths, français, anglais et sciences</b> du ' + cl + ', tous les jeux</li><li>Le contrôle noté sur 20 et la révision des erreurs</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Un profil par enfant (jusqu\'à 4)</li></ul>' +
+    var laClasse = pc ? '<div class="offre"><h3>Pass ' + nomCl(cl) + ' · <span class="prix">' + PRIX.classe + '</span> à vie</h3><ul><li><b>Maths, français, anglais et sciences</b> ' + du(cl) + ', tous les jeux</li><li>Le contrôle noté sur 20 et la révision des erreurs</li>' + (cl === '6E' ? '' : '<li>Ma dictée : photos de leçon et correction de copie</li>') + '<li>Un profil par enfant (jusqu\'à 4)</li></ul>' +
       '<label class="petit" style="display:block;margin:6px 0">Ton mail pour recevoir le reçu et le code <span style="opacity:.7">(facultatif)</span><input class="field" id="f-classe-mail" type="email" autocomplete="email" inputmode="email"></label>' +
-      '<button class="btn main" type="button" data-p="classe_' + cl.toLowerCase() + '">Prendre le Pass ' + cl + ' <span style="white-space:nowrap">' + PRIX.classe + '</span></button></div>' : '';
-    var lePass = '<div class="offre pass"><h3>Pass famille · <span class="prix">' + PRIX.pass + '</span> à vie</h3><p class="petit" style="margin:0 0 4px"><b>' + (pc ? 'Pour 10 € de plus que le Pass ' + cl + ' : ' : '') + 'toutes les classes, du CP au CM2</b>' + (sixOfferte() ? ' (et la 6e offerte jusqu\'au 31 décembre)' : '') + ', pour tous les enfants de la maison et les années suivantes.</p><ul><li><b>Maths, français, anglais et sciences</b>, toutes les classes</li><li>La carte de France et la frise d\'histoire complètes</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Tables Express illimité, code envoyé par mail</li></ul><p class="petit" style="margin:6px 0 0">8 jeux, soit moins de 2,50 € par jeu. 🎁 <b>À offrir pour Noël</b> : le code s\'affiche juste après le paiement, il suffit de le recopier dans une carte.</p>' +
+      '<button class="btn main" type="button" data-p="classe_' + cl.toLowerCase() + '">Prendre le Pass ' + nomCl(cl) + ' <span style="white-space:nowrap">' + PRIX.classe + '</span></button></div>' : '';
+    var lePass = '<div class="offre pass"><h3>Pass famille · <span class="prix">' + PRIX.pass + '</span> à vie</h3><p class="petit" style="margin:0 0 4px"><b>' + (pc ? 'Pour 10 € de plus que le Pass ' + nomCl(cl) + ' : ' : '') + 'toutes les classes, du CP au CM2</b>' + (sixOfferte() ? ' (et la 6e offerte jusqu\'au 31 décembre)' : '') + ', pour tous les enfants de la maison et les années suivantes.</p><ul><li><b>Maths, français, anglais et sciences</b>, toutes les classes</li><li>La carte de France et la frise d\'histoire complètes</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Tables Express illimité, code envoyé par mail</li></ul><p class="petit" style="margin:6px 0 0">8 jeux, soit moins de 2,50 € par jeu. 🎁 <b>À offrir pour Noël</b> : le code s\'affiche juste après le paiement, il suffit de le recopier dans une carte.</p>' +
       '<form id="f-pass" hidden><label class="petit">Prénom et nom<input class="field" name="nom" autocomplete="name" required minlength="3"></label><label class="petit">Adresse mail (pour le code Tables Express)<input class="field" name="mail" type="email" autocomplete="email" required></label></form>' +
       '<button class="btn gold" type="button" data-p="pass">Prendre le Pass famille <span style="white-space:nowrap">' + PRIX.pass + '</span></button></div>';
-    if (cl === '6E' && !sixOfferte()) lePass = '<div class="offre"><h3>Les jeux de 6e</h3><p>La 6e aura bientôt sa propre offre. Pour être prévenu, écris à <b>' + CONTACT + '</b>.</p></div>';
+    if (cl === '6E' && !sixOfferte()) lePass = ''; // après le 31/12, le Pass famille n'ouvre plus la 6e : on ne propose que le Pass 6e
     var m = modal('<h2>' + esc(raison || 'Débloque toute la version complète') + '</h2>' + (o.intro ? '<p class="intro-offre">' + esc(o.intro) + '</p>' : '') + lePass + laClasse +
       '<p class="petit">Paiement unique et sécurisé, sans abonnement ni publicité. Le code s\'affiche juste après le paiement. <a href="legal.html#cgv">Conditions de vente</a></p>' +
       '<p class="err" id="a-err" hidden></p>' +
@@ -130,7 +130,7 @@
       ajouterCode(r.code); store.set('paiement', ''); track('achat-ok-' + r.produit);
       history.replaceState(null, '', location.pathname);
       m.querySelector('.card').innerHTML = '<h2>Merci ! Voici ton code ⭐</h2><p class="code-achat">' + esc(r.code) + '</p><p>Il est déjà enregistré sur cet appareil. <b>Note-le</b> pour l\'utiliser sur une autre tablette ou un autre téléphone.</p>' +
-        (CLASSES[r.produit] ? '<p>Ce code ouvre <b>maths, français, anglais et sciences du ' + CLASSES[r.produit] + '</b> sur nos 4 sites (il y est déjà reconnu sur cet appareil), et les photos de <a href="https://dictee.wagramconseil.fr/">Ma dictée</a> (touche « J\'ai un code » une fois).</p>' : '') +
+        (r.produit === 'S6' ? '<p>Ce code ouvre <b>maths, français, anglais et sciences de 6e</b> sur nos 4 sites (il y est déjà reconnu sur cet appareil).</p>' : CLASSES[r.produit] ? '<p>Ce code ouvre <b>maths, français, anglais et sciences du ' + CLASSES[r.produit] + '</b> sur nos 4 sites (il y est déjà reconnu sur cet appareil), et les photos de <a href="https://dictee.wagramconseil.fr/">Ma dictée</a> (touche « J\'ai un code » une fois).</p>' : '') +
         (r.produit === 'PA' ? '<p>Avec le Pass famille, ce même code ouvre tous nos jeux : maths, français, anglais, sciences, géographie, histoire et <a href="https://dictee.wagramconseil.fr/">Ma dictée</a>. Sur chaque site, touche « J\'ai déjà un code » une fois. Le code <a href="https://jeux.wagramconseil.fr/">Tables Express</a> arrive par mail dans quelques minutes.</p>' : '') +
         '<div class="go"><button class="btn main" type="button" onclick="location.reload()">C\'est parti !</button></div>';
     }).catch(function (e) {
