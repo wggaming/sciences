@@ -1239,5 +1239,118 @@
     ['Quel astronaute a marché le premier sur la Lune, en 1969 ?', 'Neil Armstrong', ['Thomas Pesquet', 'Christophe Colomb', 'Louis Pasteur'], 'Il a posé le pied sur la Lune le 21 juillet 1969 (heure française).', '👨‍🚀'],
     ['Pendant une éclipse de Lune…', 'la Terre passe entre le Soleil et la Lune', ['la Lune s\'éteint toute seule', 'le Soleil passe entre la Terre et la Lune', 'la Lune tombe sur la Terre'], 'La Lune entre dans l\'ombre de la Terre.', '🌘']);
   CE_CHAINES.push([['🌿', 'les algues'], ['🐸', 'le têtard'], ['🐟', 'le brochet']], [['🍃', 'les feuilles d\'acacia'], ['🦒', 'la girafe'], ['🦁', 'le lion']], [['🌱', 'les jeunes pousses'], ['🦌', 'le chevreuil'], ['🐺', 'le loup']], [['🌾', 'l\'herbe'], ['🦗', 'la sauterelle'], ['🦎', 'le lézard']]);
-  window.MATIERE = { id: 'sciences', niveaux: ['CP', 'CE1', 'CE2', 'CM1', 'CM2'], ateliers: A };
+
+  /* ---------- 6e (08/12/2026, Matthieu : « commencer à faire des jeux pour la 6e ») ----------
+     Sciences et technologie de 6e : programme du cycle 3 en vigueur (le nouveau programme du BO n° 24 du 11 juin 2026 ne s'applique
+     en 6e qu'à la rentrée 2027). Notions choisies parce qu'elles sont dans les deux : la cellule, classer le vivant (groupes emboîtés),
+     températures de changement d'état, mélanges et composition de l'air, de la fleur au fruit, mouvements et Terre (jour, nuit, saisons),
+     fermentation et conservation des aliments. */
+  var CELL6 = [
+    ['Quelle est la plus petite unité qui forme tous les êtres vivants ?', 'la cellule', ['l\'atome', 'l\'organe', 'le tissu'], 'Tous les êtres vivants sont faits d\'une ou de plusieurs cellules.', '🔬'],
+    ['Avec quel instrument observe-t-on des cellules ?', 'un microscope', ['une loupe à main', 'un télescope', 'des jumelles'], 'Les cellules sont trop petites pour l\'œil : il faut un microscope.', '🔬'],
+    ['Quelle partie de la cellule contient l\'information génétique ?', 'le noyau', ['la membrane', 'le cytoplasme', 'la paroi'], 'Le noyau contient l\'ADN, qui porte l\'information génétique.', '🧬'],
+    ['Quelle fine enveloppe entoure toutes les cellules ?', 'la membrane', ['le noyau', 'la coquille', 'l\'écorce'], 'La membrane limite la cellule et laisse passer certaines substances.', '🫧'],
+    ['Quelle partie entoure la membrane des cellules végétales, mais pas celle des cellules animales ?', 'la paroi', ['le noyau', 'le cytoplasme', 'la peau'], 'La paroi, rigide, donne sa forme à la cellule végétale.', '🌿'],
+    ['Où se trouvent les chloroplastes, qui donnent la couleur verte ?', 'dans les cellules des feuilles', ['dans les cellules des os', 'dans les globules rouges', 'dans les cellules de la peau'], 'Les chloroplastes captent la lumière pour fabriquer la matière de la plante.', '🍃'],
+    ['Une bactérie est un être vivant formé…', 'd\'une seule cellule', ['de milliers de cellules', 'd\'aucune cellule', 'de deux cellules'], 'La bactérie est unicellulaire : une seule cellule, qui vit seule.', '🦠'],
+    ['Le corps humain est formé…', 'de milliards de cellules', ['d\'une seule cellule', 'd\'une centaine de cellules', 'd\'aucune cellule'], 'Notre corps compte des dizaines de milliers de milliards de cellules.', '🧍'],
+    ['Comment s\'appelle le contenu de la cellule, entre la membrane et le noyau ?', 'le cytoplasme', ['le pollen', 'la sève', 'le plasma sanguin'], 'Le cytoplasme est le « liquide » de la cellule où se passent ses activités.', '🔬'],
+    ['Comment une cellule produit-elle de nouvelles cellules ?', 'en se divisant en deux', ['en fondant', 'en se collant à une autre', 'elle n\'en produit jamais'], 'Une cellule se divise pour en donner deux : c\'est ainsi qu\'on grandit.', '➗'],
+    ['Pour observer des cellules d\'oignon au microscope, on utilise…', 'une très fine peau d\'oignon', ['un oignon entier', 'un oignon cuit et écrasé', 'de la poudre d\'oignon'], 'La préparation doit être très fine pour que la lumière la traverse.', '🧅'],
+    ['Les levures, qui font gonfler le pain, sont…', 'des êtres vivants faits d\'une seule cellule', ['des grains de sable', 'des cristaux de sucre', 'des bulles d\'air'], 'Les levures sont des champignons microscopiques unicellulaires.', '🍞']
+  ];
+  var CLAS6 = [
+    ['On classe les êtres vivants d\'après…', 'les attributs qu\'ils possèdent', ['l\'endroit où ils vivent', 'ce qu\'ils mangent', 'leur taille'], 'En sciences, on regroupe ceux qui partagent des attributs (squelette interne, poils, plumes…).', '🗂️'],
+    ['Quel attribut ont en commun tous les vertébrés ?', 'un squelette interne avec une colonne vertébrale', ['des plumes', 'six pattes', 'une coquille'], 'Poissons, oiseaux, mammifères, reptiles, amphibiens : tous ont une colonne vertébrale.', '🦴'],
+    ['La chauve-souris vole. Pourtant, c\'est un mammifère, car elle a…', 'des poils et des mamelles', ['des ailes', 'un bec', 'des plumes'], 'Les mammifères ont des poils et allaitent leurs petits.', '🦇'],
+    ['La baleine vit dans la mer. Dans quel groupe la classe-t-on ?', 'les mammifères', ['les poissons', 'les reptiles', 'les amphibiens'], 'Elle a des poils (quelques-uns), respire de l\'air avec des poumons et allaite ses petits.', '🐋'],
+    ['Quel attribut est propre aux oiseaux ?', 'les plumes', ['les ailes', 'les œufs', 'le bec pointu'], 'D\'autres animaux ont des ailes ou pondent, mais seuls les oiseaux ont des plumes.', '🪶'],
+    ['L\'araignée a 8 pattes. Est-ce un insecte ?', 'non, les insectes ont 6 pattes', ['oui, c\'est un insecte', 'oui, comme la fourmi', 'non, c\'est un vertébré'], 'L\'araignée est un arachnide : 8 pattes. Les insectes en ont 6.', '🕷️'],
+    ['Le requin et le dauphin se ressemblent. Lequel est un poisson ?', 'le requin', ['le dauphin', 'les deux', 'aucun des deux'], 'Le requin a des nageoires et des branchies ; le dauphin respire avec des poumons et allaite : c\'est un mammifère.', '🦈'],
+    ['Quel animal a des écailles, respire avec des poumons et pond des œufs à coquille ?', 'le lézard', ['la grenouille', 'le saumon', 'le hérisson'], 'Le lézard est un reptile.', '🦎'],
+    ['Dans les groupes emboîtés, le groupe « vertébrés » contient…', 'le groupe des mammifères', ['le groupe des insectes', 'les plantes à fleurs', 'les champignons'], 'Les mammifères ont un squelette interne : leur groupe est inclus dans celui des vertébrés.', '🪆'],
+    ['Que partagent l\'escargot, la moule et la pieuvre ?', 'un corps mou', ['des plumes', 'une colonne vertébrale', 'des poils'], 'Ce sont des mollusques : un corps mou, souvent protégé par une coquille.', '🐌'],
+    ['La grenouille a une peau nue et pond dans l\'eau. C\'est…', 'un amphibien', ['un reptile', 'un poisson', 'un mammifère'], 'Les amphibiens vivent d\'abord dans l\'eau (têtard), puis souvent sur terre.', '🐸'],
+    ['Pour être de la même espèce, deux êtres vivants doivent…', 'pouvoir se reproduire ensemble et avoir des descendants eux-mêmes féconds', ['avoir la même couleur', 'vivre au même endroit', 'avoir la même taille'], 'Le cheval et l\'âne ont des petits (les mulets), mais ceux-ci sont stériles : ce sont deux espèces.', '🐴']
+  ];
+  var ETAT6 = [
+    ['À quelle température la glace pure fond-elle (sous la pression habituelle) ?', '0 °C', ['10 °C', '100 °C', '−10 °C'], 'L\'eau pure fond et gèle à 0 °C.', '🧊'],
+    ['À quelle température l\'eau pure bout-elle, au niveau de la mer ?', '100 °C', ['50 °C', '0 °C', '200 °C'], 'L\'eau pure bout à 100 °C sous la pression habituelle.', '♨️'],
+    ['Pendant que la glace fond, sa température…', 'reste à 0 °C jusqu\'à la fin', ['monte sans arrêt', 'baisse', 'monte à 100 °C'], 'Pendant un changement d\'état d\'un corps pur, la température reste constante : c\'est un palier.', '🌡️'],
+    ['Quand 100 g de glace fondent, on obtient…', '100 g d\'eau liquide', ['moins de 100 g d\'eau', 'plus de 100 g d\'eau', '0 g, tout disparaît'], 'Au cours d\'un changement d\'état, la masse se conserve.', '⚖️'],
+    ['Quand l\'eau gèle, son volume…', 'augmente', ['diminue', 'ne change pas', 'devient nul'], 'La glace prend plus de place que l\'eau liquide : une bouteille pleine peut éclater au congélateur.', '🍾'],
+    ['La glace flotte sur l\'eau parce que…', 'elle est moins dense que l\'eau liquide', ['elle est plus lourde', 'elle est vivante', 'elle contient du sel'], 'À masse égale, la glace prend plus de place : elle est moins dense et flotte.', '🧊'],
+    ['La buée sur une vitre froide vient…', 'de la vapeur d\'eau de l\'air qui se liquéfie', ['de la vitre qui fond', 'de la pluie', 'de la poussière'], 'Au contact du froid, la vapeur d\'eau invisible redevient liquide.', '🪟'],
+    ['La vapeur d\'eau est…', 'invisible', ['blanche', 'grise', 'bleue'], 'Le « nuage » blanc au-dessus de la casserole est fait de fines gouttes d\'eau liquide, pas de vapeur.', '☁️'],
+    ['Le chocolat fond dans la main. Il passe de l\'état…', 'solide à l\'état liquide', ['liquide à l\'état solide', 'liquide à l\'état gazeux', 'gazeux à l\'état liquide'], 'Passer de solide à liquide, c\'est la fusion.', '🍫'],
+    ['L\'eau salée gèle…', 'en dessous de 0 °C', ['à exactement 0 °C', 'au-dessus de 0 °C', 'jamais'], 'Le sel abaisse la température de solidification : c\'est pour cela qu\'on sale les routes en hiver.', '🧂'],
+    ['Le linge sèche dehors grâce à…', 'l\'évaporation de l\'eau', ['la fusion de l\'eau', 'la solidification', 'la condensation'], 'L\'eau du linge passe lentement à l\'état gazeux : c\'est l\'évaporation.', '👕'],
+    ['Sur une courbe de chauffage de la glace, le palier à 0 °C montre…', 'la fusion, pendant laquelle la température ne change pas', ['que le thermomètre est cassé', 'que l\'eau bout', 'que la glace refroidit'], 'Le palier horizontal correspond au changement d\'état.', '📈']
+  ];
+  var MEL6 = [
+    ['L\'huile et l\'eau versées dans un verre…', 'ne se mélangent pas : elles sont non miscibles', ['se mélangent parfaitement', 'disparaissent', 'deviennent solides'], 'L\'huile, moins dense, reste au-dessus de l\'eau : deux liquides non miscibles.', '🫗'],
+    ['Le sirop et l\'eau…', 'se mélangent : ils sont miscibles', ['restent séparés en deux couches', 'ne peuvent pas se toucher', 'forment de la glace'], 'On n\'en distingue plus qu\'un seul liquide : ils sont miscibles.', '🥤'],
+    ['Quand on dissout du sel dans l\'eau, le sel…', 'est toujours là, même s\'il est invisible', ['disparaît pour toujours', 'se transforme en eau', 'devient du sucre'], 'Le sel est dissous : si l\'eau s\'évapore, on le retrouve. L\'eau garde d\'ailleurs un goût salé.', '🧂'],
+    ['On ajoute du sel dans un verre d\'eau jusqu\'à ce qu\'il ne se dissolve plus. L\'eau est…', 'saturée', ['vide', 'gelée', 'pure'], 'Une quantité d\'eau ne peut dissoudre qu\'une quantité limitée de sel : au-delà, elle est saturée.', '🥛'],
+    ['Pour séparer le sable de l\'eau, on peut utiliser…', 'un filtre', ['un aimant', 'un thermomètre', 'une balance'], 'Le filtre retient les grains de sable et laisse passer l\'eau.', '⏳'],
+    ['On laisse reposer de l\'eau boueuse : la terre tombe au fond. C\'est…', 'la décantation', ['la fusion', 'l\'évaporation', 'la dissolution'], 'Les particules plus denses se déposent au fond : on décante.', '🫙'],
+    ['Comment récupérer le sel dissous dans de l\'eau salée ?', 'en faisant évaporer l\'eau', ['en la filtrant', 'en la secouant', 'en la mettant au congélateur'], 'Le filtre ne retient pas le sel dissous ; l\'évaporation, oui : c\'est le principe des marais salants.', '🏖️'],
+    ['L\'air est…', 'un mélange de gaz', ['un seul gaz', 'du vide', 'de la vapeur d\'eau seulement'], 'L\'air est surtout fait de diazote et de dioxygène, avec un peu d\'autres gaz.', '🌬️'],
+    ['Quel gaz est le plus abondant dans l\'air ?', 'le diazote (environ 78 %)', ['le dioxygène', 'le dioxyde de carbone', 'la vapeur d\'eau'], 'L\'air contient environ 78 % de diazote et 21 % de dioxygène.', '🌬️'],
+    ['Quel gaz de l\'air respirons-nous pour vivre ?', 'le dioxygène (environ 21 %)', ['le diazote', 'le dioxyde de carbone', 'l\'hélium'], 'Nos poumons font passer le dioxygène dans le sang.', '🫁'],
+    ['Quel gaz, rejeté par les voitures et les usines, renforce l\'effet de serre ?', 'le dioxyde de carbone', ['le dioxygène', 'le diazote', 'l\'hélium'], 'Le dioxyde de carbone retient la chaleur autour de la Terre : il réchauffe le climat.', '🏭'],
+    ['L\'eau du robinet, qui semble limpide, contient…', 'des sels minéraux dissous', ['rien du tout', 'du sable', 'de l\'huile'], 'Une eau limpide n\'est pas forcément pure : elle contient des substances dissoutes.', '🚰']
+  ];
+  var FLEUR6 = [
+    ['Quelle partie de la fleur produit le pollen ?', 'les étamines', ['le pistil', 'les pétales', 'la tige'], 'Les étamines portent des sacs remplis de grains de pollen.', '🌸'],
+    ['Que devient l\'ovaire de la fleur après la fécondation ?', 'le fruit', ['la racine', 'la feuille', 'le pollen'], 'L\'ovaire grossit et devient le fruit.', '🍒'],
+    ['Que deviennent les ovules après la fécondation ?', 'les graines', ['les pétales', 'les feuilles', 'les étamines'], 'Chaque ovule fécondé devient une graine, à l\'intérieur du fruit.', '🌰'],
+    ['Comment s\'appelle le transport du pollen d\'une fleur à une autre ?', 'la pollinisation', ['la germination', 'la photosynthèse', 'la digestion'], 'Le pollen doit arriver sur le pistil d\'une fleur pour qu\'il y ait un fruit.', '🐝'],
+    ['Quels animaux transportent souvent le pollen ?', 'les insectes comme les abeilles', ['les poissons', 'les vers de terre', 'les taupes'], 'En butinant, l\'abeille se couvre de pollen et le dépose sur d\'autres fleurs.', '🐝'],
+    ['Quelle partie de la fleur reçoit le pollen ?', 'le pistil', ['les étamines', 'les pétales', 'les sépales'], 'Le pistil contient l\'ovaire ; son sommet capte le pollen.', '🌷'],
+    ['À quoi servent les pétales colorés de nombreuses fleurs ?', 'à attirer les insectes', ['à fabriquer le pollen', 'à boire l\'eau', 'à faire tomber la fleur'], 'Leurs couleurs et leur parfum attirent les insectes pollinisateurs.', '🌺'],
+    ['Le vent transporte aussi le pollen. Quelle plante en profite ?', 'le blé et les graminées', ['le pommier seulement', 'aucune plante', 'les champignons'], 'Les graminées produisent beaucoup de pollen léger, emporté par le vent (et responsable des allergies).', '🌾'],
+    ['Les graines du pissenlit sont dispersées…', 'par le vent', ['par les poissons', 'par la pluie seulement', 'elles ne bougent jamais'], 'Chaque graine a une petite aigrette qui vole comme un parachute.', '🌬️'],
+    ['Un oiseau mange une cerise et rejette le noyau plus loin. Il aide…', 'à disperser la graine', ['à polliniser la fleur', 'à faire pousser la feuille', 'à tuer l\'arbre'], 'Les animaux transportent les graines loin de la plante mère.', '🐦'],
+    ['Pourquoi la diminution des abeilles inquiète-t-elle les agriculteurs ?', 'moins de pollinisation donne moins de fruits', ['les abeilles mangent les fruits', 'elles arrosent les champs', 'elles fabriquent les graines'], 'Sans pollinisateurs, de nombreuses fleurs ne deviennent pas des fruits.', '🍎'],
+    ['Dans l\'ordre, une plante à fleurs passe par…', 'fleur → pollinisation → fruit → graine → nouvelle plante', ['graine → fruit → fleur → pollen', 'fruit → fleur → graine → racine', 'pollen → feuille → fleur → tige'], 'C\'est le cycle de vie d\'une plante à fleurs.', '🔄']
+  ];
+  var MOUV6 = [
+    ['En combien de temps la Terre fait-elle un tour sur elle-même ?', 'environ 24 heures', ['environ 365 jours', 'environ 1 heure', 'environ 28 jours'], 'Cette rotation donne l\'alternance du jour et de la nuit.', '🌍'],
+    ['En combien de temps la Terre fait-elle le tour du Soleil ?', 'environ 365 jours et un quart', ['24 heures', '28 jours', '100 ans'], 'C\'est une année. Le quart de jour en trop explique les années bissextiles.', '☀️'],
+    ['Pourquoi y a-t-il le jour et la nuit ?', 'la Terre tourne sur elle-même', ['le Soleil s\'éteint la nuit', 'la Lune cache le Soleil', 'la Terre s\'éloigne du Soleil'], 'La moitié de la Terre tournée vers le Soleil est dans le jour, l\'autre dans la nuit.', '🌗'],
+    ['Pourquoi y a-t-il des saisons ?', 'l\'axe de la Terre est incliné', ['la Terre s\'approche puis s\'éloigne beaucoup du Soleil', 'le Soleil change de taille', 'la Lune réchauffe la Terre'], 'À cause de cette inclinaison, chaque hémisphère est éclairé plus ou moins directement par le Soleil selon la période de l\'année.', '🍂'],
+    ['Quand c\'est l\'été en France, dans l\'hémisphère sud c\'est…', 'l\'hiver', ['aussi l\'été', 'le printemps', 'toujours la nuit'], 'Les saisons sont inversées entre les deux hémisphères.', '🇦🇺'],
+    ['Assis dans un train qui roule, tu es immobile par rapport…', 'à ton siège', ['aux arbres dehors', 'à la gare', 'aux vaches dans le pré'], 'Le mouvement dépend de l\'objet de référence : par rapport au sol, tu bouges avec le train.', '🚆'],
+    ['La trajectoire d\'un manège qui tourne est…', 'circulaire', ['rectiligne', 'immobile', 'en zigzag'], 'Circulaire : en forme de cercle. Rectiligne : en ligne droite.', '🎠'],
+    ['Une bille lâchée tombe tout droit. Sa trajectoire est…', 'rectiligne', ['circulaire', 'courbe en spirale', 'immobile'], 'Elle suit une ligne droite verticale.', '⚪'],
+    ['Un vélo qui roule de plus en plus vite a un mouvement…', 'accéléré', ['ralenti', 'uniforme', 'immobile'], 'Sa vitesse augmente : le mouvement est accéléré.', '🚴'],
+    ['Une voiture roule toujours à 50 km/h en ligne droite. Son mouvement est…', 'rectiligne et uniforme', ['circulaire et accéléré', 'rectiligne et ralenti', 'immobile'], 'Uniforme : la vitesse ne change pas.', '🚗'],
+    ['Pour comparer des vitesses, on regarde…', 'la distance parcourue et la durée', ['la couleur du véhicule', 'seulement la distance', 'seulement la durée'], 'La vitesse relie une distance et une durée : par exemple 50 kilomètres en une heure.', '⏱️'],
+    ['Au fil d\'une journée, le Soleil semble se déplacer dans le ciel parce que…', 'la Terre tourne sur elle-même', ['le Soleil tourne autour de la Terre en un jour', 'les nuages le poussent', 'la Lune le tire'], 'C\'est un mouvement apparent : c\'est la Terre qui tourne.', '🌅']
+  ];
+  var FERM6 = [
+    ['Quels êtres vivants transforment le lait en yaourt ?', 'des bactéries', ['des levures de boulanger', 'des vers', 'des moisissures noires'], 'Des bactéries lactiques transforment le sucre du lait : c\'est une fermentation.', '🥛'],
+    ['Qu\'est-ce qui fait gonfler la pâte à pain ?', 'les levures, qui rejettent un gaz', ['le sel', 'l\'eau froide', 'le four seulement'], 'Les levures consomment les sucres de la farine et rejettent du dioxyde de carbone, qui forme des bulles.', '🍞'],
+    ['La fermentation est une transformation réalisée par…', 'des micro-organismes', ['le soleil', 'le froid', 'des cristaux'], 'Bactéries et levures sont des micro-organismes utiles pour fabriquer des aliments.', '🦠'],
+    ['Quel aliment est obtenu grâce à une fermentation ?', 'le fromage', ['la pomme crue', 'le sucre en morceaux', 'l\'eau du robinet'], 'Le fromage, le yaourt, le pain et la choucroute sont obtenus par fermentation.', '🧀'],
+    ['Pourquoi met-on les aliments au réfrigérateur ?', 'le froid ralentit le développement des microbes', ['le froid tue tous les microbes', 'pour les rendre plus sucrés', 'pour qu\'ils grossissent'], 'Au froid, les microbes se multiplient beaucoup plus lentement.', '🧊'],
+    ['La stérilisation d\'une conserve consiste à…', 'chauffer très fort pour détruire les microbes', ['la mettre au congélateur', 'la sécher au soleil', 'y ajouter de l\'eau'], 'Fermée puis chauffée à haute température, la boîte se conserve des années.', '🥫'],
+    ['Pourquoi les fruits secs se conservent-ils longtemps ?', 'sans eau, les microbes se développent mal', ['ils sont vivants', 'le soleil les protège pour toujours', 'ils sont congelés'], 'Les microbes ont besoin d\'eau pour se multiplier.', '🍇'],
+    ['Pourquoi sale-t-on le jambon ou la morue ?', 'le sel empêche les microbes de se développer', ['pour les colorer', 'pour les faire grossir', 'le sel les rend vivants'], 'Le sel retire l\'eau dont les microbes ont besoin.', '🧂'],
+    ['La confiture se conserve grâce…', 'à beaucoup de sucre et à la cuisson', ['au sel', 'au froid seulement', 'à la lumière'], 'La cuisson détruit les microbes et le sucre les empêche de revenir.', '🍓'],
+    ['Que signifie « à consommer jusqu\'au » sur un emballage ?', 'la date limite pour manger l\'aliment sans risque', ['la date de fabrication', 'l\'heure du repas', 'le prix de l\'aliment'], 'Après cette date, l\'aliment peut rendre malade.', '📅'],
+    ['Pourquoi ne faut-il pas recongeler un aliment décongelé ?', 'les microbes se sont multipliés pendant la décongélation', ['il devient trop dur', 'il change de couleur', 'il perd son goût sucré'], 'Le froid ne tue pas les microbes : ils repartent dès que l\'aliment se réchauffe.', '❄️'],
+    ['Une moisissure sur du pain, c\'est…', 'un champignon microscopique', ['de la poussière', 'du sucre', 'une plante verte'], 'Les moisissures sont des champignons qui se développent sur les aliments humides.', '🍄']
+  ];
+  A.push(
+    { id: 'cellule-6e', niv: '6E', emoji: '🔬', titre: 'La cellule', desc: 'Noyau, membrane, microscope', gen: liste(CELL6, { cols: 1 }) },
+    { id: 'classer-6e', niv: '6E', emoji: '🪆', titre: 'Classer le vivant', desc: 'Attributs et groupes emboîtés', gen: liste(CLAS6, { cols: 1 }) },
+    { id: 'etats-6e', niv: '6E', emoji: '🌡️', titre: 'Températures et changements d\'état', desc: '0 °C, 100 °C, le palier', gen: liste(ETAT6, { cols: 1 }) },
+    { id: 'melanges-6e', niv: '6E', emoji: '🧪', titre: 'Mélanges, solutions et air', desc: 'Miscible, saturé, diazote', gen: liste(MEL6, { cols: 1 }) },
+    { id: 'fleur-fruit-6e', niv: '6E', emoji: '🌸', titre: 'De la fleur au fruit', desc: 'Pollen, pistil, graines', gen: liste(FLEUR6, { cols: 1 }) },
+    { id: 'terre-mouvements-6e', niv: '6E', emoji: '🌍', titre: 'Mouvements, jour et saisons', desc: 'Rotation, révolution, trajectoires', gen: liste(MOUV6, { cols: 1 }) },
+    { id: 'conservation-6e', niv: '6E', emoji: '🥫', titre: 'Fermenter et conserver', desc: 'Yaourt, pain, froid, sel', gen: liste(FERM6, { cols: 1 }) }
+  );
+  window.MATIERE = { id: 'sciences', niveaux: ['CP', 'CE1', 'CE2', 'CM1', 'CM2', '6E'], ateliers: A };
 })();

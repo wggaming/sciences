@@ -239,4 +239,19 @@ Object.assign(window.PLUS, {
 <p>Le matériau est choisi pour la fonction : du métal pour chauffer, du bois ou du plastique pour ne pas se brûler, du verre pour voir à travers. Certains objets ont besoin d'<b>électricité</b> (pile ou prise), d'autres non.</p>`,
   'croissance-ce1': `<p>On suit sa croissance en mesurant sa <b>taille</b> (toise, en centimètres) et sa <b>masse</b> (balance, en kilogrammes). Chacun grandit à son rythme.</p>
 <p>Vers 6 ans, les 20 <b>dents de lait</b> commencent à tomber et sont remplacées par les dents <b>définitives</b> (32 chez l'adulte), qui ne repoussent pas : on les brosse 2 minutes, matin et soir.</p>`,
+  /* ---------- 6e (08/12/2026) ---------- */
+  'cellule-6e': `<p>Tous les êtres vivants sont faits de <b>cellules</b>, visibles au <b>microscope</b>. Chaque cellule a une <b>membrane</b>, du <b>cytoplasme</b> et le plus souvent un <b>noyau</b>.</p>
+<p>Les cellules végétales ont en plus une <b>paroi</b> et, dans les parties vertes, des <b>chloroplastes</b>.</p>`,
+  'classer-6e': `<p>On classe le vivant par les <b>attributs partagés</b> (squelette interne, poils, plumes, 6 pattes…), pas par le milieu de vie ni le régime alimentaire.</p>
+<p>Les groupes s'<b>emboîtent</b> : les mammifères sont inclus dans les vertébrés. La baleine et la chauve-souris sont des mammifères (poils, mamelles).</p>`,
+  'etats-6e': `<p>L'eau pure fond et gèle à <b>0 °C</b> et bout à <b>100 °C</b>. Pendant un changement d'état, la température reste constante : c'est un <b>palier</b>.</p>
+<p>La <b>masse</b> se conserve, mais le volume change : l'eau qui gèle prend plus de place.</p>`,
+  'melanges-6e': `<p>Deux liquides <b>miscibles</b> se mélangent (eau et sirop), deux liquides <b>non miscibles</b> forment des couches (eau et huile). On sépare par <b>décantation</b>, <b>filtration</b> ou <b>évaporation</b>.</p>
+<p>L'air est un mélange : environ <b>78 % de diazote</b> et <b>21 % de dioxygène</b>, plus un peu de dioxyde de carbone, un gaz à effet de serre.</p>`,
+  'fleur-fruit-6e': `<p>Le <b>pollen</b> des étamines est transporté jusqu'au <b>pistil</b> par les insectes ou le vent : c'est la <b>pollinisation</b>.</p>
+<p>Après la fécondation, l'<b>ovaire</b> devient le <b>fruit</b> et les <b>ovules</b> deviennent les <b>graines</b>, que le vent ou les animaux dispersent.</p>`,
+  'terre-mouvements-6e': `<p>La Terre tourne sur elle-même en <b>24 heures</b> (jour et nuit) et autour du Soleil en <b>un an</b>. Son axe est <b>incliné</b> : c'est la cause des saisons.</p>
+<p>Un mouvement se décrit par sa <b>trajectoire</b> (rectiligne, circulaire) et sa <b>vitesse</b> (uniforme, accélérée, ralentie), toujours par rapport à un objet de référence.</p>`,
+  'conservation-6e': `<p>Des <b>micro-organismes</b> utiles fabriquent des aliments par <b>fermentation</b> : bactéries pour le yaourt et le fromage, levures pour le pain.</p>
+<p>Pour <b>conserver</b>, on empêche les microbes de se multiplier : froid, chaleur (stérilisation), séchage, sel, sucre.</p>`,
 });

@@ -53,12 +53,12 @@
   function aventure(M, niv, d, lancer) {
     var c = compte(M, niv, d), b = d.best || {}, suite = c.l.filter(function (a) { return !b[a.id]; })[0] || c.l.filter(function (a) { return (b[a.id] || 0) < 3; })[0];
     W.track('aventure-vue');
-    var m = W.modal('<h2>Mon aventure du ' + esc(niv) + '</h2><p class="petit">' + c.faits + ' jeu' + (c.faits > 1 ? 'x' : '') + ' réussi' + (c.faits > 1 ? 's' : '') + ' sur ' + c.l.length + ' · ' + c.colles + ' autocollant' + (c.colles > 1 ? 's' : '') + '. Un jeu à 3 étoiles = un animal pour ton album.</p>' +
+    var m = W.modal('<h2>Mon aventure ' + esc(W.du(niv)) + '</h2><p class="petit">' + c.faits + ' jeu' + (c.faits > 1 ? 'x' : '') + ' réussi' + (c.faits > 1 ? 's' : '') + ' sur ' + c.l.length + ' · ' + c.colles + ' autocollant' + (c.colles > 1 ? 's' : '') + '. Un jeu à 3 étoiles = un animal pour ton album.</p>' +
       '<ol class="chemin">' + c.l.map(function (a) {
         var e = b[a.id] || 0;
         return '<li class="' + (e >= 3 ? 'colle' : e ? 'fait' : '') + (suite && a.id === suite.id ? ' suite' : '') + '"><button type="button" data-a="' + a.id + '" title="' + esc(a.titre) + '" aria-label="' + esc(a.titre) + (e >= 3 ? ', autocollant gagné' : e ? ', réussi' : '') + '">' + (e >= 3 ? animal(M, a.id) : a.emoji) + '</button></li>';
       }).join('') + '</ol>' +
-      (suite ? '<div class="go"><button class="btn main" type="button" data-a="' + suite.id + '">▶ Étape suivante : ' + esc(suite.titre) + '</button></div>' : '<p><b>Tout l\'album du ' + esc(niv) + ' est rempli. Bravo !</b></p>'));
+      (suite ? '<div class="go"><button class="btn main" type="button" data-a="' + suite.id + '">▶ Étape suivante : ' + esc(suite.titre) + '</button></div>' : '<p><b>Tout l\'album ' + esc(W.du(niv)) + ' est rempli. Bravo !</b></p>'));
     m.querySelectorAll('[data-a]').forEach(function (x) { x.addEventListener('click', function () { m.close(); lancer(x.getAttribute('data-a')); }); });
   }
 
