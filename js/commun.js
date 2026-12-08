@@ -11,6 +11,10 @@
   var PRIX = { classe: '9,99 €', pass: '19,99 €' };
   var CLASSES = { CP: 'CP', C1: 'CE1', C2: 'CE2', M1: 'CM1', M2: 'CM2' }; // préfixe du Pass classe -> classe (cookie wg_classe)
   var CONTACT = 'matthieu@wagramconseil.fr';
+  /* La 6e est traitée à part (Matthieu, 08/12/2026) : le Pass famille ne l'ouvre qu'exceptionnellement, jusqu'au 31 décembre 2026 (heure de Paris).
+     Ensuite, la 6e aura son propre Pass (à créer dans le Worker dictee-ia avant cette date). Les codes matière (MA, LF, AN, SC) n'ouvrent pas la 6e. */
+  var FIN_6E = Date.parse('2027-01-01T00:00:00+01:00');
+  function sixOfferte() { return Date.now() < FIN_6E; }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var track = function (n) { try { if (window.track) window.track(n); } catch (e) {} };
@@ -35,6 +39,7 @@
   /* Ouvre la version complète : Pass famille, code de la matière, ou Pass de la classe affichée (onglet = cookie wg_classe). */
   function droit() {
     var cl = classe();
+    if (cl === '6E') return sixOfferte() && codes().some(function (c) { return String(c).slice(0, 2).toUpperCase() === 'PA'; });
     return codes().some(function (c) { var p = String(c).slice(0, 2).toUpperCase(); return p === 'PA' || p === SITE.prefixe || (CLASSES[p] && CLASSES[p] === cl); });
   }
   /* Identifiant aléatoire de l'appareil (cookie partagé par tous les sites *.wagramconseil.fr) : le service de paiement accepte chaque code sur 3 appareils au plus. */
@@ -74,9 +79,10 @@
     var laClasse = pc ? '<div class="offre"><h3>Pass ' + cl + ' · <span class="prix">' + PRIX.classe + '</span> à vie</h3><ul><li><b>Maths, français, anglais et sciences</b> du ' + cl + ', tous les jeux</li><li>Le contrôle noté sur 20 et la révision des erreurs</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Un profil par enfant (jusqu\'à 4)</li></ul>' +
       '<label class="petit" style="display:block;margin:6px 0">Ton mail pour recevoir le reçu et le code <span style="opacity:.7">(facultatif)</span><input class="field" id="f-classe-mail" type="email" autocomplete="email" inputmode="email"></label>' +
       '<button class="btn main" type="button" data-p="classe_' + cl.toLowerCase() + '">Prendre le Pass ' + cl + ' <span style="white-space:nowrap">' + PRIX.classe + '</span></button></div>' : '';
-    var lePass = '<div class="offre pass"><h3>Pass famille · <span class="prix">' + PRIX.pass + '</span> à vie</h3><p class="petit" style="margin:0 0 4px"><b>' + (pc ? 'Pour 10 € de plus que le Pass ' + cl + ' : ' : '') + 'toutes les classes, du CP à la 6e</b>, pour tous les enfants de la maison et les années suivantes.</p><ul><li><b>Maths, français, anglais et sciences</b>, toutes les classes</li><li>La carte de France et la frise d\'histoire complètes</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Tables Express illimité, code envoyé par mail</li></ul><p class="petit" style="margin:6px 0 0">8 jeux, soit moins de 2,50 € par jeu. 🎁 <b>À offrir pour Noël</b> : le code s\'affiche juste après le paiement, il suffit de le recopier dans une carte.</p>' +
+    var lePass = '<div class="offre pass"><h3>Pass famille · <span class="prix">' + PRIX.pass + '</span> à vie</h3><p class="petit" style="margin:0 0 4px"><b>' + (pc ? 'Pour 10 € de plus que le Pass ' + cl + ' : ' : '') + 'toutes les classes, du CP au CM2</b>' + (sixOfferte() ? ' (et la 6e offerte jusqu\'au 31 décembre)' : '') + ', pour tous les enfants de la maison et les années suivantes.</p><ul><li><b>Maths, français, anglais et sciences</b>, toutes les classes</li><li>La carte de France et la frise d\'histoire complètes</li><li>Ma dictée : photos de leçon et correction de copie</li><li>Tables Express illimité, code envoyé par mail</li></ul><p class="petit" style="margin:6px 0 0">8 jeux, soit moins de 2,50 € par jeu. 🎁 <b>À offrir pour Noël</b> : le code s\'affiche juste après le paiement, il suffit de le recopier dans une carte.</p>' +
       '<form id="f-pass" hidden><label class="petit">Prénom et nom<input class="field" name="nom" autocomplete="name" required minlength="3"></label><label class="petit">Adresse mail (pour le code Tables Express)<input class="field" name="mail" type="email" autocomplete="email" required></label></form>' +
       '<button class="btn gold" type="button" data-p="pass">Prendre le Pass famille <span style="white-space:nowrap">' + PRIX.pass + '</span></button></div>';
+    if (cl === '6E' && !sixOfferte()) lePass = '<div class="offre"><h3>Les jeux de 6e</h3><p>La 6e aura bientôt sa propre offre. Pour être prévenu, écris à <b>' + CONTACT + '</b>.</p></div>';
     var m = modal('<h2>' + esc(raison || 'Débloque toute la version complète') + '</h2>' + (o.intro ? '<p class="intro-offre">' + esc(o.intro) + '</p>' : '') + lePass + laClasse +
       '<p class="petit">Paiement unique et sécurisé, sans abonnement ni publicité. Le code s\'affiche juste après le paiement. <a href="legal.html#cgv">Conditions de vente</a></p>' +
       '<p class="err" id="a-err" hidden></p>' +
@@ -153,7 +159,7 @@
   }
 
   /* ---------- réglages partagés entre tous les sites *.wagramconseil.fr (cookie, car localStorage est propre à chaque sous-domaine) ----------
-     wg_maitre = maitresse | maitre (voix de femme par défaut, voix d'homme si « maître ») ; wg_classe = CP | CE1 | CE2 | CM1 | CM2 | 6E (pas de Pass classe 6e : la 6e s'ouvre avec le Pass famille).
+     wg_maitre = maitresse | maitre (voix de femme par défaut, voix d'homme si « maître ») ; wg_classe = CP | CE1 | CE2 | CM1 | CM2 | 6E (6e à part : ouverte par le Pass famille jusqu'au 31/12/2026 seulement).
      La page d'accueil des jeux pose les mêmes cookies. */
   function lireCookie(n) { try { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } }
   function poserCookie(n, v) {
@@ -241,7 +247,7 @@
     profil: profil, profilsUI: profilsUI, data: data, save: save,
     dire: dire, maitre: maitre, setMaitre: setMaitre, demanderMaitre: demanderMaitre, reglage: reglage, poserCookie: poserCookie, voixEn: function () { try { chercherVoix(); } catch (e) {} return !!voix.en; }, son: function () { return son; }, setSon: setSon,
     ok: function () { ton([[660, .18, 0], [880, .28, .12]]); }, non: function () { ton([[220, .25, 0, 'triangle']]); }, gagne: function () { ton([[523, .2, 0], [659, .2, .15], [784, .2, .3], [1047, .5, .45]]); },
-    confettis: confettis, shuffle: shuffle, mention: mention, nomCl: nomCl, du: du, au: au,
+    confettis: confettis, shuffle: shuffle, mention: mention, nomCl: nomCl, du: du, au: au, sixOfferte: sixOfferte,
     initAchat: function () {
       if (/[?&]achat=1/.test(location.search)) return retourAchat(0);
       /* ?offre=pass : arrivée depuis l'écran de fin des parties gratuites d'un autre jeu */
