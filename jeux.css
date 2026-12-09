@@ -54,6 +54,12 @@ button.pill{cursor:pointer;min-height:40px}
 .offre .btn{width:100%}
 .intro-offre{margin:0 0 6px;font-weight:600}
 .modal .atelier.suggere{width:100%;min-height:0;margin:10px 0 4px}
+/* fin de partie : rejouer ou jeux proposés (09/12) */
+.fin-conseil{margin:12px 0 6px;font-size:16px;color:var(--ink)}
+.fin-props{display:grid;gap:8px;margin:6px 0 4px}
+.fin-props .atelier.suggere{width:100%;min-height:0;margin:0;text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:10px 14px}
+.fin-props .atelier.suggere .em{grid-row:span 2;font-size:30px;margin:0}
+.fin-props .atelier.suggere b,.fin-props .atelier.suggere .desc{margin:0}
 .modal .lien{min-height:44px}
 .prix{font-weight:700}
 .field{display:block;width:100%;font:inherit;font-size:17px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin:4px 0 8px;text-transform:none}

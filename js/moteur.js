@@ -376,6 +376,21 @@
     if (S.i < S.q.length) return question();
     fin();
   }
+  /* le même jeu au niveau du dessus : même identifiant sans le suffixe de classe (present-ce1 → present), ou même titre ; le plus proche au-dessus */
+  function racine(x) { return x.id.replace(/-(cp|ce1|ce2|cm1|cm2|6e)$/, ''); }
+  function dessus(a) {
+    var i = M.niveaux.indexOf(a.niv);
+    for (var k = i + 1; k < M.niveaux.length; k++) {
+      var t = ateliers(M.niveaux[k]).filter(function (x) { return racine(x) === racine(a) || x.titre === a.titre; })[0];
+      if (t) return t;
+    }
+    return null;
+  }
+  /* deux autres jeux de la classe : d'abord ceux jamais joués, puis ceux sans 3 étoiles, dans l'ordre de l'aventure après ce jeu */
+  function autres(a, d, nb) {
+    var l = ateliers(a.niv || S.niv), i = l.indexOf(parId(a.id)), b = d.best || {}, tour = l.slice(i + 1).concat(l.slice(0, Math.max(i, 0)));
+    return tour.filter(function (x) { return !b[x.id]; }).concat(tour.filter(function (x) { return b[x.id] && b[x.id] < 3; }), tour.filter(function (x) { return b[x.id] >= 3; })).slice(0, nb);
+  }
   function fin() {
     S.clavier = null; W.store.set(cleCours(), null); W.noterNiveau(S.niv);
     var a = S.at, n = S.q.length, sc = S.score, d = D(), plein = W.droit(), e = etoiles(sc, n);
@@ -390,10 +405,18 @@
     var extra = F ? F.fin({ M: M, niv: S.niv, mode: S.mode, a: a, sc: sc, n: n, e: e, avant: avant, rec: rec }) : '';
     var titre = note !== null ? W.mention(note) : e === 3 ? 'Parfait !' : e === 2 ? 'Très bien !' : e === 1 ? 'Bien joué !' : 'On recommence ?';
     var gratuitFini = !plein && S.mode === 'atelier', r = reste();
+    /* 09/12 (Matthieu) : des erreurs → rejouer tout de suite ; tout juste → le même jeu au niveau du dessus s'il existe, et deux autres jeux */
+    var apres = '', props = [];
+    if (S.mode === 'atelier' && sc < n) apres = '<p class="fin-conseil">Tu as fait <b>' + (n - sc) + (n - sc > 1 ? ' erreurs' : ' erreur') + '</b>. Rejoue tout de suite pour faire encore mieux !</p>';
+    if (S.mode === 'atelier' && sc === n && libre(a)) {
+      var haut = dessus(a); if (haut) props.push({ a: haut, d: '⬆️ Plus difficile : niveau ' + W.nomCl(haut.niv) });
+      autres(a, d, 2).forEach(function (x) { props.push({ a: x, d: x.desc }); });
+      if (props.length) apres = '<p class="fin-conseil"><b>Tout est juste !</b> Essaie maintenant :</p><div class="fin-props">' + props.map(function (p) { return '<button class="atelier suggere" type="button" data-prop="' + p.a.id + '"><span class="em" aria-hidden="true">' + p.a.emoji + '</span><b>' + esc(p.a.titre) + '</b><span class="desc">' + esc(p.d) + '</span></button>'; }).join('') + '</div>';
+    }
     var nb = M.ateliers.length;
     $('#carte').innerHTML = '<div class="card fin"><h2>' + titre + '</h2><p class="note">' + (note !== null ? note + ' / 20' : sc + ' / ' + n) + '</p>' +
       (S.mode === 'atelier' ? '<p class="st gros">' + '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i></p>' : '') + extra +
-      (S.rate.length ? '<details class="revoir"><summary>Revoir mes erreurs (' + S.rate.length + ')</summary><ul>' + S.rate.map(function (q) { var b = choixNorm(q).filter(function (c) { return egal(c.v, q.rep); })[0]; return '<li>' + (q.q ? texte(q.q) + ' ' : '') + '→ <b>' + (b ? b.t : esc(R.nb(q.rep))) + '</b></li>'; }).join('') + '</ul></details>' : '') +
+      apres + (S.rate.length ? '<details class="revoir"><summary>Revoir mes erreurs (' + S.rate.length + ')</summary><ul>' + S.rate.map(function (q) { var b = choixNorm(q).filter(function (c) { return egal(c.v, q.rep); })[0]; return '<li>' + (q.q ? texte(q.q) + ' ' : '') + '→ <b>' + (b ? b.t : esc(R.nb(q.rep))) + '</b></li>'; }).join('') + '</ul></details>' : '') +
       '<div class="go">' + (S.mode === 'jour' ? '' : '<button class="btn main" type="button" id="encore">Rejouer</button>') + (S.mode === 'atelier' && a.options ? '<button class="btn" type="button" id="regler">⚙️ Changer ce que je révise</button>' : '') + '<button class="btn" type="button" id="menu">Autres jeux</button></div><p style="margin:10px 0 0"><button class="btn" type="button" id="defi">📲 Défier un copain</button></p>' +
       (gratuitFini ? '<div class="apres"><p>' + (r ? 'Encore <b>' + r + (r > 1 ? ' parties gratuites' : ' partie gratuite') + '</b>. ' : 'C\'était ta dernière partie gratuite. ') + 'La version complète ouvre les <b>' + nb + ' jeux</b> ' + M.niveaux.slice(0, -1).map(W.du).join(', ') + ' et ' + W.du(M.niveaux[M.niveaux.length - 1]) + ', le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><p class="petit">' + (S.niv === '6E' ? 'Pass 6e : 9,99 € à vie (les 4 matières de 6e)' + (W.sixOfferte() ? ', ou Pass famille : 19,99 €, qui ouvre aussi la 6e jusqu\'au 31 décembre.' : '.') : 'Pass ' + S.niv + ' : 9,99 € à vie (les 4 matières), ou Pass famille : 19,99 € pour toutes les classes.') + '</p><button class="btn gold" type="button" id="voir-offre">Voir la version complète</button></div>' : '') +
       '</div>';
@@ -401,6 +424,7 @@
     if ($('#encore')) $('#encore').addEventListener('click', function () { if (S.mode === 'atelier') lancer(a.id, true); else lancer(S.mode); });
     $('#defi').onclick = function () { var u = 'https://' + M.id + '.wagramconseil.fr/?utm_source=partage&utm_medium=defi&utm_campaign=' + M.id, t = 'Je révise ' + ({ maths: 'les maths', francais: 'le français', anglais: 'l\'anglais', sciences: 'les sciences' }[M.id] || 'en jouant') + ' en jouant. Viens jouer aussi !'; if (window.track) track('defi-' + M.id); if (navigator.share) navigator.share({ title: 'Jeux pour réviser', text: t, url: u }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener'); };
     $('#menu').addEventListener('click', accueil);
+    $('#carte').querySelectorAll('[data-prop]').forEach(function (b) { b.addEventListener('click', function () { var x = parId(b.getAttribute('data-prop')); W.track('fin-prop-' + x.id); if (x.niv !== S.niv) niveau(x.niv); lancer(x.id); }); });
     if ($('#regler')) $('#regler').addEventListener('click', function () { lancer(a.id); });
     var vo = $('#voir-offre'); if (vo) vo.addEventListener('click', function () { W.track('fin-offre'); W.offre(null, false, { src: 'fin' }); });
   }
