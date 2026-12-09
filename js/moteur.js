@@ -145,7 +145,10 @@
       '<button class="atelier special' + (plein ? '' : ' ferme') + '" type="button" data-a="erreurs"><span class="em" aria-hidden="true">🔁</span><b>Mes erreurs</b><span class="desc">' + (plein ? (nErr ? nErr + ' à revoir' : 'Rien à revoir pour l\'instant') : 'On révise ce qui coince') + '</span><span class="st">' + (plein ? '' : '🔒') + '</span></button>' +
       '</div>' +
       (W.maitre() ? '<p class="voix-lien"><button type="button" class="lien" id="ch-voix">🗣️ Voix ' + (W.maitre() === 'maitre' ? 'd\'homme (maître)' : 'de femme (maîtresse)') + ' · changer</button></p>' : '');
+    var c = enCours();
+    if (c) html = '<div class="reprise"><p>⏸️ Partie en cours : <b>' + c.emoji + ' ' + esc(c.titre) + '</b>' + (c.niv !== S.niv ? ' (' + esc(W.nomCl(c.niv)) + ')' : '') + ', question ' + (c.i + 1) + ' sur ' + c.q.length + '</p><div class="go"><button class="btn main" type="button" id="rep-ok">▶ Reprendre</button><button class="btn" type="button" id="rep-non">↺ Recommencer</button></div></div>' + html;
     zone.innerHTML = html;
+    if (c) { $('#rep-ok').addEventListener('click', function () { reprendre(c); }); $('#rep-non').addEventListener('click', function () { recommencer(c); }); }
     var cv = $('#ch-voix'); if (cv) cv.addEventListener('click', function () { W.setMaitre(W.maitre() === 'maitre' ? 'maitresse' : 'maitre'); W.dire('Bonjour ! C\'est moi qui vais te lire les questions.'); accueil(); });
     zone.querySelectorAll('[data-a]').forEach(function (b) { b.addEventListener('click', function () { lancer(b.getAttribute('data-a')); }); });
     if (F) F.brancher(zone, M, S.niv, d, lancer);
@@ -254,8 +257,30 @@
     var t = mode === 'atelier' && window.PLUS && window.PLUS[a.id];
     return t ? '<details class="plus"><summary>💡 Aller plus loin</summary><div class="plus-txt">' + t + '</div></details>' : '';
   }
-  function partie(a, l, mode) {
-    S.at = a; S.q = l; S.i = 0; S.score = 0; S.rate = []; S.mode = mode;
+  /* ---------- partie en cours, pour la reprendre après être passé à un autre jeu (09/12, Matthieu : « un bouton reprendre, ou recommencer ») ----------
+     Gardée sur l'appareil, par enfant, dès la 1re réponse ; effacée à la fin de la partie ou quand on recommence. */
+  function cleCours() { return 'encours-' + W.profil().id; }
+  function garder() {
+    if (!S.i) return;
+    W.store.set(cleCours(), { id: S.at.id, titre: S.at.titre, emoji: S.at.emoji, mode: S.mode, niv: S.niv, q: S.q, i: S.i, score: S.score, rate: S.rate, t: Date.now() });
+  }
+  function enCours() {
+    var c = W.store.get(cleCours(), null);
+    return c && c.q && c.i > 0 && c.i < c.q.length && Date.now() - c.t < 14 * 864e5 && (c.mode !== 'atelier' || parId(c.id)) && M.niveaux.indexOf(c.niv) >= 0 ? c : null;
+  }
+  function reprendre(c) {
+    if (c.niv !== S.niv) niveau(c.niv);
+    var a = c.mode === 'atelier' ? Object.create(parId(c.id), { titre: { value: c.titre } }) : { id: c.id, titre: c.titre, emoji: c.emoji };
+    W.track('reprise-' + c.mode);
+    partie(a, c.q, c.mode, c);
+  }
+  function recommencer(c) {
+    W.store.set(cleCours(), null); W.track('recommence-' + c.mode);
+    if (c.niv !== S.niv) niveau(c.niv);
+    lancer(c.mode === 'atelier' ? c.id : c.mode, c.mode === 'atelier');
+  }
+  function partie(a, l, mode, rep) {
+    S.at = a; S.q = l; S.i = rep ? rep.i : 0; S.score = rep ? rep.score : 0; S.rate = rep ? rep.rate || [] : []; S.mode = mode;
     document.body.classList.add('en-jeu');
     zone.innerHTML = '<div class="jeu"><div class="barre"><button class="btn retour" type="button" id="retour" aria-label="Retour aux ateliers">←</button><b class="titre">' + a.emoji + ' ' + esc(a.titre) + '</b><span class="pill" id="compte"></span></div>' +
       '<div class="prog"><i id="prog"></i></div><div id="carte"></div>' + plusLoin(a, mode) + '</div>';
@@ -271,6 +296,7 @@
   }
   function question() {
     var q = S.q[S.i], a = atelierDe(q), ch = choixNorm(q);
+    garder();
     $('#compte').textContent = (S.i + 1) + ' / ' + S.q.length;
     $('#prog').style.width = (S.i / S.q.length * 100) + '%';
     var peutLire = q.dit !== undefined || a.audio;
@@ -351,7 +377,7 @@
     fin();
   }
   function fin() {
-    S.clavier = null;
+    S.clavier = null; W.store.set(cleCours(), null); W.noterNiveau(S.niv);
     var a = S.at, n = S.q.length, sc = S.score, d = D(), plein = W.droit(), e = etoiles(sc, n);
     $('#prog').style.width = '100%';
     var note = S.mode === 'controle' ? Math.round(sc / n * 20) : null;
@@ -371,7 +397,7 @@
       '<div class="go">' + (S.mode === 'jour' ? '' : '<button class="btn main" type="button" id="encore">Rejouer</button>') + (S.mode === 'atelier' && a.options ? '<button class="btn" type="button" id="regler">⚙️ Changer ce que je révise</button>' : '') + '<button class="btn" type="button" id="menu">Autres jeux</button></div><p style="margin:10px 0 0"><button class="btn" type="button" id="defi">📲 Défier un copain</button></p>' +
       (gratuitFini ? '<div class="apres"><p>' + (r ? 'Encore <b>' + r + (r > 1 ? ' parties gratuites' : ' partie gratuite') + '</b>. ' : 'C\'était ta dernière partie gratuite. ') + 'La version complète ouvre les <b>' + nb + ' jeux</b> ' + M.niveaux.slice(0, -1).map(W.du).join(', ') + ' et ' + W.du(M.niveaux[M.niveaux.length - 1]) + ', le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><p class="petit">' + (S.niv === '6E' ? 'Pass 6e : 9,99 € à vie (les 4 matières de 6e)' + (W.sixOfferte() ? ', ou Pass famille : 19,99 €, qui ouvre aussi la 6e jusqu\'au 31 décembre.' : '.') : 'Pass ' + S.niv + ' : 9,99 € à vie (les 4 matières), ou Pass famille : 19,99 € pour toutes les classes.') + '</p><button class="btn gold" type="button" id="voir-offre">Voir la version complète</button></div>' : '') +
       '</div>';
-    if (F) F.brancherFin($('#carte'), majEtoiles);
+    if (F) F.brancherFin($('#carte'), majEtoiles, lancer);
     if ($('#encore')) $('#encore').addEventListener('click', function () { if (S.mode === 'atelier') lancer(a.id, true); else lancer(S.mode); });
     $('#defi').onclick = function () { var u = 'https://' + M.id + '.wagramconseil.fr/?utm_source=partage&utm_medium=defi&utm_campaign=' + M.id, t = 'Je révise ' + ({ maths: 'les maths', francais: 'le français', anglais: 'l\'anglais', sciences: 'les sciences' }[M.id] || 'en jouant') + ' en jouant. Viens jouer aussi !'; if (window.track) track('defi-' + M.id); if (navigator.share) navigator.share({ title: 'Jeux pour réviser', text: t, url: u }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener'); };
     $('#menu').addEventListener('click', accueil);
@@ -385,10 +411,16 @@
   $('#niveaux').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { niveau(b.getAttribute('data-n')); }); });
   var son = $('#son'); son.setAttribute('aria-pressed', W.son()); son.textContent = W.son() ? '🔊' : '🔇';
   son.addEventListener('click', function () { W.setSon(!W.son()); son.setAttribute('aria-pressed', W.son()); son.textContent = W.son() ? '🔊' : '🔇'; });
-  $('#profil').addEventListener('click', function () { if (!W.droit()) return verrou('Un profil par enfant fait partie de la version complète', 'profil'); W.profilsUI(function () { accueil(); }); });
+  $('#profil').addEventListener('click', function () {
+    if (!W.droit() && !W.plusieurs()) return verrou('Un profil par enfant fait partie de la version complète', 'profil');
+    /* un autre enfant : sa classe à lui, et son nom sur le bouton */
+    W.profilsUI(function () { var ne = W.niveauEnfant(); if (ne && M.niveaux.indexOf(ne) >= 0 && ne !== S.niv) niveau(ne); else accueil(); });
+  });
   document.querySelectorAll('[data-offre]').forEach(function (b) { b.addEventListener('click', function () { W.offre(null, false, { src: 'bouton' }); }); });
-  /* niveau : lien (#cm1) > classe choisie sur la page d'accueil des jeux (cookie wg_classe) > dernier niveau joué ici */
-  var h = location.hash.slice(1).toUpperCase(), cl = W.reglage('wg_classe'), n0 = M.niveaux.indexOf(h) >= 0 ? h : M.niveaux.indexOf(cl) >= 0 ? cl : W.store.get('niv-' + M.id, M.niveaux[0]);
+  /* niveau : lien (#cm1) > classe de l'enfant, déduite des parties qu'il a finies dans tous les jeux (09/12, Matthieu : « un élève joue toujours au même niveau
+     ou celui au-dessus du sien », « tu peux déduire en fonction du jeu ») > classe choisie sur la page d'accueil des jeux (cookie wg_classe) > dernier niveau joué ici */
+  var h = location.hash.slice(1).toUpperCase(), ne = W.niveauEnfant(), cl = W.reglage('wg_classe'),
+    n0 = M.niveaux.indexOf(h) >= 0 ? h : M.niveaux.indexOf(ne) >= 0 ? ne : M.niveaux.indexOf(cl) >= 0 ? cl : W.store.get('niv-' + M.id, M.niveaux[0]);
   niveau(M.niveaux.indexOf(n0) >= 0 ? n0 : M.niveaux[0]);
   /* lien direct vers un jeu (?jeu=<id>, pages « notion » du référencement) : bonne classe + jeu mis en avant, sans le lancer (l'iPhone exige un geste pour la voix) */
   var pj = (location.search.match(/[?&]jeu=([\w-]+)/) || [])[1], aj = pj && parId(pj);
