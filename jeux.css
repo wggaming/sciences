@@ -170,6 +170,12 @@ button,.btn,.atelier,.pave .btn{touch-action:manipulation;-webkit-tap-highlight-
 .fid-prenom .field{margin:0;max-width:200px;min-height:44px}
 .fid-prenom .btn{min-height:44px;padding:0 14px}
 .fid-prenom .lien{display:block;margin:4px auto 0;min-height:36px}
+#fid-album{display:inline-block;margin-top:2px;min-height:40px;font-weight:700}
+/* partie en cours à reprendre (09/12) */
+.reprise{background:var(--card);border:3px solid var(--gold);border-radius:20px;padding:12px 14px;margin:0 auto 14px;max-width:560px;text-align:center}
+.reprise p{margin:0;font-size:16px}
+.reprise .go{margin-top:10px}
+.reprise .btn{min-height:48px}
 
 /* jeu visé par un lien direct (?jeu=<id>) */
 .vise{outline:4px solid #ffb703;outline-offset:3px;animation:vise 1.1s ease-in-out 3}@keyframes vise{50%{transform:scale(1.04)}}

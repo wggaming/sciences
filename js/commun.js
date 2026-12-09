@@ -146,15 +146,16 @@
   function data(jeu) { return store.get(jeu + '-' + profil().id, { erreurs: {}, best: {}, notes: [] }); }
   function save(jeu, d) { store.set(jeu + '-' + profil().id, d); }
   function profilsUI(onChange) {
-    if (!droit()) return offre('Un profil par enfant, avec la version complète');
     var l = profils();
+    /* sans la version complète, on peut choisir parmi les enfants déjà connus (créés dans Tables Express, gratuit), sans en ajouter */
+    if (!droit() && l.length < 2) return offre('Un profil par enfant, avec la version complète');
     var m = modal('<h2>Qui joue ?</h2><div class="profils">' + l.map(function (p) { return '<button class="btn' + (p.id === profil().id ? ' main' : '') + '" type="button" data-id="' + p.id + '">' + esc(p.nom) + '</button>'; }).join('') + '</div>' +
-      (l.length < 4 ? '<form id="np"><input class="field" name="n" maxlength="20" placeholder="Prénom d\'un autre enfant"><button class="btn" type="submit">Ajouter</button></form>' : '') +
+      (l.length < 4 && droit() ? '<form id="np"><input class="field" name="n" maxlength="20" placeholder="Prénom d\'un autre enfant"><button class="btn" type="submit">Ajouter</button></form>' : '') +
       '<p class="petit">Chaque enfant garde ses étoiles, ses notes et ses erreurs à réviser, sur cet appareil.</p>');
-    m.querySelectorAll('[data-id]').forEach(function (b) { b.addEventListener('click', function () { store.set('profil', b.getAttribute('data-id')); m.close(); onChange(); }); });
+    m.querySelectorAll('[data-id]').forEach(function (b) { b.addEventListener('click', function () { store.set('profil', b.getAttribute('data-id')); publierEnfants(); m.close(); onChange(); }); });
     var f = $('#np', m); if (f) f.addEventListener('submit', function (e) {
-      e.preventDefault(); var n = f.n.value.trim(); if (!n) return;
-      var id = 'p' + Date.now().toString(36); l.push({ id: id, nom: n }); store.set('profils', l); store.set('profil', id); m.close(); onChange();
+      e.preventDefault(); var n = nomPropre(f.n.value); if (!n) return;
+      var id = 'p' + Date.now().toString(36); l.push({ id: id, nom: n }); store.set('profils', l); store.set('profil', id); publierEnfants(); m.close(); onChange();
     });
   }
 
@@ -170,6 +171,62 @@
   function reglage(n) { return lireCookie(n) || store.get('c-' + n, ''); }
   function maitre() { var v = reglage('wg_maitre'); return v === 'maitre' || v === 'maitresse' ? v : ''; }
   function setMaitre(v) { poserCookie('wg_maitre', v); chercherVoix(); }
+
+  /* ---------- les enfants, partagés entre tous les jeux *.wagramconseil.fr (09/12/2026, Matthieu : « quand on change de matière, il faut remettre son nom ») ----------
+     Cookie wg_enfants = id~prénom~niveaux|… (4 enfants au plus). niveaux = classe des 12 dernières parties finies, un chiffre par partie (0 = CP … 5 = 6e).
+     Cookie wg_enfant = l'enfant qui joue. Mêmes identifiants que les profils de Tables Express (p1 = le premier enfant).
+     Étoiles, erreurs et records restent propres à chaque jeu (localStorage) ; seuls le prénom, l'enfant qui joue et sa classe voyagent. */
+  var NIVS = ['CP', 'CE1', 'CE2', 'CM1', 'CM2', '6E'];
+  function nomPropre(n) { return String(n || '').replace(/[~|]/g, ' ').trim().replace(/\s+/g, ' ').slice(0, 20); }
+  function sansNom(n) { return !n || n === 'Moi'; }
+  function lireEnfants() {
+    return (reglage('wg_enfants') || '').split('|').map(function (x) { var p = x.split('~'); return /^p[a-z0-9]{0,15}$/.test(p[0]) ? { id: p[0], nom: nomPropre(p[1]), h: (p[2] || '').replace(/[^0-5]/g, '').slice(-12) } : null; }).filter(Boolean);
+  }
+  function ecrireEnfants(l) { poserCookie('wg_enfants', l.slice(0, 4).map(function (e) { return e.id + '~' + nomPropre(e.nom) + '~' + (e.h || ''); }).join('|')); }
+  /* ce site vient de changer un prénom ou l'enfant qui joue : il l'emporte sur le cookie */
+  function publierEnfants() {
+    var c = lireEnfants();
+    profils().forEach(function (p) {
+      var e = c.filter(function (x) { return x.id === p.id; })[0];
+      if (e) { if (!sansNom(p.nom)) e.nom = p.nom; } else c.push({ id: p.id, nom: sansNom(p.nom) ? '' : p.nom, h: '' });
+    });
+    ecrireEnfants(c); poserCookie('wg_enfant', profil().id);
+  }
+  /* à l'ouverture : les prénoms et l'enfant choisis dans un autre jeu s'appliquent ici */
+  (function () {
+    var c = lireEnfants(), l = profils(), modif = false;
+    c.forEach(function (e) {
+      var p = l.filter(function (x) { return x.id === e.id; })[0];
+      if (!p && l.length < 4) { l.push({ id: e.id, nom: e.nom || 'Enfant ' + (l.length + 1) }); modif = true; }
+      else if (p && e.nom && e.nom !== p.nom) { p.nom = e.nom; modif = true; }
+    });
+    if (modif) store.set('profils', l);
+    var a = reglage('wg_enfant');
+    if (a && l.some(function (p) { return p.id === a; })) store.set('profil', a);
+    publierEnfants();
+  })();
+  function enfant() { var id = profil().id; return lireEnfants().filter(function (e) { return e.id === id; })[0]; }
+  /* fin de partie : on retient la classe jouée */
+  function noterNiveau(niv) {
+    var i = NIVS.indexOf(niv); if (i < 0) return;
+    publierEnfants();
+    var c = lireEnfants(), id = profil().id;
+    c.forEach(function (e) { if (e.id === id) e.h = (e.h + i).slice(-12); });
+    ecrireEnfants(c);
+  }
+  /* la classe de l'enfant, déduite de ses parties (3 au moins) : celle qu'il joue le plus, la plus récente en cas d'égalité */
+  function niveauEnfant() {
+    var e = enfant(), h = e ? e.h : ''; if (h.length < 3) return '';
+    var n = [0, 0, 0, 0, 0, 0], best = -1;
+    h.split('').forEach(function (x) { n[+x]++; });
+    for (var k = h.length - 1; k >= 0; k--) { var x = +h[k]; if (best < 0 || n[x] > n[best]) best = x; }
+    return NIVS[best];
+  }
+  function poserPrenom(v) {
+    v = nomPropre(v); if (!v) return;
+    var l = profils(), id = profil().id;
+    l.forEach(function (p) { if (p.id === id) p.nom = v; }); store.set('profils', l); publierEnfants();
+  }
   /* « Tu as une maîtresse ou un maître ? » : posée une seule fois (avant la 1re partie), la réponse choisit la voix. */
   function demanderMaitre(suite) {
     if (maitre()) return suite && suite();
@@ -244,7 +301,7 @@
 
   window.WG = {
     site: SITE, store: store, droit: droit, offre: offre, modal: modal, esc: esc, track: track,
-    profil: profil, profilsUI: profilsUI, data: data, save: save,
+    profil: profil, profilsUI: profilsUI, data: data, save: save, poserPrenom: poserPrenom, plusieurs: function () { return profils().length > 1; }, noterNiveau: noterNiveau, niveauEnfant: niveauEnfant,
     dire: dire, maitre: maitre, setMaitre: setMaitre, demanderMaitre: demanderMaitre, reglage: reglage, poserCookie: poserCookie, voixEn: function () { try { chercherVoix(); } catch (e) {} return !!voix.en; }, son: function () { return son; }, setSon: setSon,
     ok: function () { ton([[660, .18, 0], [880, .28, .12]]); }, non: function () { ton([[220, .25, 0, 'triangle']]); }, gagne: function () { ton([[523, .2, 0], [659, .2, .15], [784, .2, .3], [1047, .5, .45]]); },
     confettis: confettis, shuffle: shuffle, mention: mention, nomCl: nomCl, du: du, au: au, sixOfferte: sixOfferte,
