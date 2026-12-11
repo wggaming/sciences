@@ -35,8 +35,10 @@
   function lire(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function meta() { return lire(META, null) || {}; }
-  function propre(c) { c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return c.length === 8 && c.split('').every(function (x) { return ALPHA.indexOf(x) >= 0; }) ? c : ''; }
-  function joli(c) { return c ? c.slice(0, 4) + '-' + c.slice(4) : ''; }
+  /* Code tiré au hasard : 8 caractères de ALPHA. Code choisi (11/12, ex. ELEONORE, HELOISE, créé par l'éditeur) : 6 à 12 lettres et chiffres. */
+  function propre(c) { c = String(c || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, ''); return /^[A-Z0-9]{6,12}$/.test(c) ? c : ''; }
+  function hasard(c) { return c.length === 8 && c.split('').every(function (x) { return ALPHA.indexOf(x) >= 0; }); }
+  function joli(c) { return !c ? '' : hasard(c) ? c.slice(0, 4) + '-' + c.slice(4) : c; }
   function cle() { return propre(lireCookie('wg_sauve')) || propre(lire('wg-sauve-cle', '')); }
   function poserCle(c) { poserCookie('wg_sauve', c); if (c) ecrire('wg-sauve-cle', c); else try { localStorage.removeItem('wg-sauve-cle'); } catch (e) {} }
   function nouvelleCle() { var b = new Uint8Array(8), s = ''; crypto.getRandomValues(b); for (var i = 0; i < 8; i++) s += ALPHA[b[i] % ALPHA.length]; return s; }
@@ -219,19 +221,22 @@
     f.querySelector('[data-f=code]').addEventListener('submit', function (e) {
       e.preventDefault();
       var n = propre(this.c.value);
-      if (!n) return dire('code', 'Un code de compte a 8 lettres et chiffres, par exemple K7PM-QX4R.');
+      if (!n) return dire('code', 'Un code de compte a de 6 à 12 lettres et chiffres, par exemple K7PM-QX4R.');
       if (n === c) return dire('code', 'Tu es déjà connecté avec ce code.', true);
       dire('code', 'Je cherche…', true);
       appeler({ action: 'charger', cle: n, site: SITE }).then(function (r) {
         if (!r.existe) return dire('code', 'Ce code n\'existe pas. Vérifie les lettres et les chiffres.');
-        if (r.site && r.site.d) appliquerSite(r.site.d);
-        if (r.partage && r.partage.d) appliquerPartage(r.partage.d);
+        /* Compte encore vide (par exemple un code choisi, créé d'avance) : on garde la progression de cet appareil et on l'y envoie. */
+        var gardeS = !(r.site && r.site.d && Object.keys(r.site.d).length), gardeP = !(r.partage && r.partage.d && r.partage.d.wg_enfants);
+        if (!gardeS) appliquerSite(r.site.d);
+        if (!gardeP) appliquerPartage(r.partage.d);
         poserCle(n); poserCookie('wg_sauve_non', ''); poserCookie('wg_sauve_vu', n);
         if (r.mail) ecrire('wg-sauve-mail', r.mail); else try { localStorage.removeItem('wg-sauve-mail'); } catch (x) {}
-        var m = { cle: n, es: empreinte(donneesSite()), ts: r.site ? +r.site.t || 0 : 0, ep: empreinte(donneesPartage()), tp: r.partage ? +r.partage.t || 0 : 0, tpEnvoi: Date.now() };
+        var m = { cle: n, es: gardeS ? '' : empreinte(donneesSite()), ts: gardeS ? 0 : +r.site.t || 0, ep: gardeP ? '' : empreinte(donneesPartage()), tp: gardeP ? 0 : +r.partage.t || 0, tpEnvoi: Date.now() };
         ecrire(META, m); track('sauve-recuperee');
         dire('code', 'Connecté ✓ Ta progression est là.', true);
-        setTimeout(function () { location.reload(); }, 700);
+        var fin = function () { setTimeout(function () { location.reload(); }, 700); };
+        if (gardeS || gardeP) pousser(true, false).then(fin, fin); else fin();
       }, function () { dire('code', 'Le service ne répond pas. Réessaie dans un instant.'); });
     });
     document.body.appendChild(f);
