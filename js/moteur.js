@@ -281,6 +281,8 @@
   }
   function partie(a, l, mode, rep) {
     S.at = a; S.q = l; S.i = rep ? rep.i : 0; S.score = rep ? rep.score : 0; S.rate = rep ? rep.rate || [] : []; S.mode = mode;
+    /* badge éclair (js/fidelite.js) : temps de jeu actif, page visible seulement ; une partie reprise ne compte pas */
+    S.dur = rep ? null : 0; S.t0 = Date.now();
     document.body.classList.add('en-jeu');
     zone.innerHTML = '<div class="jeu"><div class="barre"><button class="btn retour" type="button" id="retour" aria-label="Retour aux ateliers">←</button><b class="titre">' + a.emoji + ' ' + esc(a.titre) + '</b><span class="pill" id="compte"></span></div>' +
       '<div class="prog"><i id="prog"></i></div><div id="carte"></div>' + plusLoin(a, mode) + '</div>';
@@ -391,7 +393,20 @@
     var l = ateliers(a.niv || S.niv), i = l.indexOf(parId(a.id)), b = d.best || {}, tour = l.slice(i + 1).concat(l.slice(0, Math.max(i, 0)));
     return tour.filter(function (x) { return !b[x.id]; }).concat(tour.filter(function (x) { return b[x.id] && b[x.id] < 3; }), tour.filter(function (x) { return b[x.id] >= 3; })).slice(0, nb);
   }
+  /* temps actif : on arrête le compteur quand la page est cachée (autre appli, écran éteint) */
+  document.addEventListener('visibilitychange', function () {
+    if (S.dur == null || !S.t0) return;
+    if (document.hidden) { S.dur += Date.now() - S.t0; S.t0 = 0; } else S.t0 = Date.now();
+  });
+  function tempsJeu() { if (S.dur == null) return null; var t = S.dur + (S.t0 ? Date.now() - S.t0 : 0); S.dur = null; return t; }
+  /* temps à battre pour le badge éclair : quelques secondes par question selon la classe, plus le temps de lire l'énoncé */
+  var BASE_ECLAIR = { CP: 7, CE1: 6, CE2: 5.5, CM1: 5, CM2: 4.5, '6E': 4.5 };
+  function seuilEclair(l, niv) {
+    var b = BASE_ECLAIR[niv] || 5;
+    return Math.round(l.reduce(function (t, q) { var x = texte(q.q || ''), y = typeof q.dit === 'string' ? q.dit : ''; return t + b + .09 * Math.max(x.length, y.length); }, 0)) * 1000;
+  }
   function fin() {
+    var duree = tempsJeu(), seuil = seuilEclair(S.q, S.niv);
     S.clavier = null; W.store.set(cleCours(), null); W.noterNiveau(S.niv);
     var a = S.at, n = S.q.length, sc = S.score, d = D(), plein = W.droit(), e = etoiles(sc, n);
     $('#prog').style.width = '100%';
@@ -402,7 +417,7 @@
     W.save(M.id, d); majEtoiles();
     if (e >= 2 || (note !== null && note >= 15)) { W.gagne(); W.confettis(); }
     W.track('fin-' + (S.mode === 'atelier' ? a.id : S.mode) + '-' + sc);
-    var extra = F ? F.fin({ M: M, niv: S.niv, mode: S.mode, a: a, sc: sc, n: n, e: e, avant: avant, rec: rec }) : '';
+    var extra = F ? F.fin({ M: M, niv: S.niv, mode: S.mode, a: a, sc: sc, n: n, e: e, avant: avant, rec: rec, duree: duree, seuil: seuil }) : '';
     var titre = note !== null ? W.mention(note) : e === 3 ? 'Parfait !' : e === 2 ? 'Très bien !' : e === 1 ? 'Bien joué !' : 'On recommence ?';
     var gratuitFini = !plein && S.mode === 'atelier', r = reste();
     /* 09/12 (Matthieu) : des erreurs → rejouer tout de suite ; tout juste → le même jeu au niveau du dessus s'il existe, et deux autres jeux */
