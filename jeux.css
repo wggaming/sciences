@@ -196,3 +196,14 @@ button,.btn,.atelier,.pave .btn{touch-action:manipulation;-webkit-tap-highlight-
 .regl.cases .btn[aria-pressed=true]::before{content:"✓ "}
 .regl-msg{min-height:1.3em;color:#c0392b!important;font-weight:600}
 .regl-tout{margin:6px 0 0!important;text-align:left;font-size:15px}
+/* badges éclair et cadeau de l'album complet (js/fidelite.js, 11/12/2026) */
+.chemin li{position:relative}
+.chemin .eclair::after{content:"⚡";position:absolute;top:-6px;right:-4px;font-size:16px;line-height:1;pointer-events:none}
+.cadeau-tease{margin:8px 0 0}
+.btn.main.or{background:linear-gradient(135deg,#f7b733,#e2852b);border-color:#e2852b;color:#3b2a00}
+.modal.cadeau .card{max-width:520px;text-align:center}
+.cadeau-boite{margin:10px 0}
+.cadeau-img{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.2);animation:cadeau-ouvre .6s ease-out}
+@keyframes cadeau-ouvre{from{transform:scale(.6) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.cadeau-img{animation:none}}
+@media print{body.imprime-cadeau>*:not(.modal.cadeau){display:none!important}body.imprime-cadeau .modal.cadeau{position:static;background:none;padding:0;display:block}body.imprime-cadeau .modal.cadeau .card>*:not(.cadeau-boite){display:none!important}body.imprime-cadeau .modal.cadeau .card{box-shadow:none;border:0;max-width:none;padding:0}body.imprime-cadeau .cadeau-img{max-height:none;height:95vh;width:auto;margin:0 auto;box-shadow:none;border-radius:0;animation:none}}
