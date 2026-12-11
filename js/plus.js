@@ -255,3 +255,15 @@ Object.assign(window.PLUS, {
   'conservation-6e': `<p>Des <b>micro-organismes</b> utiles fabriquent des aliments par <b>fermentation</b> : bactéries pour le yaourt et le fromage, levures pour le pain.</p>
 <p>Pour <b>conserver</b>, on empêche les microbes de se multiplier : froid, chaleur (stérilisation), séchage, sel, sucre.</p>`,
 });
+
+/* 11/12/2026 : nouveaux jeux CP et CM1 */
+Object.assign(window.PLUS, {
+  'hygiene-cp': `<p>Les <b>microbes</b> sont trop petits pour être vus. On s'en protège en se lavant les mains avec du <b>savon</b> (avant de manger, après les toilettes), en éternuant dans son <b>coude</b> et en se brossant les <b>dents</b> matin et soir. Bien <b>dormir</b> aide à grandir et à apprendre.</p>`,
+  'objets-cp': `<p>Chaque objet a une <b>fonction</b> : le parapluie protège de la pluie, la balance pèse. Pour fonctionner, certains objets ont besoin de <b>piles</b>, d'une <b>batterie</b> ou de l'<b>électricité de la prise</b> ; d'autres marchent avec la force de nos <b>muscles</b> (vélo, ciseaux).</p>`,
+  'mouvement-cm1': `<p>Pour décrire un mouvement, on mesure une <b>distance</b> (avec un mètre ruban ou un décamètre, du départ à l'arrivée) et une <b>durée</b> (avec un chronomètre). Sur une même distance, le plus rapide met le <b>moins de temps</b>. Pendant une même durée, le plus rapide va le <b>plus loin</b>.</p>`,
+  'ecosysteme-cm1': `<p>Un <b>écosystème</b> = des êtres vivants + leur milieu + les relations entre eux. Les relations peuvent être de la <b>prédation</b> (le renard mange le lapin) ou de la <b>coopération</b> (l'abeille et la fleur). Dans un réseau alimentaire, la flèche va de l'être mangé vers celui qui le mange.</p>`,
+  'developpement-cm1': `<p><b>Fécondation</b> → <b>embryon</b> → <b>naissance</b> ou <b>éclosion</b>. La fécondation est <b>interne</b> (dans le corps de la femelle : mammifères, oiseaux, reptiles) ou <b>externe</b> (dans l'eau : beaucoup de poissons, grenouilles).</p>
+<p>Un animal <b>ovipare</b> pond des œufs ; un animal <b>vivipare</b> donne naissance à des petits déjà formés.</p>`,
+  'memoire-cm1': `<p>Le <b>cerveau</b> perçoit, commande les mouvements, apprend et mémorise. Pour bien retenir : se <b>concentrer</b> sur une seule chose, <b>revoir</b> plusieurs fois en espaçant, se <b>tester</b> et bien <b>dormir</b>.</p>
+<p>Les <b>illusions</b> montrent que le cerveau peut se tromper : on vérifie par la mesure.</p>`
+});
