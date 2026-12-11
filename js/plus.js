@@ -267,3 +267,13 @@ Object.assign(window.PLUS, {
   'memoire-cm1': `<p>Le <b>cerveau</b> perçoit, commande les mouvements, apprend et mémorise. Pour bien retenir : se <b>concentrer</b> sur une seule chose, <b>revoir</b> plusieurs fois en espaçant, se <b>tester</b> et bien <b>dormir</b>.</p>
 <p>Les <b>illusions</b> montrent que le cerveau peut se tromper : on vérifie par la mesure.</p>`
 });
+/* 11/12/2026 : CE1, 2e et 3e trimestres */
+Object.assign(window.PLUS, {
+  'air-ce1': `<p>L'air est invisible, mais il <b>prend de la place</b> : un verre « vide » est plein d'air, un ballon gonfle quand on souffle. Le <b>vent</b>, c'est de l'air qui bouge.</p>`,
+  'dents-ce1': `<p>Une dent a une <b>couronne</b> (la partie visible, couverte d'<b>émail</b>), une <b>racine</b> dans la gencive et la <b>pulpe</b> au centre.</p><p>Les dents de lait tombent vers 6 ans ; les dents définitives ne repoussent pas. On se brosse les dents matin et soir, pendant 2 minutes.</p>`,
+  'apports-ce1': `<p>Les aliments donnent de l'<b>énergie</b> (pâtes, pain, riz), aident à <b>construire le corps</b> (viande, poisson, œufs), apportent du <b>calcium</b> pour les os (lait, fromage) et des vitamines (fruits, légumes). L'eau est la seule boisson indispensable.</p>`,
+  'courant-ce1': `<p>Un matériau <b>conducteur</b> laisse passer le courant : les métaux (clé, trombone, pièce). Un matériau <b>isolant</b> ne le laisse pas passer : plastique, bois, verre, papier, tissu.</p><p>On fait ces expériences seulement avec une pile, jamais avec une prise de courant.</p>`,
+  'attention-ce1': `<p>Être <b>attentif</b>, c'est se concentrer sur une seule chose. Le calme, une table rangée, une bonne nuit de sommeil et un petit déjeuner aident ; les écrans et le bruit distraient.</p>`,
+  'relations-ce1': `<p>Les êtres vivants dépendent les uns des autres : pour se <b>nourrir</b> (l'abeille et la fleur), s'<b>abriter</b> (l'écureuil dans l'arbre), se <b>protéger</b> ou faire <b>voyager</b> les graines (le merle, les fourmis).</p><p>Selon la saison, l'humidité, la lumière et la température, on ne voit pas les mêmes animaux.</p>`,
+  'fusion-ce1': `<p>La glace qui devient de l'eau liquide : c'est la <b>fusion</b>. L'eau qui devient de la glace : c'est la <b>solidification</b> (à 0 °C).</p><p>Quand l'eau change d'état, sa <b>masse ne change pas</b>. Mais la glace prend plus de place que l'eau liquide.</p>`
+});
