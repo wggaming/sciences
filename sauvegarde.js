@@ -11,6 +11,8 @@
    - Synchronisation : à l'ouverture, la version la plus récente gagne (serveur ou appareil) ; si le serveur est plus récent, on l'applique et on recharge une fois.
      Envoi quand quelque chose a changé : au plus toutes les 2 minutes, et quand on quitte la page.
    - Le code est gardé dans le cookie de domaine wg_sauve (tous les jeux) et dans localStorage. S'il est perdu, on le retape dans « 💾 Sauvegarde ».
+   11/12 (Matthieu, « code + mail du parent facultatif ») : présenté comme « 👤 Mon compte » ; un parent peut donner son mail (envoi du code par le script Google
+   via le Worker, renvoi si « Code perdu ? »). Le mail n'est jamais renvoyé en clair à la page (seulement masqué, wg-sauve-mail).
    API : window.WGSauve.ouvrir() ouvre la fenêtre (bouton ajouté seul dans la barre nav.wg-jeux ; Tables Express et les matières l'appellent depuis « Qui joue ? »). */
 (function () {
   'use strict';
@@ -102,6 +104,7 @@
   function synchroniser() {
     var c = cle(); if (!c) return Promise.resolve();
     return appeler({ action: 'charger', cle: c, site: SITE }).then(function (r) {
+      if (r.mail) ecrire('wg-sauve-mail', r.mail);
       var e = etat(), n = e.m, recharger = false;
       if (r.site && r.site.d && (+r.site.t || 0) > e.ts && empreinte(r.site.d) !== e.es) { appliquerSite(r.site.d); recharger = true; }
       if (r.partage && r.partage.d && (+r.partage.t || 0) > e.tp && empreinte(r.partage.d) !== e.ep) { appliquerPartage(r.partage.d); recharger = true; }
@@ -132,8 +135,8 @@
     '.wgs-code{display:block;font:800 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:3px;text-align:center;background:#fff4cc;border-radius:14px;padding:10px;margin:10px 0;user-select:all;-webkit-user-select:all}' +
     '.wgs-b{font:800 17px/1.1 system-ui,-apple-system,sans-serif;border:0;cursor:pointer;border-radius:14px;padding:12px 14px;background:#eef0ff;color:#1b2150;box-shadow:0 3px 0 #ccd}.wgs-b.wgs-main{background:#ffc83d}' +
     '.wgs-l{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.wgs-l .wgs-b{flex:1}' +
-    '.wgs-f{display:flex;gap:8px;margin:8px 0}.wgs-f input{flex:1;min-width:0;font:800 20px ui-monospace,Menlo,monospace;letter-spacing:2px;text-transform:uppercase;padding:10px;border-radius:12px;border:2px solid #ccd;color:#1b2150;background:#fff}' +
-    '.wgs-lien{background:none;border:0;color:#556;text-decoration:underline;font:600 14px system-ui,-apple-system,sans-serif;cursor:pointer;padding:6px 0}.wgs-err{color:#b3261e;font-weight:700}.wgs-ok{color:#1d7a46;font-weight:700}' +
+    '.wgs-f{display:flex;gap:8px;margin:8px 0}.wgs-f input{flex:1;min-width:0;font:600 17px system-ui,-apple-system,sans-serif;padding:10px;border-radius:12px;border:2px solid #ccd;color:#1b2150;background:#fff}' +
+    '.wgs-f input.wgs-mono{font:800 20px ui-monospace,Menlo,monospace;letter-spacing:2px;text-transform:uppercase}.wgs-lien{background:none;border:0;color:#556;text-decoration:underline;font:600 14px system-ui,-apple-system,sans-serif;cursor:pointer;padding:6px 0}.wgs-err{color:#b3261e;font-weight:700}.wgs-ok{color:#1d7a46;font-weight:700}' +
     '.wgs-bandeau{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9998;width:calc(100% - 24px);max-width:420px;background:#fff;color:#1b2150;border-radius:18px;padding:14px 16px;box-shadow:0 10px 40px #0004;font:15px/1.4 system-ui,-apple-system,sans-serif}' +
     '.wgs-bandeau b.wgs-c{font:800 20px ui-monospace,Menlo,monospace;letter-spacing:2px;background:#fff4cc;border-radius:8px;padding:2px 8px;white-space:nowrap}' +
     '@media (prefers-color-scheme:dark){.wgs-carte,.wgs-bandeau{background:#1e2240;color:#eef}.wgs-petit,.wgs-lien{color:#aab}.wgs-code,.wgs-bandeau b.wgs-c{background:#4a3d00;color:#fff}.wgs-b{background:#2c3160;color:#eef;box-shadow:0 3px 0 #111}.wgs-b.wgs-main{background:#ffc83d;color:#1b2150}.wgs-f input{background:#14172e;color:#fff;border-color:#445}}';
@@ -147,71 +150,100 @@
   function bandeau(c) {
     style();
     var b = document.createElement('div'); b.className = 'wgs-bandeau'; b.setAttribute('role', 'status');
-    b.innerHTML = '<p style="margin:0 0 6px"><b>💾 Ta progression est sauvegardée.</b></p>' +
-      '<p style="margin:0 0 6px">Code de sauvegarde : <b class="wgs-c">' + joli(c) + '</b></p>' +
-      '<p class="wgs-petit" style="margin:0 0 8px">À noter ou à prendre en photo : ce code permet de retrouver le profil et la progression sur une autre tablette, ou si le navigateur les efface.</p>' +
-      '<div class="wgs-l" style="margin:0"><button class="wgs-b" type="button" data-a="copier">Copier le code</button><button class="wgs-b wgs-main" type="button" data-a="ok">C\'est noté</button></div>';
-    b.querySelector('[data-a=copier]').addEventListener('click', function () { copier(c, this); });
+    b.innerHTML = '<p style="margin:0 0 6px"><b>👤 Ton compte est créé : ta progression est sauvegardée.</b></p>' +
+      '<p style="margin:0 0 6px">Code du compte : <b class="wgs-c">' + joli(c) + '</b></p>' +
+      '<p class="wgs-petit" style="margin:0 0 8px">Avec ce code, on retrouve le profil et la progression sur n\'importe quel téléphone, tablette ou ordinateur. Un parent peut le recevoir par mail.</p>' +
+      '<div class="wgs-l" style="margin:0"><button class="wgs-b" type="button" data-a="mail">📧 Par mail</button><button class="wgs-b wgs-main" type="button" data-a="ok">C\'est noté</button></div>';
+    b.querySelector('[data-a=mail]').addEventListener('click', function () { poserCookie('wg_sauve_vu', c); b.remove(); ouvrir('mail'); });
     b.querySelector('[data-a=ok]').addEventListener('click', function () { poserCookie('wg_sauve_vu', c); track('sauve-note'); b.remove(); });
     document.body.appendChild(b);
   }
 
-  function ouvrir() {
+  /* La fenêtre « Mon compte ». focus = 'mail' : le champ du mail du parent est mis en avant. */
+  function ouvrir(focus) {
     style(); track('sauve-ouvre');
-    var c = cle(), noms = prenoms(), refus = lireCookie('wg_sauve_non') === '1';
+    var c = cle(), noms = prenoms(), refus = lireCookie('wg_sauve_non') === '1', mailVu = lire('wg-sauve-mail', '');
     var f = document.createElement('div'); f.className = 'wgs-fond'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true');
+    var formMail = '<form class="wgs-f" data-f="mail"><input name="m" type="email" inputmode="email" autocomplete="email" placeholder="Mail d\'un parent" aria-label="Adresse mail d\'un parent"><button class="wgs-b wgs-main" type="submit">Envoyer</button></form>';
     var haut = c
-      ? '<p>' + (noms.length ? 'Profil' + (noms.length > 1 ? 's' : '') + ' : <b>' + esc(noms.join(', ')) + '</b>. ' : '') + 'La progression est sauvegardée sous ce code :</p><span class="wgs-code">' + joli(c) + '</span>' +
+      ? '<p>' + (noms.length ? 'Profil' + (noms.length > 1 ? 's' : '') + ' : <b>' + esc(noms.join(', ')) + '</b>. ' : '') + 'Code du compte :</p><span class="wgs-code">' + joli(c) + '</span>' +
         '<div class="wgs-l"><button class="wgs-b" type="button" data-a="copier">Copier le code</button></div>' +
-        '<p class="wgs-petit">Sur une autre tablette ou un autre téléphone, ouvre un de nos jeux, touche «\u00a0💾 Sauvegarde\u00a0» et écris ce code.</p>'
+        '<p class="wgs-petit">Sur un autre téléphone, une autre tablette ou un ordinateur, ouvre un de nos jeux, touche « 👤 Mon compte » puis « Se connecter » avec ce code.</p>' +
+        '<h3 style="margin:14px 0 4px;font-size:17px">📧 Recevoir le code par mail</h3>' +
+        (mailVu ? '<p class="wgs-ok" style="margin:0">Code envoyé à ' + esc(mailVu) + ' ✓</p><button class="wgs-lien" type="button" data-a="autre">Changer d\'adresse</button><div data-z="mail" hidden>' + formMail + '</div>'
+          : '<p class="wgs-petit" style="margin:0">Facultatif, pour un parent : l\'adresse sert uniquement à envoyer ce code, et à le renvoyer s\'il est perdu.</p>' + formMail)
       : noms.length && refus
-        ? '<p>La sauvegarde est arrêtée sur cet appareil.</p><div class="wgs-l"><button class="wgs-b wgs-main" type="button" data-a="reprendre">Sauvegarder ma progression</button></div>'
-        : '<p>La sauvegarde démarre dès que tu as écrit ton prénom dans un jeu.</p>';
-    f.innerHTML = '<div class="wgs-carte"><h2>💾 Sauvegarde</h2>' + haut +
-      '<h3 style="margin:14px 0 4px;font-size:17px">Retrouver une progression</h3><p class="wgs-petit" style="margin:0">Tu as un code de sauvegarde ? Écris-le ici.</p>' +
-      '<form class="wgs-f"><input name="c" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code de sauvegarde"><button class="wgs-b wgs-main" type="submit">Récupérer</button></form>' +
-      '<p class="wgs-msg" aria-live="polite"></p>' +
-      (c ? '<button class="wgs-lien" type="button" data-a="effacer">Supprimer la sauvegarde</button><br>' : '') +
+        ? '<p>La sauvegarde est arrêtée sur cet appareil.</p><div class="wgs-l"><button class="wgs-b wgs-main" type="button" data-a="reprendre">Créer mon compte</button></div>'
+        : '<p>Le compte se crée tout seul dès que tu as écrit ton prénom dans un jeu : ta progression est alors sauvegardée.</p>';
+    f.innerHTML = '<div class="wgs-carte"><h2>👤 Mon compte</h2>' + haut +
+      '<p class="wgs-msg" data-m="mail" aria-live="polite"></p>' +
+      '<h3 style="margin:14px 0 4px;font-size:17px">Se connecter</h3><p class="wgs-petit" style="margin:0">Tu as déjà un compte ? Écris son code ici.</p>' +
+      '<form class="wgs-f" data-f="code"><input name="c" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code du compte" class="wgs-mono"><button class="wgs-b wgs-main" type="submit">Se connecter</button></form>' +
+      '<button class="wgs-lien" type="button" data-a="perdu">Code perdu ?</button><div data-z="perdu" hidden><p class="wgs-petit" style="margin:0">Écris le mail du parent donné pour le compte : le code y sera renvoyé.</p>' +
+      '<form class="wgs-f" data-f="perdu"><input name="m" type="email" inputmode="email" autocomplete="email" placeholder="Mail d\'un parent" aria-label="Adresse mail d\'un parent"><button class="wgs-b wgs-main" type="submit">Renvoyer</button></form></div>' +
+      '<p class="wgs-msg" data-m="code" aria-live="polite"></p>' +
+      (c ? '<button class="wgs-lien" type="button" data-a="effacer">Supprimer le compte</button><br>' : '') +
       '<button class="wgs-lien" type="button" data-a="fermer">Fermer</button></div>';
-    var msg = f.querySelector('.wgs-msg');
-    var dire = function (t, ok) { msg.className = 'wgs-msg ' + (ok ? 'wgs-ok' : 'wgs-err'); msg.textContent = t; };
+    var dire = function (z, t, ok) { var m = f.querySelector('[data-m=' + z + ']'); m.className = 'wgs-msg ' + (ok ? 'wgs-ok' : 'wgs-err'); m.textContent = t; };
+    var MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     var fermer = function () { f.remove(); };
+    var sur = function (sel, fn) { var x = f.querySelector(sel); if (x) x.addEventListener('click', fn); return x; };
     f.addEventListener('click', function (e) { if (e.target === f) fermer(); });
-    f.querySelector('[data-a=fermer]').addEventListener('click', fermer);
-    var bc = f.querySelector('[data-a=copier]'); if (bc) bc.addEventListener('click', function () { copier(c, bc); });
-    var br = f.querySelector('[data-a=reprendre]'); if (br) br.addEventListener('click', function () { poserCookie('wg_sauve_non', ''); fermer(); demarrer(); });
-    var be = f.querySelector('[data-a=effacer]'); if (be) be.addEventListener('click', function () {
-      if (be.getAttribute('data-ok') !== '1') { be.setAttribute('data-ok', '1'); be.textContent = 'Toucher encore pour confirmer : la sauvegarde en ligne sera supprimée (la progression reste sur cet appareil)'; return; }
+    sur('[data-a=fermer]', fermer);
+    var bc = sur('[data-a=copier]', function () { copier(c, bc); });
+    sur('[data-a=reprendre]', function () { poserCookie('wg_sauve_non', ''); fermer(); demarrer(); });
+    sur('[data-a=autre]', function () { f.querySelector('[data-z=mail]').hidden = false; this.hidden = true; f.querySelector('[data-f=mail] input').focus(); });
+    sur('[data-a=perdu]', function () { f.querySelector('[data-z=perdu]').hidden = false; this.hidden = true; f.querySelector('[data-f=perdu] input').focus(); });
+    var be = sur('[data-a=effacer]', function () {
+      if (be.getAttribute('data-ok') !== '1') { be.setAttribute('data-ok', '1'); be.textContent = 'Toucher encore pour confirmer : le compte en ligne sera supprimé (la progression reste sur cet appareil)'; return; }
       appeler({ action: 'effacer', cle: c }).then(function () {
-        poserCle(''); poserCookie('wg_sauve_non', '1'); try { localStorage.removeItem(META); } catch (e) {} track('sauve-effacee'); fermer();
-      }, function () { dire('Le service ne répond pas. Réessaie dans un instant.'); });
+        poserCle(''); poserCookie('wg_sauve_non', '1'); try { localStorage.removeItem(META); localStorage.removeItem('wg-sauve-mail'); } catch (e) {} track('sauve-effacee'); fermer();
+      }, function () { dire('code', 'Le service ne répond pas. Réessaie dans un instant.'); });
     });
-    f.querySelector('form').addEventListener('submit', function (e) {
+    var fm = f.querySelector('[data-f=mail]'); if (fm) fm.addEventListener('submit', function (e) {
+      e.preventDefault(); var m = this.m.value.trim();
+      if (!MAIL.test(m)) return dire('mail', 'Cette adresse mail ne semble pas valide.');
+      dire('mail', 'Envoi…', true);
+      appeler({ action: 'compte_mail', cle: c, mail: m }).then(function (r) {
+        ecrire('wg-sauve-mail', r.mail || m); track('compte-mail');
+        dire('mail', 'C\'est envoyé ✓ Le mail arrive dans quelques minutes (regarde aussi dans les indésirables).', true); fm.hidden = true;
+      }, function (x) { dire('mail', x && x.message === 'limite' ? 'Déjà 3 envois aujourd\'hui pour cette adresse. Réessaie demain.' : 'Le service ne répond pas. Réessaie dans un instant.'); });
+    });
+    f.querySelector('[data-f=perdu]').addEventListener('submit', function (e) {
+      e.preventDefault(); var m = this.m.value.trim();
+      if (!MAIL.test(m)) return dire('code', 'Cette adresse mail ne semble pas valide.');
+      appeler({ action: 'compte_oubli', mail: m }).then(function () {
+        track('compte-oubli'); dire('code', 'Si un compte est lié à cette adresse, son code y est envoyé dans quelques minutes.', true);
+      }, function () { dire('code', 'Le service ne répond pas. Réessaie dans un instant.'); });
+    });
+    f.querySelector('[data-f=code]').addEventListener('submit', function (e) {
       e.preventDefault();
       var n = propre(this.c.value);
-      if (!n) return dire('Un code de sauvegarde a 8 lettres et chiffres, par exemple K7PM-QX4R.');
-      if (n === c) return dire('C\'est déjà le code de cet appareil.', true);
-      dire('Je cherche…', true);
+      if (!n) return dire('code', 'Un code de compte a 8 lettres et chiffres, par exemple K7PM-QX4R.');
+      if (n === c) return dire('code', 'Tu es déjà connecté avec ce code.', true);
+      dire('code', 'Je cherche…', true);
       appeler({ action: 'charger', cle: n, site: SITE }).then(function (r) {
-        if (!r.existe) return dire('Ce code de sauvegarde n\'existe pas. Vérifie les lettres et les chiffres.');
+        if (!r.existe) return dire('code', 'Ce code n\'existe pas. Vérifie les lettres et les chiffres.');
         if (r.site && r.site.d) appliquerSite(r.site.d);
         if (r.partage && r.partage.d) appliquerPartage(r.partage.d);
         poserCle(n); poserCookie('wg_sauve_non', ''); poserCookie('wg_sauve_vu', n);
+        if (r.mail) ecrire('wg-sauve-mail', r.mail); else try { localStorage.removeItem('wg-sauve-mail'); } catch (x) {}
         var m = { cle: n, es: empreinte(donneesSite()), ts: r.site ? +r.site.t || 0 : 0, ep: empreinte(donneesPartage()), tp: r.partage ? +r.partage.t || 0 : 0, tpEnvoi: Date.now() };
         ecrire(META, m); track('sauve-recuperee');
-        dire('Progression retrouvée ✓', true);
+        dire('code', 'Connecté ✓ Ta progression est là.', true);
         setTimeout(function () { location.reload(); }, 700);
-      }, function () { dire('Le service ne répond pas. Réessaie dans un instant.'); });
+      }, function () { dire('code', 'Le service ne répond pas. Réessaie dans un instant.'); });
     });
     document.body.appendChild(f);
-    var champ = f.querySelector('input'); if (!c && champ) try { champ.focus({ preventScroll: true }); } catch (e) {}
+    var champ = focus === 'mail' ? f.querySelector('[data-f=mail] input') : !c ? f.querySelector('[data-f=code] input') : null;
+    if (champ) try { champ.focus({ preventScroll: true }); } catch (e) {}
   }
 
   /* Bouton dans la barre commune des jeux, s'il y en a une sur la page. */
   function boutonBarre() {
     var nav = document.querySelector('nav.wg-jeux'); if (!nav || nav.querySelector('[data-wg=sauve]')) return;
     var a = document.createElement('a'); a.href = '#sauvegarde'; a.setAttribute('data-wg', 'sauve');
-    a.innerHTML = '💾<span class="wg-l"> Sauvegarde</span>'; a.setAttribute('aria-label', 'Sauvegarde de la progression');
+    a.innerHTML = '👤<span class="wg-l"> Mon compte</span>'; a.setAttribute('aria-label', 'Mon compte : sauvegarde de la progression');
     a.addEventListener('click', function (e) { e.preventDefault(); ouvrir(); });
     nav.appendChild(a);
   }
@@ -220,7 +252,7 @@
 
   function lancer() {
     boutonBarre();
-    if (location.hash === '#sauvegarde' || /[?&]sauvegarde\b/.test(location.search)) ouvrir(); // lien direct : …/?sauvegarde
+    if (location.hash === '#sauvegarde' || location.hash === '#compte' || /[?&]compte\b/.test(location.search) || /[?&]sauvegarde\b/.test(location.search)) ouvrir(); // lien direct : …/?sauvegarde
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} // Chrome, Android : demande à ne pas effacer
     if (cle()) poserCle(cle()); // réécrit le cookie à chaque visite (Safari limite à 7 jours les cookies posés en JavaScript)
     synchroniser().then(demarrer);
