@@ -141,7 +141,10 @@
   }
 
   /* ---------- profils (jusqu'à 4 enfants, progrès séparés) ---------- */
-  function profils() { return store.get('profils', [{ id: 'p1', nom: 'Moi' }]); }
+  /* profils supprimés (11/12/2026, Matthieu : « supprime le deuxième compte Heloise ») : cookie wg_enfants_x = identifiants séparés par des points.
+     Sans lui, un autre jeu qui connaît encore le profil le remettrait dans wg_enfants. Le premier profil (p1) ne se supprime pas. */
+  function supprimes() { return String(lireCookie('wg_enfants_x') || store.get('c-wg_enfants_x', '') || '').split('.').filter(function (x) { return /^p[a-z0-9]{1,15}$/.test(x) && x !== 'p1'; }); }
+  function profils() { var x = supprimes(), l = store.get('profils', [{ id: 'p1', nom: 'Moi' }]).filter(function (p) { return x.indexOf(p.id) < 0; }); return l.length ? l : [{ id: 'p1', nom: 'Moi' }]; }
   function profil() { var l = profils(), a = store.get('profil', 'p1'); return l.filter(function (p) { return p.id === a; })[0] || l[0]; }
   function data(jeu) { return store.get(jeu + '-' + profil().id, { erreurs: {}, best: {}, notes: [] }); }
   function save(jeu, d) { store.set(jeu + '-' + profil().id, d); }
@@ -181,7 +184,8 @@
   function nomPropre(n) { return String(n || '').replace(/[~|]/g, ' ').trim().replace(/\s+/g, ' ').slice(0, 20); }
   function sansNom(n) { return !n || n === 'Moi'; }
   function lireEnfants() {
-    return (reglage('wg_enfants') || '').split('|').map(function (x) { var p = x.split('~'); return /^p[a-z0-9]{0,15}$/.test(p[0]) ? { id: p[0], nom: nomPropre(p[1]), h: (p[2] || '').replace(/[^0-5]/g, '').slice(-12) } : null; }).filter(Boolean);
+    var x = supprimes();
+    return (reglage('wg_enfants') || '').split('|').map(function (x) { var p = x.split('~'); return /^p[a-z0-9]{0,15}$/.test(p[0]) ? { id: p[0], nom: nomPropre(p[1]), h: (p[2] || '').replace(/[^0-5]/g, '').slice(-12) } : null; }).filter(function (e) { return e && x.indexOf(e.id) < 0; });
   }
   function ecrireEnfants(l) { poserCookie('wg_enfants', l.slice(0, 4).map(function (e) { return e.id + '~' + nomPropre(e.nom) + '~' + (e.h || ''); }).join('|')); }
   /* ce site vient de changer un prénom ou l'enfant qui joue : il l'emporte sur le cookie */
