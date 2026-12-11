@@ -20,7 +20,7 @@
   var SERVICE = 'https://dictee-ia.wagramconseil15.workers.dev';
   var SITE = (location.hostname.split('.')[0] || 'local').toLowerCase().replace(/[^a-z]/g, '').slice(0, 20) || 'local';
   var ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // ni I, L, O, 0, 1 (confusions)
-  var PARTAGE = ['wg_enfants', 'wg_enfant', 'wg_classe', 'wg_maitre', 'wg_serie', 'wg_sans_prenom'];
+  var PARTAGE = ['wg_enfants', 'wg_enfant', 'wg_classe', 'wg_maitre', 'wg_serie', 'wg_sans_prenom', 'wg_enfants_x']; // wg_enfants_x = profils supprimés
   var EXCLU = /^wg-sauve|^wg-vu|(^|[-._])(codes?|paiement|unlock|appareil)(@|$)|^wg_appareil$|install|visite|^wg-c-wg_(codes|appareil|sauve)/;
   var META = 'wg-sauve', DELAI = 2 * 60 * 1000;
   var track = function (n) { try { if (window.track) window.track(n); } catch (e) {} };
@@ -63,7 +63,19 @@
       Object.keys(d || {}).forEach(function (k) { if (!EXCLU.test(k) && typeof d[k] === 'string') localStorage.setItem(k, d[k]); });
     } catch (e) {}
   }
-  function appliquerPartage(d) { PARTAGE.forEach(function (k) { if (d && typeof d[k] === 'string') poserCookie(k, d[k]); }); }
+  function appliquerPartage(d) { PARTAGE.forEach(function (k) { if (k !== 'wg_enfants_x' && d && typeof d[k] === 'string') poserCookie(k, d[k]); }); unionSupprimes(d); }
+  /* Profils supprimés : on additionne ceux du serveur et ceux de l'appareil (jamais « le plus récent gagne »), et on les retire de wg_enfants.
+     Renvoie vrai si un profil vient d'être supprimé ici (il faut recharger : le jeu a déjà lu les prénoms). */
+  function unionSupprimes(d) {
+    var ok = function (x) { return /^p[a-z0-9]{1,15}$/.test(x) && x !== 'p1'; };
+    var l = lireCookie('wg_enfants_x').split('.').filter(ok), n = 0;
+    String(d && d.wg_enfants_x || '').split('.').filter(ok).forEach(function (x) { if (l.indexOf(x) < 0) { l.push(x); n++; } });
+    if (n) poserCookie('wg_enfants_x', l.join('.'));
+    var avant = lireCookie('wg_enfants'), apres = avant.split('|').filter(function (e) { return l.indexOf(e.split('~')[0]) < 0; }).join('|');
+    if (apres !== avant) poserCookie('wg_enfants', apres);
+    if (l.indexOf(lireCookie('wg_enfant')) >= 0) poserCookie('wg_enfant', 'p1');
+    return n > 0 || apres !== avant;
+  }
 
   /* ---------- service ---------- */
   function appeler(corps, garder) {
@@ -107,7 +119,7 @@
     var c = cle(); if (!c) return Promise.resolve();
     return appeler({ action: 'charger', cle: c, site: SITE }).then(function (r) {
       if (r.mail) ecrire('wg-sauve-mail', r.mail);
-      var e = etat(), n = e.m, recharger = false;
+      var suppr = unionSupprimes(r.partage && r.partage.d), e = etat(), n = e.m, recharger = false;
       if (r.site && r.site.d && (+r.site.t || 0) > e.ts && empreinte(r.site.d) !== e.es) { appliquerSite(r.site.d); recharger = true; }
       if (r.partage && r.partage.d && (+r.partage.t || 0) > e.tp && empreinte(r.partage.d) !== e.ep) { appliquerPartage(r.partage.d); recharger = true; }
       if (recharger) {
@@ -115,6 +127,7 @@
         var g = 'wg-sauve-recharge-' + c;
         try { if (!sessionStorage.getItem(g)) { sessionStorage.setItem(g, '1'); track('sauve-recuperee-auto'); location.reload(); return; } } catch (x) {}
       }
+      if (suppr) { location.reload(); return; } // un profil supprimé ailleurs : le jeu doit relire les prénoms (le partage nettoyé partira au rechargement)
       return pousser(false, false);
     }, function () {});
   }
@@ -229,7 +242,7 @@
         /* Compte encore vide (par exemple un code choisi, créé d'avance) : on garde la progression de cet appareil et on l'y envoie. */
         var gardeS = !(r.site && r.site.d && Object.keys(r.site.d).length), gardeP = !(r.partage && r.partage.d && r.partage.d.wg_enfants);
         if (!gardeS) appliquerSite(r.site.d);
-        if (!gardeP) appliquerPartage(r.partage.d);
+        if (!gardeP) appliquerPartage(r.partage.d); else unionSupprimes(r.partage && r.partage.d);
         poserCle(n); poserCookie('wg_sauve_non', ''); poserCookie('wg_sauve_vu', n);
         if (r.mail) ecrire('wg-sauve-mail', r.mail); else try { localStorage.removeItem('wg-sauve-mail'); } catch (x) {}
         var m = { cle: n, es: gardeS ? '' : empreinte(donneesSite()), ts: gardeS ? 0 : +r.site.t || 0, ep: gardeP ? '' : empreinte(donneesPartage()), tp: gardeP ? 0 : +r.partage.t || 0, tpEnvoi: Date.now() };
