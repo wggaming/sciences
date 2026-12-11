@@ -151,7 +151,8 @@
     if (!droit() && l.length < 2) return offre('Un profil par enfant, avec la version complète');
     var m = modal('<h2>Qui joue ?</h2><div class="profils">' + l.map(function (p) { return '<button class="btn' + (p.id === profil().id ? ' main' : '') + '" type="button" data-id="' + p.id + '">' + esc(p.nom) + '</button>'; }).join('') + '</div>' +
       (l.length < 4 && droit() ? '<form id="np"><input class="field" name="n" maxlength="20" placeholder="Prénom d\'un autre enfant"><button class="btn" type="submit">Ajouter</button></form>' : '') +
-      '<p class="petit">Chaque enfant garde ses étoiles, ses notes et ses erreurs à réviser, sur cet appareil.</p>');
+      '<p class="petit">Chaque enfant garde ses étoiles, ses notes et ses erreurs à réviser.' + (window.WGSauve ? ' <button class="lien petit" type="button" id="wgs-ouvrir">💾 Sauvegarde et code</button>' : '') + '</p>');
+    var bs = $('#wgs-ouvrir', m); if (bs) bs.addEventListener('click', function () { m.close(); window.WGSauve.ouvrir(); });
     m.querySelectorAll('[data-id]').forEach(function (b) { b.addEventListener('click', function () { store.set('profil', b.getAttribute('data-id')); publierEnfants(); m.close(); onChange(); }); });
     var f = $('#np', m); if (f) f.addEventListener('submit', function (e) {
       e.preventDefault(); var n = nomPropre(f.n.value); if (!n) return;
