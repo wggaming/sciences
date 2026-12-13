@@ -8,7 +8,7 @@
      l'identifiant d'appareil et les listes anti-répétition (EXCLU) ; plus les cookies partagés (PARTAGE : prénoms, enfant qui joue, classe, voix, série).
      Aucun nom de famille, aucun mail, aucune adresse IP gardée. Les codes d'achat ne voyagent pas avec la sauvegarde (plafond de 3 appareils intact).
    - Clés KV : s:<CODE> = partage, s:<CODE>:<site> = données du site ; effacées 400 jours après la dernière sauvegarde.
-   - Synchronisation : à l'ouverture, la version la plus récente gagne (serveur ou appareil) ; si le serveur est plus récent, on l'applique et on recharge une fois.
+   - Synchronisation : à l'ouverture et avant chaque envoi, on FUSIONNE le serveur et l'appareil (13/12, voir « fusion ») ; si la fusion change l'appareil, on recharge une fois.
      Envoi quand quelque chose a changé : au plus toutes les 2 minutes, et quand on quitte la page.
    - Le code est gardé dans le cookie de domaine wg_sauve (tous les jeux) et dans localStorage. S'il est perdu, on le retape dans « 💾 Sauvegarde ».
    11/12 (Matthieu, « code + mail du parent facultatif ») : présenté comme « 👤 Mon compte » ; un parent peut donner son mail (envoi du code par le script Google
@@ -77,6 +77,72 @@
     return n > 0 || apres !== avant;
   }
 
+  /* ---------- fusion (13/12/2026, Matthieu : « Éléonore dit avoir perdu sa progression sur certaines parties ») ----------
+     Avant : « la version la plus récente gagne » remplaçait TOUT le site. Un appareil (ou, sur iPad, Safari et l'appli de l'écran d'accueil, qui ont
+     des stockages séparés) qui avait seulement noté la date du jour devenait « plus récent » et écrasait la progression faite ailleurs.
+     Maintenant, on additionne : étoiles, records, badges, compteurs = le plus haut ; dictées faites = le moins de fautes ; listes (profils, notes) réunies ;
+     réglages, partie en cours, erreurs à réviser = la version la plus récente (sinon une erreur corrigée reviendrait sans cesse). */
+  var RECENT = /(^|[-._])(opt|cfg|tables|mode|sound|son|tempo|voix|vitesse|etoiles|niv|profil|dernier|encours|code|unlock|couches|themes|periodes|err|erreurs|mes|vu)([-._]|$)/;
+  function json(s) { try { return { v: JSON.parse(s) }; } catch (e) { return null; } }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function objet(x) { return x !== null && typeof x === 'object' && !Array.isArray(x); }
+  /* a = valeur de cet appareil, b = celle du serveur ; aRecent : a est la plus récente ; k = nom de la clé (RECENT n'est regardé qu'au premier niveau, et pour « erreurs ») ;
+     moins : dans les dictées faites, le nombre de fautes le plus bas gagne */
+  function fusionValeur(a, b, aRecent, k, haut, moins) {
+    var n = aRecent ? a : b;
+    if ((haut && RECENT.test(k)) || k === 'erreurs') return n;
+    if (typeof a === 'number' && typeof b === 'number') return moins ? Math.min(a, b) : Math.max(a, b);
+    if (objet(a) && objet(b)) {
+      var o = {}, m = moins || (haut && k === 'faites');
+      Object.keys(b).concat(Object.keys(a)).forEach(function (x) { if (!has(o, x)) o[x] = has(a, x) && has(b, x) ? fusionValeur(a[x], b[x], aRecent, x, false, m) : has(a, x) ? a[x] : b[x]; });
+      return o;
+    }
+    if (Array.isArray(a) && Array.isArray(b)) {
+      var id = function (x) { return objet(x) ? (x.id != null ? 'i' + x.id : x.date != null ? 'd' + x.date : x.t != null ? 't' + x.t : null) : null; };
+      if (!a.concat(b).every(function (x) { return id(x) !== null; })) return n;
+      var vieux = aRecent ? b : a, vus = {}, l = [];
+      n.forEach(function (x) { vus[id(x)] = 1; });
+      vieux.forEach(function (x) { if (!vus[id(x)]) { vus[id(x)] = 1; l.push(x); } });
+      l = l.concat(n);
+      if (l.some(function (x) { return x.date != null || x.t != null; })) l.sort(function (x, y) { return (+(x.date || x.t) || 0) - (+(y.date || y.t) || 0); });
+      return l.length > Math.max(a.length, b.length, 20) ? l.slice(-Math.max(a.length, b.length, 20)) : l; // les jeux gardent les 10 à 30 dernières notes
+    }
+    return n;
+  }
+  /* Données d'un site (clé localStorage → texte JSON) */
+  function fusionSite(loc, srv, tLoc, tSrv) {
+    var o = {}, aRecent = tLoc >= tSrv;
+    Object.keys(srv || {}).concat(Object.keys(loc || {})).forEach(function (k) {
+      if (has(o, k) || EXCLU.test(k)) return;
+      var a = loc && loc[k], b = srv && srv[k];
+      if (typeof a !== 'string') { if (typeof b === 'string') o[k] = b; return; }
+      if (typeof b !== 'string' || a === b) { o[k] = a; return; }
+      var ja = json(a), jb = json(b), cle = k.replace(/^(wg-|dictee\.|te-)/, '');
+      o[k] = ja && jb ? JSON.stringify(fusionValeur(ja.v, jb.v, aRecent, cle, true, false)) : aRecent ? a : b;
+    });
+    return o;
+  }
+  /* Cookies partagés : prénoms réunis (id~nom|…), série de jours = la plus avancée et le meilleur record, le reste = le plus récent. */
+  function fusionPartage(loc, srv, tLoc, tSrv) {
+    var o = {}, aRecent = tLoc >= tSrv;
+    loc = loc || {}; srv = srv || {};
+    PARTAGE.forEach(function (k) {
+      var a = loc[k], b = srv[k];
+      if (!a || !b || a === b) { if (a || b) o[k] = a || b; return; }
+      if (k === 'wg_enfants') {
+        var vus = {}, l = [];
+        (aRecent ? a + '|' + b : b + '|' + a).split('|').forEach(function (e) { var i = e.split('~')[0]; if (i && !vus[i]) { vus[i] = 1; l.push(e); } });
+        o[k] = l.join('|');
+      } else if (k === 'wg_enfants_x') {
+        o[k] = a.split('.').concat(b.split('.')).filter(function (x, i, l) { return x && l.indexOf(x) === i; }).join('.');
+      } else if (k === 'wg_serie') {
+        var p = a.split('.'), q = b.split('.'), m = (+p[0] || 0) > (+q[0] || 0) || ((+p[0] || 0) === (+q[0] || 0) && (+p[1] || 0) >= (+q[1] || 0)) ? p : q;
+        o[k] = m[0] + '.' + (m[1] || 0) + '.' + Math.max(+p[2] || 0, +q[2] || 0, +m[1] || 0);
+      } else o[k] = aRecent ? a : b;
+    });
+    return o;
+  }
+
   /* ---------- service ---------- */
   function appeler(corps, garder) {
     var b = JSON.stringify(corps);
@@ -96,39 +162,62 @@
   }
 
   var enCours = false;
+  /* Envoi. Avant d'envoyer, on relit le serveur et on fusionne (13/12) : un autre appareil a pu sauvegarder entre-temps.
+     garder = on quitte la page : pas le temps de relire, on envoie l'état de l'appareil (il garde sa progression : la fusion suivante la remettra). */
   function pousser(garder, forcer) {
     var c = cle(); if (!c || enCours) return Promise.resolve(false);
     var e = etat(), m = e.m, vieux = Date.now() - (m.tpEnvoi || 0) > 7 * 864e5; // le partage est renvoyé au moins une fois par semaine : il garde la sauvegarde en vie
     if (!forcer && !e.changeS && !e.changeP && !vieux) return Promise.resolve(false);
     if (!forcer && !garder && Date.now() - (m.envoi || 0) < DELAI) return Promise.resolve(false);
-    var corps = { action: 'sauver', cle: c, site: SITE };
-    if (e.changeS || forcer) { corps.d = e.s; corps.t = e.ts || Date.now(); }
-    if (e.changeP || forcer || vieux) { corps.p = e.p; corps.tp = e.tp || Date.now(); }
     enCours = true;
-    return appeler(corps, garder).then(function () {
-      enCours = false;
-      var n = meta(); n.cle = c; n.envoi = Date.now();
-      if (corps.d) { n.es = e.es; n.ts = corps.t; }
-      if (corps.p) { n.ep = e.ep; n.tp = corps.tp; n.tpEnvoi = Date.now(); }
-      ecrire(META, n); return true;
-    }, function () { enCours = false; return false; });
+    var lu = garder ? Promise.resolve(null) : appeler({ action: 'charger', cle: c, site: SITE }).then(null, function () { return null; });
+    return lu.then(function (r) {
+      var sd = e.s, pd = e.p;
+      if (r && r.site && r.site.d) { sd = fusionSite(e.s, r.site.d, e.ts || Date.now(), +r.site.t || 0); if (empreinte(sd) !== e.es) appliquerSite(sd); }
+      if (r && r.partage && r.partage.d) { pd = fusionPartage(e.p, r.partage.d, e.tp || Date.now(), +r.partage.t || 0); if (empreinte(pd) !== e.ep) appliquerPartage(pd); }
+      var corps = { action: 'sauver', cle: c, site: SITE }, maintenant = Date.now();
+      if (e.changeS || forcer) { corps.d = sd; corps.t = maintenant; }
+      if (e.changeP || forcer || vieux) { corps.p = pd; corps.tp = maintenant; }
+      return appeler(corps, garder).then(function () {
+        enCours = false;
+        var n = meta(); n.cle = c; n.envoi = Date.now();
+        if (corps.d) { n.es = empreinte(donneesSite()); n.ts = corps.t; }
+        if (corps.p) { n.ep = empreinte(donneesPartage()); n.tp = corps.tp; n.tpEnvoi = Date.now(); }
+        ecrire(META, n); return true;
+      });
+    }).then(null, function () { enCours = false; return false; });
   }
 
-  /* À l'ouverture : la version la plus récente gagne. */
+  /* À l'ouverture : on FUSIONNE la sauvegarde en ligne et l'appareil (13/12 ; avant, la plus récente remplaçait l'autre). */
   function synchroniser() {
     var c = cle(); if (!c) return Promise.resolve();
     return appeler({ action: 'charger', cle: c, site: SITE }).then(function (r) {
       if (r.mail) ecrire('wg-sauve-mail', r.mail);
-      var suppr = unionSupprimes(r.partage && r.partage.d), e = etat(), n = e.m, recharger = false;
-      if (r.site && r.site.d && (+r.site.t || 0) > e.ts && empreinte(r.site.d) !== e.es) { appliquerSite(r.site.d); recharger = true; }
-      if (r.partage && r.partage.d && (+r.partage.t || 0) > e.tp && empreinte(r.partage.d) !== e.ep) { appliquerPartage(r.partage.d); recharger = true; }
-      if (recharger) {
-        n = meta(); n.cle = c; n.es = empreinte(donneesSite()); n.ts = r.site ? +r.site.t || 0 : 0; n.ep = empreinte(donneesPartage()); n.tp = r.partage ? +r.partage.t || 0 : 0; n.tpEnvoi = Date.now(); ecrire(META, n);
-        var g = 'wg-sauve-recharge-' + c;
-        try { if (!sessionStorage.getItem(g)) { sessionStorage.setItem(g, '1'); track('sauve-recuperee-auto'); location.reload(); return; } } catch (x) {}
+      var suppr = unionSupprimes(r.partage && r.partage.d), e = etat(), recharger = false, aEnvoyer = false;
+      var srvS = r.site && r.site.d, srvP = r.partage && r.partage.d, n = meta();
+      n.cle = c;
+      if (srvS) {
+        var sd = fusionSite(e.s, srvS, e.ts, +r.site.t || 0), es = empreinte(sd);
+        if (es !== e.es) { appliquerSite(sd); recharger = true; }
+        /* déjà identique au serveur : rien à renvoyer ; sinon on garde l'empreinte du serveur, l'envoi verra le changement */
+        if (es === empreinte(srvS)) { n.es = es; n.ts = +r.site.t || 0; } else { n.es = empreinte(srvS); n.ts = +r.site.t || 0; aEnvoyer = true; }
       }
-      if (suppr) { location.reload(); return; } // un profil supprimé ailleurs : le jeu doit relire les prénoms (le partage nettoyé partira au rechargement)
-      return pousser(false, false);
+      if (srvP) {
+        var pd = fusionPartage(e.p, srvP, e.tp, +r.partage.t || 0), ep;
+        if (empreinte(pd) !== e.ep) { appliquerPartage(pd); recharger = true; }
+        ep = empreinte(donneesPartage()); // appliquerPartage retire les profils supprimés
+        if (ep === empreinte(srvP)) { n.ep = ep; n.tp = +r.partage.t || 0; n.tpEnvoi = Date.now(); } else { n.ep = empreinte(srvP); n.tp = +r.partage.t || 0; aEnvoyer = true; }
+      }
+      if (srvS || srvP) ecrire(META, n);
+      var fin = function () {
+        if (recharger) {
+          var g = 'wg-sauve-recharge-' + c;
+          try { if (!sessionStorage.getItem(g)) { sessionStorage.setItem(g, '1'); track('sauve-recuperee-auto'); location.reload(); return; } } catch (x) {}
+        }
+        if (suppr) location.reload(); // un profil supprimé ailleurs : le jeu doit relire les prénoms
+      };
+      /* envoyer la fusion AVANT de recharger, sinon le rechargement relirait l'ancienne version du serveur */
+      return pousser(false, aEnvoyer).then(fin, fin);
     }, function () {});
   }
 
@@ -239,17 +328,19 @@
       dire('code', 'Je cherche…', true);
       appeler({ action: 'charger', cle: n, site: SITE }).then(function (r) {
         if (!r.existe) return dire('code', 'Ce code n\'existe pas. Vérifie les lettres et les chiffres.');
-        /* Compte encore vide (par exemple un code choisi, créé d'avance) : on garde la progression de cet appareil et on l'y envoie. */
-        var gardeS = !(r.site && r.site.d && Object.keys(r.site.d).length), gardeP = !(r.partage && r.partage.d && r.partage.d.wg_enfants);
-        if (!gardeS) appliquerSite(r.site.d);
-        if (!gardeP) appliquerPartage(r.partage.d); else unionSupprimes(r.partage && r.partage.d);
+        /* 13/12 : on FUSIONNE le compte et cet appareil (avant, un compte qui avait déjà des données remplaçait la progression de l'appareil).
+           Compte encore vide (code choisi, créé d'avance) : la progression de cet appareil y part telle quelle. Réglages en conflit : ceux du compte. */
+        var srvS = r.site && r.site.d, srvP = r.partage && r.partage.d;
+        if (srvS) appliquerSite(fusionSite(donneesSite(), srvS, 0, +r.site.t || 0));
+        if (srvP) appliquerPartage(fusionPartage(donneesPartage(), srvP, 0, +r.partage.t || 0));
         poserCle(n); poserCookie('wg_sauve_non', ''); poserCookie('wg_sauve_vu', n);
         if (r.mail) ecrire('wg-sauve-mail', r.mail); else try { localStorage.removeItem('wg-sauve-mail'); } catch (x) {}
-        var m = { cle: n, es: gardeS ? '' : empreinte(donneesSite()), ts: gardeS ? 0 : +r.site.t || 0, ep: gardeP ? '' : empreinte(donneesPartage()), tp: gardeP ? 0 : +r.partage.t || 0, tpEnvoi: Date.now() };
+        /* empreintes du serveur : si la fusion apporte quelque chose de cet appareil, l'envoi le verra */
+        var m = { cle: n, es: srvS ? empreinte(srvS) : '', ts: srvS ? +r.site.t || 0 : 0, ep: srvP ? empreinte(srvP) : '', tp: srvP ? +r.partage.t || 0 : 0, tpEnvoi: Date.now() };
         ecrire(META, m); track('sauve-recuperee');
         dire('code', 'Connecté ✓ Ta progression est là.', true);
         var fin = function () { setTimeout(function () { location.reload(); }, 700); };
-        if (gardeS || gardeP) pousser(true, false).then(fin, fin); else fin();
+        pousser(true, false).then(fin, fin);
       }, function () { dire('code', 'Le service ne répond pas. Réessaie dans un instant.'); });
     });
     document.body.appendChild(f);
@@ -266,7 +357,7 @@
     nav.appendChild(a);
   }
 
-  window.WGSauve = { ouvrir: ouvrir, cle: cle, pousser: pousser };
+  window.WGSauve = { ouvrir: ouvrir, cle: cle, pousser: pousser, fusionSite: fusionSite, fusionPartage: fusionPartage };
 
   function lancer() {
     boutonBarre();
