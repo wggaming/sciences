@@ -357,14 +357,46 @@
     nav.appendChild(a);
   }
 
-  window.WGSauve = { ouvrir: ouvrir, cle: cle, pousser: pousser, fusionSite: fusionSite, fusionPartage: fusionPartage };
+  /* ---------- « Qui joue ? » à l'ouverture (13/12/2026, Matthieu : « oui ») ----------
+     Sur un appareil partagé, l'enfant qui joue voyage d'un jeu à l'autre (cookie wg_enfant) : Éléonore arrivait sur le profil de sa sœur et croyait
+     avoir perdu ses étoiles. Dès qu'au moins 2 prénoms existent, on demande qui joue en arrivant, puis plus pendant 30 minutes de jeu
+     (cookie wg_qui, prolongé à chaque page, partagé par tous les jeux). Seulement sur les jeux dont les profils suivent wg_enfant. */
+  var QUI_SITES = ['jeux', 'maths', 'francais', 'anglais', 'sciences', 'localhost'];
+  function enfantsNommes() {
+    var x = lireCookie('wg_enfants_x').split('.');
+    return lireCookie('wg_enfants').split('|').map(function (e) { var p = e.split('~'); return { id: p[0], nom: (p[1] || '').trim() }; })
+      .filter(function (e) { return /^p[a-z0-9]{0,15}$/.test(e.id) && e.nom && e.nom !== 'Moi' && x.indexOf(e.id) < 0; });
+  }
+  function poserQui() {
+    try { var dom = /(^|\.)wagramconseil\.fr$/.test(location.hostname) ? '; domain=.wagramconseil.fr' : '';
+      document.cookie = 'wg_qui=1' + dom + '; path=/; max-age=1800; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
+  }
+  function quiJoue() {
+    if (QUI_SITES.indexOf(SITE) < 0 || /legal|acheter|merci|cgv|404/.test(location.pathname) || document.querySelector('.wgs-fond')) return;
+    var l = enfantsNommes();
+    if (lireCookie('wg_qui') || l.length < 2) { if (lireCookie('wg_qui')) poserQui(); return; }
+    style();
+    var actuel = lireCookie('wg_enfant');
+    var f = document.createElement('div'); f.className = 'wgs-fond'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true');
+    f.innerHTML = '<div class="wgs-carte" style="text-align:center"><h2>Qui joue ?</h2><p class="wgs-petit">Touche ton prénom pour retrouver tes étoiles.</p><div class="wgs-l" style="flex-direction:column">' +
+      l.map(function (e) { return '<button class="wgs-b' + (e.id === actuel ? ' wgs-main' : '') + '" type="button" data-id="' + esc(e.id) + '" style="font-size:22px;padding:16px">' + esc(e.nom) + '</button>'; }).join('') + '</div></div>';
+    var choisir = function (id) {
+      poserQui(); f.remove(); track('qui-joue');
+      if (id && id !== actuel) { poserCookie('wg_enfant', id); location.reload(); }
+    };
+    f.querySelectorAll('[data-id]').forEach(function (b) { b.addEventListener('click', function () { choisir(b.getAttribute('data-id')); }); });
+    f.addEventListener('click', function (e) { if (e.target === f) choisir(''); });
+    document.body.appendChild(f);
+  }
+
+  window.WGSauve = { ouvrir: ouvrir, cle: cle, pousser: pousser, quiJoue: quiJoue, fusionSite: fusionSite, fusionPartage: fusionPartage };
 
   function lancer() {
     boutonBarre();
     if (location.hash === '#sauvegarde' || location.hash === '#compte' || /[?&]compte\b/.test(location.search) || /[?&]sauvegarde\b/.test(location.search)) ouvrir(); // lien direct : …/?sauvegarde
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} // Chrome, Android : demande à ne pas effacer
     if (cle()) poserCle(cle()); // réécrit le cookie à chaque visite (Safari limite à 7 jours les cookies posés en JavaScript)
-    synchroniser().then(demarrer);
+    synchroniser().then(demarrer).then(quiJoue, quiJoue);
     setInterval(function () { if (cle()) pousser(false, false); else demarrer(); }, 20000);
     var partir = function () { if (cle()) pousser(true, false); };
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') partir(); });
