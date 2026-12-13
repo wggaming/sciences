@@ -265,6 +265,17 @@
   /* dire(texte) en français ; dire(texte, 'en') en anglais ; dire([[texte,'fr'],[texte,'en']]) enchaîne. */
   /* Les morceaux sont dits l'un après l'autre (onend) : mettre plusieurs phrases de langues différentes dans la file
      de speechSynthesis fait sauter la 2e sur Safari (iPhone, iPad, Mac) et Chrome. */
+  /* Texte envoyé à la voix (français) : les voix de synthèse lisent mal les inversions à trait d'union.
+     « fabrique-t-on » était dit « fabrique… té… on », « est-ce » « è-se » : on écrit ce qu'on doit ENTENDRE
+     (« fabrique t'on » = « fabrique-ton », « esse » = « èss »). L'écran garde l'orthographe juste. */
+  function pourVoix(t) {
+    var L = 'A-Za-zÀ-ÖØ-öø-ÿŒœ';
+    return String(t)
+      .replace(new RegExp('(^|[^' + L + '])((?:[Qq]u\')?)([Ee])st-ce(?![' + L + '])', 'g'), function (m, a, q, e) { return a + q + e + 'sse'; })
+      .replace(new RegExp('([' + L + ']+)-t-(on|il|elle|ils|elles)(?![' + L + '-])', 'g'), '$1 t\'$2')
+      .replace(new RegExp('([' + L + ']*[tdTD])-(on|il|elle|ils|elles)(?![' + L + '-])', 'g'), '$1 t\'$2')
+      .replace(new RegExp('(^|[^' + L + '])([Aa])s-tu(?![' + L + '])', 'g'), '$1$2 tu');
+  }
   var tour = 0;
   function dire(t, lang, vitesse) {
     if (!son || !t) return;
@@ -274,7 +285,7 @@
       if (occupe) speechSynthesis.cancel();
       var suivant = function (i) {
         if (n !== tour || i >= morceaux.length) return;
-        var x = morceaux[i], en = x[1] === 'en', u = new SpeechSynthesisUtterance(x[0]), fait = false;
+        var x = morceaux[i], en = x[1] === 'en', u = new SpeechSynthesisUtterance(en ? x[0] : pourVoix(x[0])), fait = false;
         u.lang = en ? 'en-GB' : 'fr-FR'; var vx = en ? voix.en : voix.fr; if (vx) { u.voice = vx; u.lang = vx.lang; }
         u.rate = vitesse || (en ? .85 : .95);
         var fin = function () { if (fait) return; fait = true; setTimeout(function () { suivant(i + 1); }, 120); };
@@ -307,7 +318,7 @@
   window.WG = {
     site: SITE, store: store, droit: droit, offre: offre, modal: modal, esc: esc, track: track,
     profil: profil, profilsUI: profilsUI, data: data, save: save, poserPrenom: poserPrenom, plusieurs: function () { return profils().length > 1; }, noterNiveau: noterNiveau, niveauEnfant: niveauEnfant,
-    dire: dire, maitre: maitre, setMaitre: setMaitre, demanderMaitre: demanderMaitre, reglage: reglage, poserCookie: poserCookie, voixEn: function () { try { chercherVoix(); } catch (e) {} return !!voix.en; }, son: function () { return son; }, setSon: setSon,
+    dire: dire, pourVoix: pourVoix, maitre: maitre, setMaitre: setMaitre, demanderMaitre: demanderMaitre, reglage: reglage, poserCookie: poserCookie, voixEn: function () { try { chercherVoix(); } catch (e) {} return !!voix.en; }, son: function () { return son; }, setSon: setSon,
     ok: function () { ton([[660, .18, 0], [880, .28, .12]]); }, non: function () { ton([[220, .25, 0, 'triangle']]); }, gagne: function () { ton([[523, .2, 0], [659, .2, .15], [784, .2, .3], [1047, .5, .45]]); },
     confettis: confettis, shuffle: shuffle, mention: mention, nomCl: nomCl, du: du, au: au, sixOfferte: sixOfferte,
     initAchat: function () {

@@ -47,6 +47,8 @@ const textes = await p.evaluate(TOURS => {
       if (ch.length && !vus.has(kq)) { vus.add(kq); out.push({ id: a.id, champ: 'qcm', q: T(g.q), vis: T(g.vis || ''), rep: bonne ? T(bonne.t) : '', leurres: ch.filter(c => c !== bonne).map(c => T(c.t)), t: '' }); }
     }
   }
+  /* ce que la voix française prononce vraiment (commun.js, pourVoix) */
+  out.forEach(x => { if (!x.en && typeof x.t === 'string') x.v = window.WG.pourVoix(x.t); });
   return { out, site: window.__moteur.M.id };
 }, TOURS).then(r => { SITE = r.site; return r.out; });
 await b.close(); srv.close();
@@ -74,6 +76,8 @@ const fautes = [];
 for (const x of textes) {
   if (x.champ === 'leurre' && LEURRES_FAUTIFS.has(x.id)) continue;
   if (x.champ === 'erreur') { fautes.push(`${x.id} : le générateur plante (${x.t})`); continue; }
+  // Liaisons (13/12/2026, Matthieu : « fabrique t on » au lieu de « fabrique-ton », « est-ce » dit « è-se ») : aucune inversion à trait d'union ne doit arriver telle quelle à la voix.
+  if (x.v) { const m = x.v.match(/[\p{L}]-t-\p{L}+|\p{L}[tdTD]-(?:il|elle|on|ils|elles)(?![\p{L}-])|(?:^|[^\p{L}])(?:[Ee]st-ce|[Aa]s-tu)(?![\p{L}])/u); if (m) fautes.push(`${x.id} [${x.champ}] liaison mal lue par la voix : « ${m[0].trim()} » dans « ${x.v.slice(0, 160)} »`); }
   for (const [nom, f] of REGLES) {
     const m = f(x.t, x.en);
     if (m && !PERMIS.some(r => r.test(m[0]))) fautes.push(`${x.id} [${x.champ}] ${nom} : « ${m[0].trim()} » dans « ${x.t.slice(0, 160)} »`);
