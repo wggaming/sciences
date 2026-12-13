@@ -361,7 +361,7 @@
      Sur un appareil partagé, l'enfant qui joue voyage d'un jeu à l'autre (cookie wg_enfant) : Éléonore arrivait sur le profil de sa sœur et croyait
      avoir perdu ses étoiles. Dès qu'au moins 2 prénoms existent, on demande qui joue en arrivant, puis plus pendant 30 minutes de jeu
      (cookie wg_qui, prolongé à chaque page, partagé par tous les jeux). Seulement sur les jeux dont les profils suivent wg_enfant. */
-  var QUI_SITES = ['jeux', 'maths', 'francais', 'anglais', 'sciences', 'localhost'];
+  var QUI_SITES = ['jeux', 'maths', 'francais', 'anglais', 'sciences', 'geographie', 'histoire', 'dictee', 'localhost']; /* géo, histoire et dictée suivent wg_enfant depuis l'harmonie du 13/12 */
   function enfantsNommes() {
     var x = lireCookie('wg_enfants_x').split('.');
     return lireCookie('wg_enfants').split('|').map(function (e) { var p = e.split('~'); return { id: p[0], nom: (p[1] || '').trim() }; })

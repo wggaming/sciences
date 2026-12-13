@@ -1,5 +1,6 @@
 /* Donner envie de revenir jouer (05/12/2026, demande de Matthieu « essaie tout », « léger, fluide, épuré »).
-   Même fichier dans les dépôts wggaming/maths, francais, anglais et sciences : le garder identique partout. Chargé après commun.js.
+   Même fichier dans les dépôts wggaming/maths, francais, anglais, sciences, et depuis le 12/12/2026 geographie, histoire et dictee (carte, frise, dictée :
+   M.sansDefi, M.sansEclair (dictée : pas de badge éclair, on n'écrit pas vite), M.mot, M.aide, M.deNom, M.teinte, M.site décrivent le jeu ; leur js/commun.js fournit les mêmes fonctions WG) : le garder identique partout. Chargé après commun.js.
    Garde-fous enfants : pas de minuteur, pas de récompense au hasard, pas de notification, jamais de comparaison avec d'autres enfants,
    aucun prix ici. Le prénom reste sur l'appareil (nom du profil, et cookie wg_enfants partagé par les jeux *.wagramconseil.fr) et n'est jamais envoyé.
    1. Série de jours 🔥 : cookie wg_serie (domaine .wagramconseil.fr, partagé par tous les jeux) = AAAAMMJJ.serie.record ; un jour de repos est pardonné.
@@ -72,15 +73,16 @@
   function aventure(M, niv, d, lancer) {
     var c = compte(M, niv, d), b = d.best || {}, suite = c.l.filter(function (a) { return !b[a.id]; })[0] || c.l.filter(function (a) { return (b[a.id] || 0) < 3; })[0];
     W.track('aventure-vue');
-    var z = d.ecl || {}, reste = c.l.length - c.colles, resteE = c.l.length - c.eclairs;
-    var m = W.modal('<h2>Mon album ' + esc(W.du(niv)) + '</h2><p class="petit">' + c.faits + ' jeu' + (c.faits > 1 ? 'x' : '') + ' réussi' + (c.faits > 1 ? 's' : '') + ' sur ' + c.l.length + ' · ' + pluriel(c.colles, 'autocollant') + ' · ⚡ ' + pluriel(c.eclairs, 'badge') + ' éclair. Un jeu à 3 étoiles = un animal pour ton album. Sans faute et très vite = un badge éclair ⚡.</p>' +
+    var z = d.ecl || {}, reste = c.l.length - c.colles, resteE = M.sansEclair ? 1 : c.l.length - c.eclairs, mot = M.mot || { s: 'jeu', p: 'jeux', r: 'réussi' };
+    var m = W.modal('<h2>Mon album ' + esc(W.du(niv)) + '</h2><p class="petit">' + c.faits + ' ' + (c.faits > 1 ? mot.p : mot.s) + ' ' + mot.r + (c.faits > 1 ? 's' : '') + ' sur ' + c.l.length + ' · ' + pluriel(c.colles, 'autocollant') +
+      (M.sansEclair ? '. ' + esc(M.aide || '') : ' · ⚡ ' + pluriel(c.eclairs, 'badge') + ' éclair. Un jeu à 3 étoiles = un animal pour ton album. Sans faute et très vite = un badge éclair ⚡.') + '</p>' +
       '<ol class="chemin">' + c.l.map(function (a) {
         var e = b[a.id] || 0;
         return '<li class="' + (e >= 3 ? 'colle' : e ? 'fait' : '') + (z[a.id] ? ' eclair' : '') + (suite && a.id === suite.id ? ' suite' : '') + '"><button type="button" data-a="' + a.id + '" title="' + esc(a.titre) + '" aria-label="' + esc(a.titre) + (e >= 3 ? ', autocollant gagné' : e ? ', réussi' : '') + (z[a.id] ? ', badge éclair' : '') + '">' + (e >= 3 ? animal(M, a.id) : a.emoji) + '</button></li>';
       }).join('') + '</ol>' +
       (suite ? '<p class="petit cadeau-tease">🎁 Album rempli = une image cadeau' + (prenom() ? ' à ton prénom' : '') + '. Encore ' + pluriel(reste, 'autocollant') + ' !</p><div class="go"><button class="btn main" type="button" data-a="' + suite.id + '">▶ Étape suivante : ' + esc(suite.titre) + '</button></div>'
         : '<p><b>Tout l\'album ' + esc(W.du(niv)) + ' est rempli. Bravo !</b></p><div class="go"><button class="btn main" type="button" data-cadeau="">🎁 Ouvrir mon cadeau</button>' + (resteE ? '' : '<button class="btn main or" type="button" data-cadeau="or">🏅 Mon cadeau en or</button>') + '</div>' +
-          (resteE ? '<p class="petit cadeau-tease">⚡ Encore ' + pluriel(resteE, 'badge') + ' éclair pour gagner la version en or de ton cadeau !</p>' : '')));
+          (resteE && !M.sansEclair ? '<p class="petit cadeau-tease">⚡ Encore ' + pluriel(resteE, 'badge') + ' éclair pour gagner la version en or de ton cadeau !</p>' : '')));
     m.querySelectorAll('[data-a]').forEach(function (x) { x.addEventListener('click', function () { m.close(); lancer(x.getAttribute('data-a')); }); });
     m.querySelectorAll('[data-cadeau]').forEach(function (x) { x.addEventListener('click', function () { m.close(); cadeau(M, niv, x.getAttribute('data-cadeau') === 'or'); }); });
   }
@@ -104,7 +106,7 @@
   function dessiner(M, niv, or, quand) {
     var L = 1200, H = 1600, cv = document.createElement('canvas'), g = cv.getContext('2d'), c = compte(M, niv, W.data(M.id)), p = prenom(), hasard = graine(M.id + niv);
     cv.width = L; cv.height = H;
-    var t = or ? ['#f7b733', '#e2852b'] : TEINTES[M.id] || TEINTES.maths, fond = g.createLinearGradient(0, 0, L, H);
+    var t = or ? ['#f7b733', '#e2852b'] : TEINTES[M.id] || M.teinte || TEINTES.maths, fond = g.createLinearGradient(0, 0, L, H);
     fond.addColorStop(0, t[0]); fond.addColorStop(1, t[1]); g.fillStyle = fond; g.fillRect(0, 0, L, H);
     /* rayons de soleil derrière le trophée */
     g.save(); g.translate(L / 2, 420); g.fillStyle = 'rgba(255,255,255,.10)';
@@ -128,7 +130,7 @@
     /* félicitations */
     g.fillStyle = '#fff'; g.save(); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 12; g.shadowOffsetY = 4;
     ecrire(g, 'Bravo' + (p ? ', ' + p : '') + ' !', L / 2, 670, 104, 700, 1060); g.restore();
-    ecrire(g, 'Tu as rempli tout ton album ' + (DE_MATIERE[M.id] || '') + ' ' + W.du(niv), L / 2, 758, 46, 500, 1080);
+    ecrire(g, 'Tu as rempli tout ton album ' + (DE_MATIERE[M.id] || M.deNom || '') + ' ' + W.du(niv), L / 2, 758, 46, 500, 1080);
     if (or) ecrire(g, 'et gagné tous les badges éclair ⚡', L / 2, 814, 46, 500, 1080);
     /* planche d'autocollants */
     var cy = or ? 860 : 830, ch = 1440 - cy;
@@ -149,7 +151,7 @@
     });
     /* date et signature */
     g.fillStyle = '#fff'; ecrire(g, quand, L / 2, 1500, 40, 600, 1000);
-    g.globalAlpha = .85; ecrire(g, 'Wagram Jeux · ' + M.id + '.wagramconseil.fr', L / 2, 1556, 30, 500, 1000); g.globalAlpha = 1;
+    g.globalAlpha = .85; ecrire(g, 'Wagram Jeux · ' + (M.site || M.id) + '.wagramconseil.fr', L / 2, 1556, 30, 500, 1000); g.globalAlpha = 1;
     return cv;
   }
   function cadeau(M, niv, or) {
@@ -165,7 +167,7 @@
     var pret = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 60px Fredoka'), document.fonts.load('500 40px Fredoka')]).catch(function () {}) : Promise.resolve();
     pret.then(function () {
       var cv = dessiner(M, niv, or, quand), img = new Image();
-      img.className = 'cadeau-img'; img.alt = 'Image cadeau : album ' + (DE_MATIERE[M.id] || '') + ' ' + W.du(niv) + ' complet' + (p ? ', bravo ' + p : '');
+      img.className = 'cadeau-img'; img.alt = 'Image cadeau : album ' + (DE_MATIERE[M.id] || M.deNom || '') + ' ' + W.du(niv) + ' complet' + (p ? ', bravo ' + p : '');
       img.src = cv.toDataURL('image/png');
       var bt = m.querySelector('.cadeau-boite'); bt.innerHTML = ''; bt.appendChild(img);
       m.querySelector('#cad-garder').onclick = function () {
@@ -192,9 +194,9 @@
   /* ---------- la ligne discrète de l'accueil ---------- */
   function ligne(M, niv, d) {
     var s = lireSerie(), c = compte(M, niv, d), fait = jourFait(M, niv);
-    return '<div class="fid">' +
-      '<button type="button" class="fid-b' + (fait ? ' fait' : '') + '" data-fid="jour">' + (fait ? '✅ Défi du jour fait' : '🎯 Défi du jour') + '</button>' +
-      '<button type="button" class="fid-b" data-fid="aventure" aria-label="Mon album : ' + c.colles + ' autocollant' + (c.colles > 1 ? 's' : '') + ' sur ' + c.l.length + '">📒 Mon album · 🐾 ' + c.colles + '/' + c.l.length + (c.eclairs ? ' · ⚡ ' + c.eclairs : '') + (c.l.length && c.colles === c.l.length ? ' 🎁' : '') + '</button>' +
+    return '<div class="fid">' + (M.sansDefi ? '' : /* carte, frise et dictée : pas de défi du jour (12/12/2026) */
+      '<button type="button" class="fid-b' + (fait ? ' fait' : '') + '" data-fid="jour">' + (fait ? '✅ Défi du jour fait' : '🎯 Défi du jour') + '</button>') +
+      '<button type="button" class="fid-b" data-fid="aventure" aria-label="Mon album : ' + c.colles + ' autocollant' + (c.colles > 1 ? 's' : '') + ' sur ' + c.l.length + '">📒 <span class="fid-l">Mon album · </span>🐾 ' + c.colles + '/' + c.l.length + (c.eclairs ? ' · ⚡ ' + c.eclairs : '') + (c.l.length && c.colles === c.l.length ? ' 🎁' : '') + '</button>' +
       (s.n ? '<span class="fid-s" title="Jours de jeu d\'affilée">🔥 ' + s.n + ' jour' + (s.n > 1 ? 's' : '') + '</span>' : '') +
       '</div>';
   }
