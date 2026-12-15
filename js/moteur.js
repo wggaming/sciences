@@ -7,7 +7,12 @@
      Avant la partie, l'enfant choisit ; c'est retenu sur l'appareil. Le générateur lit R.opt(id, défaut) : la valeur, ou la liste cochée.
      Contrôle, défi du jour, « Mes erreurs » et tests : réglages par défaut (tout le programme du jeu).
    Question : { cle, vis (html), q (html), dit (texte lu, ou [[texte,'fr'],[texte,'en']]), choix: [{ t (html), v, dit }] ou ['a','b'],
-               rep (valeur juste), saisie ('nombre' ou 'decimal' : clavier à la place des choix), expl (html si erreur), cols } */
+               rep (valeur juste), saisie ('nombre' ou 'decimal' : clavier à la place des choix), expl (html si erreur), cols }
+   Problème pas à pas (15/12/2026, démarche d'une enseignante de GS-CP ; Matthieu : « applique ce qu'elle a proposé à partir du CP ») :
+     la question porte en plus { enonce (html), enonceDit, type, etapes: [{ e (clé), nom, q, dit, choix, rep, multi, expl, cols }] }.
+     Les étapes passent d'abord (trier les nombres utiles, dire ce qu'on cherche, choisir le schéma…), puis vient le calcul (q, rep, saisie).
+     multi : rep est la liste des bons choix, l'enfant les touche tous (un choix peut porter son expl). Le point n'est gagné que si tout est juste du premier coup.
+     Mesure, par enfant : d.etapes[atelier][type][étape] = [réussies, ratées] ; l'écran de fin montre l'étape qui bloque et propose de retravailler un type. */
 (function () {
   'use strict';
   var M = window.MATIERE, W = window.WG, F = window.WGF, $ = function (s, r) { return (r || document).querySelector(s); };
@@ -282,7 +287,7 @@
   function partie(a, l, mode, rep) {
     S.at = a; S.q = l; S.i = rep ? rep.i : 0; S.score = rep ? rep.score : 0; S.rate = rep ? rep.rate || [] : []; S.mode = mode;
     /* badge éclair (js/fidelite.js) : temps de jeu actif, page visible seulement ; une partie reprise ne compte pas */
-    S.dur = rep ? null : 0; S.t0 = Date.now();
+    S.dur = rep ? null : 0; S.t0 = Date.now(); S.et = 0; S.ko = {}; S.bil = {};
     document.body.classList.add('en-jeu');
     zone.innerHTML = '<div class="jeu"><div class="barre"><button class="btn retour" type="button" id="retour" aria-label="Retour aux ateliers">←</button><b class="titre">' + a.emoji + ' ' + esc(a.titre) + '</b><span class="pill" id="compte"></span></div>' +
       '<div class="prog"><i id="prog"></i></div><div id="carte"></div>' + plusLoin(a, mode) + '</div>';
@@ -296,15 +301,72 @@
     var t = q.dit !== undefined ? q.dit : (a.audio ? texte(q.q || '') : null);
     if (t) W.dire(t, a.lang === 'en' && !Array.isArray(t) ? 'en' : 'fr');
   }
+  /* ---------- problème pas à pas : énoncé toujours visible, suivi des étapes, puis une étape à la fois ---------- */
+  function entete(q) {
+    var noms = q.etapes.map(function (e) { return e.nom; }).concat([q.nomCalcul || 'Calcul']);
+    return '<ol class="etapes" aria-label="Étapes">' + noms.map(function (n, i) { return '<li class="' + (i < S.et ? 'fait' : i === S.et ? 'en' : '') + '"' + (i === S.et ? ' aria-current="step"' : '') + '>' + (i < S.et ? '✓ ' : (i + 1) + '. ') + esc(n) + '</li>'; }).join('') + '</ol>' +
+      '<div class="enonce"><p>' + q.enonce + '</p><button class="ico reecouter" type="button" id="re-enonce" aria-label="Réécouter l\'histoire" title="Réécouter l\'histoire"><span aria-hidden="true">🔊</span> L\'histoire</button></div>';
+  }
+  function brancherEnonce(q) { var b = $('#re-enonce'); if (b) b.addEventListener('click', function () { W.dire(q.enonceDit || texte(q.enonce)); }); }
+  function etape(q) {
+    var et = q.etapes[S.et], ch = choixNorm(et), bons = et.multi ? et.rep.map(String) : [String(et.rep)], pris = {};
+    garder();
+    $('#compte').textContent = (S.i + 1) + ' / ' + S.q.length;
+    $('#prog').style.width = ((S.i + S.et / (q.etapes.length + 1)) / S.q.length * 100) + '%';
+    $('#carte').innerHTML = entete(q) + (et.vis ? '<div class="vis">' + et.vis + '</div>' : '') +
+      '<div class="ask"><p id="q">' + et.q + '</p><button class="ico reecouter" type="button" id="redire" aria-label="Réécouter la consigne" title="Réécouter"><span aria-hidden="true">🔊</span> Réécouter</button></div>' +
+      '<div class="qcm c' + (et.cols || 1) + (et.multi ? ' multi' : '') + '">' + ch.map(function (c, i) { return '<button class="btn" type="button" data-i="' + i + '"' + (et.multi ? ' aria-pressed="false"' : '') + '>' + c.t + '</button>'; }).join('') + '</div><div id="aide" hidden></div>';
+    brancherEnonce(q);
+    var consigne = et.dit !== undefined ? et.dit : texte(et.q);
+    $('#redire').addEventListener('click', function () { W.dire(consigne); });
+    /* 1re étape : l'histoire est lue, puis la consigne (énoncé lu à voix haute pour les non-lecteurs) */
+    setTimeout(function () { if (S.q[S.i] === q && q.etapes[S.et] === et) W.dire(S.et ? consigne : (q.enonceDit || texte(q.enonce)) + ' ' + consigne); }, 250);
+    S.fini = false; S.clavier = null;
+    var fini = false, finir = function () { if (fini) return; fini = true; S.et++; setTimeout(function () { if (S.q[S.i] === q) question(); }, 700); };
+    $('#carte').querySelectorAll('[data-i]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (fini) return;
+        var c = ch[+b.getAttribute('data-i')], ok = bons.indexOf(String(c.v)) >= 0;
+        if (et.multi) {
+          if (pris[c.v]) return;
+          pris[c.v] = 1; b.disabled = true; b.setAttribute('aria-pressed', 'true'); b.classList.add(ok ? 'ok' : 'ko');
+          if (!ok) { S.ko[et.e] = 1; W.non(); var m = c.expl || et.expl || ''; $('#aide').innerHTML = '<p class="expl">' + m + '</p>'; $('#aide').hidden = !m; if (m) W.dire(texte(m)); return; }
+          W.ok();
+          if (bons.every(function (x) { return pris[x]; })) { if (!S.ko[et.e]) $('#aide').hidden = true; finir(); }
+          return;
+        }
+        $('#carte').querySelectorAll('[data-i]').forEach(function (x) { x.disabled = true; if (bons.indexOf(String(ch[+x.getAttribute('data-i')].v)) >= 0) x.classList.add('ok'); });
+        if (ok) { W.ok(); return finir(); }
+        b.classList.add('ko'); S.ko[et.e] = 1; W.non();
+        var bonne = ch.filter(function (x) { return bons.indexOf(String(x.v)) >= 0; })[0];
+        $('#aide').innerHTML = (et.expl ? '<p class="expl">' + et.expl + '</p>' : '') + '<button class="btn main" type="button" id="suite">Continuer →</button>';
+        $('#aide').hidden = false;
+        W.dire(et.expl ? texte(et.expl) : 'La bonne réponse : ' + (bonne.dit || texte(bonne.t)));
+        $('#suite').addEventListener('click', function () { fini = true; S.et++; question(); });
+        $('#suite').focus({ preventScroll: true });
+      });
+    });
+  }
+  /* mesure : chaque étape du problème, réussie du premier coup ou non (par enfant, et pour l'écran de fin) */
+  function noterEtapes(q, juste, d) {
+    var t = q.type || '-', x; d.etapes = d.etapes || {}; d.etapes[q.at] = d.etapes[q.at] || {}; x = d.etapes[q.at][t] = d.etapes[q.at][t] || {};
+    q.etapes.map(function (e) { return [e.e, e.nom]; }).concat([['calcul', q.nomCalcul || 'Calcul']]).forEach(function (e) {
+      var ok = e[0] === 'calcul' ? juste : !S.ko[e[0]];
+      x[e[0]] = x[e[0]] || [0, 0]; x[e[0]][ok ? 0 : 1]++;
+      var b = S.bil[e[0]] = S.bil[e[0]] || { nom: e[1], ok: 0, n: 0 }; b.n++; if (ok) b.ok++;
+    });
+  }
   function question() {
-    var q = S.q[S.i], a = atelierDe(q), ch = choixNorm(q);
+    var q = S.q[S.i];
+    if (q.etapes && S.et < q.etapes.length) return etape(q);
+    var a = atelierDe(q), ch = choixNorm(q);
     garder();
     $('#compte').textContent = (S.i + 1) + ' / ' + S.q.length;
     $('#prog').style.width = (S.i / S.q.length * 100) + '%';
     var peutLire = q.dit !== undefined || a.audio;
     /* appareil sans voix anglaise : on écrit le mot anglais pour que le jeu reste jouable */
     var ecrit = a.lang === 'en' && typeof q.dit === 'string' && !W.voixEn() ? '<p class="sans-voix">' + esc(q.dit) + '</p>' : '';
-    var html = (q.vis || ecrit ? '<div class="vis">' + (q.vis || '') + ecrit + '</div>' : '') +
+    var html = (q.etapes ? entete(q) : '') + (q.vis || ecrit ? '<div class="vis">' + (q.vis || '') + ecrit + '</div>' : '') +
       '<div class="ask"><p id="q">' + (q.q || '') + '</p>' + (peutLire ? '<button class="ico reecouter" type="button" id="redire" aria-label="Réécouter la question" title="Réécouter"><span aria-hidden="true">🔊</span> Réécouter</button>' : '') + '</div>';
     if (q.saisie) {
       html += '<div class="saisie"><output id="val" aria-live="polite">&nbsp;</output><div class="pave">' +
@@ -319,6 +381,7 @@
     }
     html += '<div id="aide" hidden></div>';
     $('#carte').innerHTML = html;
+    if (q.etapes) { brancherEnonce(q); $('#prog').style.width = ((S.i + q.etapes.length / (q.etapes.length + 1)) / S.q.length * 100) + '%'; }
     if (peutLire) { $('#redire').addEventListener('click', function () { lire(q); }); setTimeout(function () { if (S.q[S.i] === q) lire(q); }, 250); }
     if (q.saisie) {
       var v = '';
@@ -349,15 +412,17 @@
   }
   function repondre(v, b) {
     if (S.fini) return; S.fini = true;
-    var q = S.q[S.i], a = atelierDe(q), juste = egal(v, q.rep), d = D();
+    var q = S.q[S.i], a = atelierDe(q), juste = egal(v, q.rep), d = D(), net = juste;
+    if (q.etapes) { noterEtapes(q, juste, d); net = juste && !Object.keys(S.ko).length; W.save(M.id, d); }
     if (q.saisie) $('#val').classList.add(juste ? 'ok' : 'ko');
     else {
       $('#carte').querySelectorAll('[data-i]').forEach(function (x) { var c = choixNorm(q)[+x.getAttribute('data-i')]; if (egal(c.v, q.rep)) x.classList.add('ok'); x.disabled = true; });
       if (!juste && b) b.classList.add('ko');
     }
     if (juste) {
-      S.score++; W.ok();
-      if (d.erreurs && d.erreurs[q.cle]) { delete d.erreurs[q.cle]; W.save(M.id, d); }
+      W.ok();
+      if (net) { S.score++; if (d.erreurs && d.erreurs[q.cle]) { delete d.erreurs[q.cle]; W.save(M.id, d); } }
+      else { S.rate.push(q); d.erreurs = d.erreurs || {}; d.erreurs[q.cle] = q; W.save(M.id, d); }
       setTimeout(suivante, 900);
     } else {
       W.non(); S.rate.push(q);
@@ -374,7 +439,7 @@
     }
   }
   function suivante() {
-    S.i++;
+    S.i++; S.et = 0; S.ko = {};
     if (S.i < S.q.length) return question();
     fin();
   }
@@ -405,6 +470,26 @@
     var b = BASE_ECLAIR[niv] || 5;
     return Math.round(l.reduce(function (t, q) { var x = texte(q.q || ''), y = typeof q.dit === 'string' ? q.dit : ''; return t + b + .09 * Math.max(x.length, y.length); }, 0)) * 1000;
   }
+  /* Bilan d'un problème pas à pas : l'étape qui bloque dans cette partie, puis, pour l'adulte, la réussite par type de problème (toutes les parties de l'enfant)
+     et un bouton pour retravailler le type le moins réussi (réglage « types » du jeu). */
+  function bilan(a, d) {
+    var k = Object.keys(S.bil || {}), r = { html: '' };
+    if (!k.length) return r;
+    var pc = function (x) { return x.n ? x.ok / x.n : 1; }, pire = k.slice().sort(function (x, y) { return pc(S.bil[x]) - pc(S.bil[y]); })[0];
+    r.html = '<div class="bilan"><p class="fin-conseil"><b>Mes étapes</b></p><ul>' + k.map(function (x) { var b = S.bil[x]; return '<li>' + (b.ok === b.n ? '✅' : '🟠') + ' ' + esc(b.nom) + ' : ' + b.ok + ' / ' + b.n + '</li>'; }).join('') + '</ul>' +
+      (pc(S.bil[pire]) < 1 ? '<p class="petit">Ce qui coince le plus : <b>' + esc(S.bil[pire].nom) + '</b>.</p>' : '<p class="petit">Toutes les étapes sont réussies. Bravo !</p>');
+    var g = (a.options || []).filter(function (o) { return o.id === 'types'; })[0], T = ((d.etapes || {})[a.id]) || {}, lab = {};
+    if (g && S.mode === 'atelier') {
+      g.choix.forEach(function (c) { lab[c[0]] = c[1]; });
+      var noms = k.map(function (x) { return S.bil[x].nom; }), lignes = Object.keys(T).filter(function (t) { return lab[t]; }), faible = null, fv = 2;
+      var cell = function (z) { return z && z[0] + z[1] ? Math.round(z[0] / (z[0] + z[1]) * 100) + '\u00a0%' : '–'; };
+      lignes.forEach(function (t) { var s = 0, nn = 0; k.forEach(function (x) { var z = T[t][x]; if (z) { s += z[0]; nn += z[0] + z[1]; } }); var v = nn ? s / nn : 1; if (v < fv && v < 0.8) { fv = v; faible = t; } });
+      if (lignes.length) r.html += '<details class="revoir"><summary>Pour l\'adulte : réussite par type de problème</summary><div class="tab-bilan"><table><thead><tr><th></th>' + noms.map(function (n) { return '<th>' + esc(n) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        lignes.map(function (t) { return '<tr><th>' + esc(lab[t]) + '</th>' + k.map(function (x) { return '<td>' + cell(T[t][x]) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div><p class="petit">Toutes les parties de cet enfant sur ce jeu. Une étape sous 80 % : à retravailler.</p></details>';
+      if (faible) { r.type = faible; r.opt = g.id; r.html += '<p style="margin:8px 0 0"><button class="btn" type="button" id="retravail">🎯 Retravailler : ' + esc(lab[faible]) + '</button></p>'; }
+    }
+    return r.html += '</div>', r;
+  }
   function fin() {
     var duree = tempsJeu(), seuil = seuilEclair(S.q, S.niv);
     S.clavier = null; W.store.set(cleCours(), null); W.noterNiveau(S.niv);
@@ -417,6 +502,7 @@
     W.save(M.id, d); majEtoiles();
     if (e >= 2 || (note !== null && note >= 15)) { W.gagne(); W.confettis(); }
     W.track('fin-' + (S.mode === 'atelier' ? a.id : S.mode) + '-' + sc);
+    var bil = bilan(a, d);
     var extra = F ? F.fin({ M: M, niv: S.niv, mode: S.mode, a: a, sc: sc, n: n, e: e, avant: avant, rec: rec, duree: duree, seuil: seuil }) : '';
     var titre = note !== null ? W.mention(note) : e === 3 ? 'Parfait !' : e === 2 ? 'Très bien !' : e === 1 ? 'Bien joué !' : 'On recommence ?';
     var gratuitFini = !plein && S.mode === 'atelier', r = reste();
@@ -430,7 +516,7 @@
     }
     var nb = M.ateliers.length;
     $('#carte').innerHTML = '<div class="card fin"><h2>' + titre + '</h2><p class="note">' + (note !== null ? note + ' / 20' : sc + ' / ' + n) + '</p>' +
-      (S.mode === 'atelier' ? '<p class="st gros">' + '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i></p>' : '') + extra +
+      (S.mode === 'atelier' ? '<p class="st gros">' + '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i></p>' : '') + bil.html + extra +
       apres + (S.rate.length ? '<details class="revoir"><summary>Revoir mes erreurs (' + S.rate.length + ')</summary><ul>' + S.rate.map(function (q) { var b = choixNorm(q).filter(function (c) { return egal(c.v, q.rep); })[0]; return '<li>' + (q.q ? texte(q.q) + ' ' : '') + '→ <b>' + (b ? b.t : esc(R.nb(q.rep))) + '</b></li>'; }).join('') + '</ul></details>' : '') +
       '<div class="go">' + (S.mode === 'jour' ? '' : '<button class="btn main" type="button" id="encore">Rejouer</button>') + (S.mode === 'atelier' && a.options ? '<button class="btn" type="button" id="regler">⚙️ Changer ce que je révise</button>' : '') + '<button class="btn" type="button" id="menu">Autres jeux</button></div><p style="margin:10px 0 0"><button class="btn" type="button" id="defi">📲 Défier un copain</button></p>' +
       (gratuitFini ? '<div class="apres"><p>' + (r ? 'Encore <b>' + r + (r > 1 ? ' parties gratuites' : ' partie gratuite') + '</b>. ' : 'C\'était ta dernière partie gratuite. ') + 'La version complète ouvre les <b>' + nb + ' jeux</b> ' + M.niveaux.slice(0, -1).map(W.du).join(', ') + ' et ' + W.du(M.niveaux[M.niveaux.length - 1]) + ', le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><p class="petit">' + (S.niv === '6E' ? 'Pass 6e : 9,99 € à vie (les 4 matières de 6e)' + (W.sixOfferte() ? ', ou Pass famille : 19,99 €, qui ouvre aussi la 6e jusqu\'au 31 décembre.' : '.') : 'Pass ' + S.niv + ' : 9,99 € à vie (les 4 matières), ou Pass famille : 19,99 € pour toutes les classes.') + '</p><button class="btn gold" type="button" id="voir-offre">Voir la version complète</button></div>' : '') +
@@ -441,6 +527,7 @@
     $('#menu').addEventListener('click', accueil);
     $('#carte').querySelectorAll('[data-prop]').forEach(function (b) { b.addEventListener('click', function () { var x = parId(b.getAttribute('data-prop')); W.track('fin-prop-' + x.id); if (x.niv !== S.niv) niveau(x.niv); lancer(x.id); }); });
     if ($('#regler')) $('#regler').addEventListener('click', function () { lancer(a.id); });
+    if (bil.type) $('#retravail').addEventListener('click', function () { var o = optLues(a); o[bil.opt] = [bil.type]; W.store.set('opt-' + M.id + '-' + a.id, o); W.track('retravail-' + a.id); lancer(a.id, true); });
     var vo = $('#voir-offre'); if (vo) vo.addEventListener('click', function () { W.track('fin-offre'); W.offre(null, false, { src: 'fin' }); });
   }
 
@@ -468,10 +555,16 @@
   W.initAchat();
   window.__moteur = { etat: function () { return S; }, R: R, M: M, lancer: lancer, accueil: accueil, niveau: niveau, reste: reste,
     /* pour les tests : la question en cours et l'indice de la bonne réponse */
-    aide: function () { var q = S.q[S.i]; if (!q || S.mode === 'accueil' || S.mode === 'reglage') return null; var ch = choixNorm(q), idx = -1; ch.forEach(function (c, i) { if (egal(c.v, q.rep)) idx = i; }); return { saisie: q.saisie || null, rep: String(q.rep).replace('.', ','), idx: idx, n: ch.length }; },
+    aide: function () { var q = S.q[S.i]; if (!q || S.mode === 'accueil' || S.mode === 'reglage') return null;
+      if (q.etapes && S.et < q.etapes.length) { var et = q.etapes[S.et], bons = (et.multi ? et.rep : [et.rep]).map(String), l = []; choixNorm(et).forEach(function (c, i) { if (bons.indexOf(String(c.v)) >= 0) l.push(i); }); return { etape: et.e, idx: l, n: et.choix.length }; }
+      var ch = choixNorm(q), idx = -1; ch.forEach(function (c, i) { if (egal(c.v, q.rep)) idx = i; }); return { saisie: q.saisie || null, rep: String(q.rep).replace('.', ','), idx: idx, n: ch.length }; },
     /* pour les tests : vérifie qu'un atelier fabrique des questions justes (bonne réponse présente, choix distincts) */
     optHasard: optHasard, optDefaut: optDefaut,
     verifier: function (id, n) { var a = parId(id), pb = []; for (var k = 0; k < (n || 200); k++) { R.o = a.options && k % 2 ? optHasard(a) : optDefaut(a); var q = a.gen(R), ch = choixNorm(q), vus = {}, txt = {};
+      (q.etapes || []).forEach(function (et) { var c2 = choixNorm(et), v2 = {}, t2 = {}, bons = (et.multi ? et.rep : [et.rep]).map(String), nb = c2.filter(function (c) { return bons.indexOf(String(c.v)) >= 0; }).length;
+        if (nb !== bons.length || (!et.multi && nb !== 1)) pb.push('étape ' + et.e + ' : ' + nb + ' bonnes réponses pour ' + bons.length + ' dans ' + texte(q.enonce || ''));
+        if (c2.length < 2) pb.push('étape ' + et.e + ' : moins de 2 choix');
+        c2.forEach(function (c) { if (v2[String(c.v)] || t2[texte(c.t)]) pb.push('étape ' + et.e + ' : choix en double ' + texte(c.t)); v2[String(c.v)] = 1; t2[texte(c.t)] = 1; }); });
       if (q.saisie) { if (!/^-?\d+(\.\d+)?$/.test(String(q.rep))) pb.push('saisie non numérique ' + q.rep); continue; }
       if (ch.length < 2) pb.push('moins de 2 choix'); var bon = ch.filter(function (c) { return egal(c.v, q.rep); }).length; if (bon !== 1) pb.push(bon + ' bonnes réponses : ' + texte(q.q || '') + ' / ' + q.rep + ' / ' + ch.map(function (c) { return c.v; }).join('|'));
       ch.forEach(function (c) { if (vus[String(c.v)] || txt[texte(c.t)]) pb.push('choix en double : ' + texte(c.t) + ' dans ' + texte(q.q || '')); vus[String(c.v)] = 1; txt[texte(c.t)] = 1; }); }
