@@ -207,3 +207,23 @@ button,.btn,.atelier,.pave .btn{touch-action:manipulation;-webkit-tap-highlight-
 @keyframes cadeau-ouvre{from{transform:scale(.6) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.cadeau-img{animation:none}}
 @media print{body.imprime-cadeau>*:not(.modal.cadeau){display:none!important}body.imprime-cadeau .modal.cadeau{position:static;background:none;padding:0;display:block}body.imprime-cadeau .modal.cadeau .card>*:not(.cadeau-boite){display:none!important}body.imprime-cadeau .modal.cadeau .card{box-shadow:none;border:0;max-width:none;padding:0}body.imprime-cadeau .cadeau-img{max-height:none;height:95vh;width:auto;margin:0 auto;box-shadow:none;border-radius:0;animation:none}}
+/* Problème pas à pas (15/12/2026) : suivi des étapes, énoncé toujours visible, schémas à choisir, bilan de fin */
+.etapes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;list-style:none;padding:0;margin:8px 0 4px}
+.etapes li{font-size:14px;font-weight:600;padding:4px 10px;border-radius:999px;border:2px solid var(--line);color:var(--soft);background:var(--card)}
+.etapes li.en{border-color:var(--gold);color:inherit;background:color-mix(in srgb,var(--gold) 22%,var(--card))}
+.etapes li.fait{border-color:var(--ok);color:var(--ok)}
+.enonce{display:flex;align-items:flex-start;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 14px;margin-top:6px}
+.enonce p{margin:0;flex:1;font-size:clamp(18px,2.6vw,22px);line-height:1.45}
+.qcm .btn svg{display:block;width:100%;max-width:340px;height:auto;margin:0 auto}
+.qcm.c1 .btn:has(svg){padding:8px}
+.bilan{text-align:left;margin:10px auto 0;max-width:420px}
+.bilan ul{list-style:none;padding:0;margin:4px 0}
+.bilan li{font-size:17px;margin:3px 0}
+.tab-bilan{overflow-x:auto}
+.tab-bilan table{border-collapse:collapse;font-size:14px;margin:6px 0}
+.tab-bilan th,.tab-bilan td{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.tab-bilan tbody th{text-align:left}
+.qcm .sch text{font-size:18px}
+.qcm .btn:has(svg){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+@media (max-width:600px){.enonce{flex-direction:column;align-items:stretch;gap:6px}.enonce .reecouter{align-self:flex-end}}
+@media (max-width:600px){.etapes{gap:4px}.etapes li{font-size:13px;padding:3px 8px}.tab-bilan table{font-size:13px}}

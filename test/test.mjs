@@ -16,7 +16,13 @@ async function page(code) {
 }
 const large = p => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1 ? document.documentElement.scrollWidth : 0);
 async function repondre(p, juste) {
-  const a = await p.evaluate(() => window.__moteur.aide());
+  let a = await p.evaluate(() => window.__moteur.aide());
+  /* problème pas à pas : les étapes d'abord (toujours justes ici), puis le calcul */
+  while (a && a.etape) {
+    for (const i of a.idx) await p.click(`.qcm [data-i="${i}"]`);
+    await p.waitForTimeout(900); const w = await large(p); if (w) errs.push('débordement étape ' + a.etape + ' ' + w);
+    a = await p.evaluate(() => window.__moteur.aide());
+  }
   if (a.saisie) {
     const v = juste ? a.rep : (a.rep === '7' ? '8' : '7');
     for (const k of v) await p.click(`.saisie [data-k="${k === ',' ? ',' : k}"]`);
