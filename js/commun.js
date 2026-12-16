@@ -274,7 +274,10 @@
       .replace(new RegExp('(^|[^' + L + '])((?:[Qq]u\')?)([Ee])st-ce(?![' + L + '])', 'g'), function (m, a, q, e) { return a + q + e + 'sse'; })
       .replace(new RegExp('([' + L + ']+)-t-(on|il|elle|ils|elles)(?![' + L + '-])', 'g'), '$1 t\'$2')
       .replace(new RegExp('([' + L + ']*[tdTD])-(on|il|elle|ils|elles)(?![' + L + '-])', 'g'), '$1 t\'$2')
-      .replace(new RegExp('(^|[^' + L + '])([Aa])s-tu(?![' + L + '])', 'g'), '$1$2 tu');
+      .replace(new RegExp('(^|[^' + L + '])([Aa])s-tu(?![' + L + '])', 'g'), '$1$2 tu')
+      /* « ranger » était lu « rangeur » (la voix le prend pour le nom anglais) : tout mot en -anger(s)
+         se dit « -angé » (ranger, déranger, manger, changer, boulanger, danger…), on l'écrit ainsi pour la voix. */
+      .replace(new RegExp('anger(?=s?(?![' + L + ']))', 'g'), 'angé');
   }
   var tour = 0;
   function dire(t, lang, vitesse) {
