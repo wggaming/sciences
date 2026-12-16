@@ -78,6 +78,8 @@ for (const x of textes) {
   if (x.champ === 'erreur') { fautes.push(`${x.id} : le générateur plante (${x.t})`); continue; }
   // Liaisons (13/12/2026, Matthieu : « fabrique t on » au lieu de « fabrique-ton », « est-ce » dit « è-se ») : aucune inversion à trait d'union ne doit arriver telle quelle à la voix.
   if (x.v) { const m = x.v.match(/[\p{L}]-t-\p{L}+|\p{L}[tdTD]-(?:il|elle|on|ils|elles)(?![\p{L}-])|(?:^|[^\p{L}])(?:[Ee]st-ce|[Aa]s-tu)(?![\p{L}])/u); if (m) fautes.push(`${x.id} [${x.champ}] liaison mal lue par la voix : « ${m[0].trim()} » dans « ${x.v.slice(0, 160)} »`); }
+  /* 16/12/2026 : « ranger » était lu « rangeur » ; tout mot en -anger(s) doit arriver à la voix en « -angé » */
+  if (x.v) { const m = x.v.match(/\p{L}*anger(?=s?(?!\p{L}))/u); if (m) fautes.push(`${x.id} [${x.champ}] mot en -anger lu « -angeur » par la voix : « ${m[0]} » dans « ${x.v.slice(0, 160)} »`); }
   for (const [nom, f] of REGLES) {
     const m = f(x.t, x.en);
     if (m && !PERMIS.some(r => r.test(m[0]))) fautes.push(`${x.id} [${x.champ}] ${nom} : « ${m[0].trim()} » dans « ${x.t.slice(0, 160)} »`);
