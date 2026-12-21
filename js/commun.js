@@ -128,7 +128,9 @@
     appeler('retour', { paiement: id }).then(function (r) {
       if (r.attente) { if (essai < 8) return setTimeout(function () { retourAchat(essai + 1); }, 4000); track('achat-attente-longue'); $('#r-txt', m).textContent = 'Le paiement est encore en cours. Recharge la page dans une minute.'; return; }
       ajouterCode(r.code); store.set('paiement', ''); track('achat-ok-' + r.produit);
-      history.replaceState(null, '', location.pathname);
+      /* Pass classe : on ouvre la classe achetée (sinon le retour affichait la classe de l'enfant, encore fermée) */
+      var cla = CLASSES[r.produit]; if (cla) poserCookie('wg_classe', cla);
+      history.replaceState(null, '', location.pathname + (cla ? '#' + cla.toLowerCase() : ''));
       m.querySelector('.card').innerHTML = '<h2>Merci ! Voici ton code ⭐</h2><p class="code-achat">' + esc(r.code) + '</p><p>Il est déjà enregistré sur cet appareil. <b>Note-le</b> pour l\'utiliser sur une autre tablette ou un autre téléphone.</p>' +
         (r.produit === 'S6' ? '<p>Ce code ouvre <b>maths, français, anglais et sciences de 6e</b> sur nos 4 sites (il y est déjà reconnu sur cet appareil).</p>' : CLASSES[r.produit] ? '<p>Ce code ouvre <b>maths, français, anglais et sciences du ' + CLASSES[r.produit] + '</b> sur nos 4 sites (il y est déjà reconnu sur cet appareil), et les photos de <a href="https://dictee.wagramconseil.fr/">Ma dictée</a> (touche « J\'ai un code » une fois).</p>' : '') +
         (r.produit === 'PA' ? '<p>Avec le Pass famille, ce même code ouvre tous nos jeux : maths, français, anglais, sciences, géographie, histoire et <a href="https://dictee.wagramconseil.fr/">Ma dictée</a>. Sur chaque site, touche « J\'ai déjà un code » une fois. Le code <a href="https://jeux.wagramconseil.fr/">Tables Express</a> arrive par mail dans quelques minutes.</p>' : '') +
