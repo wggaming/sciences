@@ -37,6 +37,8 @@ async function repondre(p, juste) {
 async function partie(p, id, fautes = []) {
   await p.click(`[data-a="${id}"]`);
   if (await p.$('.choix-maitre')) { await p.screenshot({ path: `${out}/${site}-maitre.png` }); await p.click('.choix-maitre [data-m="maitresse"]'); await p.waitForTimeout(150); }
+  /* jeu à réglages (« Qu'est-ce que tu révises ? », depuis le 08/12) : on garde le choix proposé et on lance */
+  if (await p.$('.card.reglage')) { await p.click('#parti'); await p.waitForTimeout(150); if (await p.$('.choix-maitre')) { await p.click('.choix-maitre [data-m="maitresse"]'); await p.waitForTimeout(150); } }
   if (await p.$('details.plus[open]')) errs.push(id + ' : « Aller plus loin » ouvert d\'office');
   const n = await p.evaluate(() => window.__moteur.etat().q.length);
   for (let i = 0; i < n; i++) await repondre(p, !fautes.includes(i));
