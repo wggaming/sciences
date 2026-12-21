@@ -104,7 +104,8 @@ if (ordre[1] !== 'classe_' + niv.toLowerCase()) errs.push('offre : Pass classe '
 await p.evaluate(() => { window.__ev = []; const t = window.track; window.track = n => { window.__ev.push(n); t && t(n); }; });
 await p.click(`.modal [data-p="${ordre[1]}"]`);
 const evA = await p.evaluate(() => window.__ev.slice()); if (!evA.includes('clic-achat-bouton') || !evA.includes('clic-achat-' + ordre[1])) errs.push('mesure clic achat : ' + evA);
-await p.waitForTimeout(1500);
+/* retour du paiement simulé : attendre l'écran « Merci » plutôt qu'un délai fixe (échouait sur machine chargée) */
+await p.waitForSelector('.code-achat', { timeout: 20000 });
 const code = await p.evaluate(() => localStorage.getItem('wg-codes'));
 if (!code || !code.includes(PFX[ordre[1]] + '-')) errs.push('achat simulé : pas de code ' + code);
 if (!(await p.evaluate(() => WG.droit()))) errs.push('Pass classe : la classe achetée reste fermée');
