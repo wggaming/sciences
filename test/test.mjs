@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const PORT = process.env.PORT || 8080, site = process.argv[2], PREF = { maths: 'MA', francais: 'LF', anglais: 'AN', sciences: 'SC' }[site];
 const b = await chromium.launch(), errs = [], out = process.env.OUT || '/tmp';
 let achete = '';
-const PFX = { pass: 'PA', classe_cp: 'CP', classe_ce1: 'C1', classe_ce2: 'C2', classe_cm1: 'M1', classe_cm2: 'M2' };
+const PFX = { pass: 'PA', classe_cp: 'CP', classe_ce1: 'C1', classe_ce2: 'C2', classe_cm1: 'M1', classe_cm2: 'M2', classe_6e: 'S6' };
 async function page(code) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true }), p = await ctx.newPage();
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|net::/.test(m.text())) errs.push(m.text()); });
