@@ -87,8 +87,8 @@
     /* 2e classe proposée d'office : celle au-dessus (au-dessous pour le CM2) */
     var autre = avecDuo ? PRIMAIRE[PRIMAIRE.indexOf(cl) + 1] || 'CM1' : '';
     var lePass = carte('pass', 'Pass famille', PRIX.pass,
-      (avecDuo ? '<b>3 € de plus que 2 classes :</b> ' : pc ? '<b>10 € de plus que le Pass ' + nomCl(cl) + ' :</b> ' : '') +
-      'toutes les classes du CP au CM2 et nos 8 jeux (avec la carte de France, la frise, Ma dictée, Tables Express), pour tous les enfants.' +
+      (!avecDuo && pc ? '<b>10 € de plus que le Pass ' + nomCl(cl) + ' :</b> toutes' : 'Toutes') +
+      ' les classes du CP au CM2 et nos 8 jeux (avec la carte de France, la frise, Ma dictée, Tables Express), pour tous les enfants.' +
       (sixOfferte() ? ' La 6e est offerte jusqu\'au 31 décembre.' : ''), bouton('pass', 'le Pass famille', PRIX.pass, 'gold'));
     var leDuo = avecDuo ? carte('duo', 'Pass 2 classes', PRIX.duo,
       matieres + ' et photos de dictée en <b>' + nomCl(cl) + '</b> et en <select id="f-duo" aria-label="Deuxième classe">' +
