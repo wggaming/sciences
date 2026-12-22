@@ -129,14 +129,34 @@
     return l;
   }
 
+  /* ---------- navigation (22/12, Matthieu : « fluide, intuitive, épurée ») ----------
+     Entrer dans un jeu ajoute une étape à l'historique : le bouton ou le geste « retour » du téléphone ramène à la liste des jeux
+     au lieu de quitter le site, à l'endroit où l'enfant l'avait laissée. */
+  function entrer() {
+    if (S.mode === 'accueil') S.y = window.scrollY;
+    if (!(history.state && history.state.jeu)) history.pushState({ jeu: 1 }, '', location.href);
+  }
+  function retour() { if (history.state && history.state.jeu) history.back(); else accueil(); }
+  window.addEventListener('popstate', function () {
+    if (S.mode === 'accueil' || (history.state && history.state.jeu)) return;
+    document.querySelectorAll('.modal').forEach(function (m) { if (m.close) m.close(); });
+    accueil();
+  });
+  var BOUTON_SON = '<button class="ico" type="button" id="son-jeu" aria-label="Son et voix" title="Son et voix"></button>';
+  function brancherSon() {
+    var b = $('#son-jeu'); b.textContent = W.son() ? '🔊' : '🔇'; b.setAttribute('aria-pressed', W.son());
+    b.addEventListener('click', function () { $('#son').click(); b.textContent = W.son() ? '🔊' : '🔇'; b.setAttribute('aria-pressed', W.son()); });
+  }
+
   /* ---------- accueil ---------- */
   function niveau(n) {
     S.niv = n; W.store.set('niv-' + M.id, n); W.poserCookie('wg_classe', n);
     document.querySelectorAll('#niveaux button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-n') === n); });
-    if (location.hash.slice(1) !== n.toLowerCase()) history.replaceState(null, '', '#' + n.toLowerCase());
+    if (location.hash.slice(1) !== n.toLowerCase()) history.replaceState(history.state, '', '#' + n.toLowerCase());
     accueil();
   }
   function accueil() {
+    var deJeu = S.mode && S.mode !== 'accueil';
     S.at = null; S.mode = 'accueil'; W.store.set('dernier', null);
     try { speechSynthesis.cancel(); } catch (e) {}
     document.body.classList.remove('en-jeu');
@@ -144,7 +164,7 @@
     var html = (plein ? '' : '<p class="restant">' + (reste() ? '🎁 ' + reste() + (reste() > 1 ? ' parties gratuites restantes' : ' partie gratuite restante') : 'Les 3 parties gratuites sont terminées') + '</p>') + (F ? F.ligne(M, S.niv, d) : '') + '<div class="ateliers">' + ateliers(S.niv).map(function (a) {
       var e = d.best[a.id] || 0;
       return '<button class="atelier' + (libre(a) ? '' : ' ferme') + '" type="button" data-a="' + a.id + '"><span class="em" aria-hidden="true">' + a.emoji + '</span><b>' + esc(a.titre) + '</b><span class="desc">' + esc(a.desc) + '</span>' +
-        '<span class="st" aria-label="' + e + ' étoiles sur 3">' + (libre(a) ? '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i>' : '🔒') + '</span></button>';
+        '<span class="st' + (libre(a) && !e ? ' zero' : '') + '" aria-label="' + e + ' étoiles sur 3">' + (libre(a) ? '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i>' : '🔒') + '</span></button>';
     }).join('') +
       '<button class="atelier special' + (plein ? '' : ' ferme') + '" type="button" data-a="controle"><span class="em" aria-hidden="true">📝</span><b>Contrôle</b><span class="desc">20 questions de tout le programme ' + W.du(S.niv) + ', noté sur 20</span><span class="st">' + (plein ? '' : '🔒') + '</span></button>' +
       '<button class="atelier special' + (plein ? '' : ' ferme') + '" type="button" data-a="erreurs"><span class="em" aria-hidden="true">🔁</span><b>Mes erreurs</b><span class="desc">' + (plein ? (nErr ? nErr + ' à revoir' : 'Rien à revoir pour l\'instant') : 'On révise ce qui coince') + '</span><span class="st">' + (plein ? '' : '🔒') + '</span></button>' +
@@ -159,6 +179,7 @@
     if (F) F.brancher(zone, M, S.niv, d, lancer);
     majEtoiles();
     var si = document.querySelectorAll('.si-gratuit'); si.forEach(function (x) { x.hidden = plein; });
+    if (deJeu) window.scrollTo(0, S.y || 0);
   }
 
   /* ---------- parties ---------- */
@@ -197,10 +218,11 @@
   /* Écran « Qu'est-ce que tu révises ? » avant un jeu qui a des réglages : gros boutons à toucher (tablette, téléphone),
      cases à cocher (au moins une) ou choix unique, dernier choix déjà sélectionné, puis « C'est parti ». */
   function reglage(a) {
+    entrer();
     S.at = a; S.mode = 'reglage';
     document.body.classList.add('en-jeu');
     var o = optLues(a);
-    zone.innerHTML = '<div class="jeu"><div class="barre"><button class="btn retour" type="button" id="retour" aria-label="Retour aux ateliers">←</button><b class="titre">' + a.emoji + ' ' + esc(a.titre) + '</b></div>' +
+    zone.innerHTML = '<div class="jeu"><div class="barre"><button class="btn retour" type="button" id="retour" aria-label="Retour aux ateliers">←</button><b class="titre">' + a.emoji + ' ' + esc(a.titre) + '</b>' + BOUTON_SON + '</div>' +
       '<div class="card reglage"><h2>Qu\'est-ce que tu révises ?</h2>' + a.options.map(function (g, gi) {
         return '<p class="regl-t">' + esc(g.titre) + (g.un ? '' : ' <span class="petit">(plusieurs choix possibles)</span>') + '</p><div class="regl' + (g.un ? '' : ' cases') + '" role="group" aria-label="' + esc(g.titre) + '">' +
           g.choix.map(function (c, ci) { return '<button class="btn" type="button" data-g="' + gi + '" data-c="' + ci + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>' +
@@ -229,7 +251,7 @@
       b.addEventListener('click', function () { var t = b.hasAttribute('data-tout'), g = a.options[+b.getAttribute(t ? 'data-tout' : 'data-rien')]; o[g.id] = t ? g.choix.map(function (c) { return c[0]; }) : []; $('#regl-msg').textContent = ''; maj(); });
     });
     maj();
-    $('#retour').addEventListener('click', accueil);
+    $('#retour').addEventListener('click', retour); brancherSon();
     $('#parti').addEventListener('click', function () {
       if (a.options.some(function (g) { return !g.un && !o[g.id].length; })) { $('#regl-msg').textContent = 'Coche au moins un choix.'; return; }
       W.store.set('opt-' + M.id + '-' + a.id, o);
@@ -285,13 +307,14 @@
     lancer(c.mode === 'atelier' ? c.id : c.mode, c.mode === 'atelier');
   }
   function partie(a, l, mode, rep) {
+    entrer();
     S.at = a; S.q = l; S.i = rep ? rep.i : 0; S.score = rep ? rep.score : 0; S.rate = rep ? rep.rate || [] : []; S.mode = mode;
     /* badge éclair (js/fidelite.js) : temps de jeu actif, page visible seulement ; une partie reprise ne compte pas */
     S.dur = rep ? null : 0; S.t0 = Date.now(); S.et = 0; S.ko = {}; S.bil = {};
     document.body.classList.add('en-jeu');
-    zone.innerHTML = '<div class="jeu"><div class="barre"><button class="btn retour" type="button" id="retour" aria-label="Retour aux ateliers">←</button><b class="titre">' + a.emoji + ' ' + esc(a.titre) + '</b><span class="pill" id="compte"></span></div>' +
+    zone.innerHTML = '<div class="jeu"><div class="barre"><button class="btn retour" type="button" id="retour" aria-label="Retour aux ateliers">←</button><b class="titre">' + a.emoji + ' ' + esc(a.titre) + '</b><span class="pill" id="compte"></span>' + BOUTON_SON + '</div>' +
       '<div class="prog"><i id="prog"></i></div><div id="carte"></div>' + plusLoin(a, mode) + '</div>';
-    $('#retour').addEventListener('click', accueil);
+    $('#retour').addEventListener('click', retour); brancherSon();
     window.scrollTo(0, Math.max(0, zone.getBoundingClientRect().top + window.scrollY - 60));
     question();
   }
@@ -524,7 +547,7 @@
     if (F) F.brancherFin($('#carte'), majEtoiles, lancer);
     if ($('#encore')) $('#encore').addEventListener('click', function () { if (S.mode === 'atelier') lancer(a.id, true); else lancer(S.mode); });
     $('#defi').onclick = function () { var u = 'https://' + M.id + '.wagramconseil.fr/?utm_source=partage&utm_medium=defi&utm_campaign=' + M.id, t = 'Je révise ' + ({ maths: 'les maths', francais: 'le français', anglais: 'l\'anglais', sciences: 'les sciences' }[M.id] || 'en jouant') + ' en jouant. Viens jouer aussi !'; if (window.track) track('defi-' + M.id); if (navigator.share) navigator.share({ title: 'Jeux pour réviser', text: t, url: u }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener'); };
-    $('#menu').addEventListener('click', accueil);
+    $('#menu').addEventListener('click', retour);
     $('#carte').querySelectorAll('[data-prop]').forEach(function (b) { b.addEventListener('click', function () { var x = parId(b.getAttribute('data-prop')); W.track('fin-prop-' + x.id); if (x.niv !== S.niv) niveau(x.niv); lancer(x.id); }); });
     if ($('#regler')) $('#regler').addEventListener('click', function () { lancer(a.id); });
     if (bil.type) $('#retravail').addEventListener('click', function () { var o = optLues(a); o[bil.opt] = [bil.type]; W.store.set('opt-' + M.id + '-' + a.id, o); W.track('retravail-' + a.id); lancer(a.id, true); });
@@ -532,6 +555,10 @@
   }
 
   /* ---------- démarrage ---------- */
+  if (history.state && history.state.jeu) history.replaceState(null, '', location.href); /* page rechargée pendant un jeu */
+  /* la matière ouverte reste visible dans la barre des jeux, même au bout de la barre sur téléphone */
+  var ici = $('.wg-jeux a[aria-current]');
+  if (ici) ici.parentNode.scrollLeft = ici.offsetLeft - ici.parentNode.offsetLeft - (ici.parentNode.clientWidth - ici.offsetWidth) / 2;
   document.addEventListener('keydown', function (e) { if (S.clavier && !$('.modal')) S.clavier(e); });
   $('#niveaux').innerHTML = M.niveaux.map(function (n) { return '<button type="button" data-n="' + n + '">' + W.nomCl(n) + '</button>'; }).join('');
   $('#niveaux').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { niveau(b.getAttribute('data-n')); }); });
