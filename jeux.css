@@ -52,6 +52,15 @@ button.pill{cursor:pointer;min-height:40px}
 .offre h3{margin:0 0 4px;font-size:19px}
 .offre ul{margin:4px 0 8px;padding-left:20px;font-size:15px}
 .offre .btn{width:100%}
+/* écran d'achat (22/12/2026) : les trois Pass et leurs prix tiennent sur un téléphone */
+.offre-modal .card{padding:14px}
+.offre-modal h2{font-size:21px;margin:0 36px 6px 0}
+.offre-modal .intro-offre{font-size:14px;font-weight:500}
+.offre-modal .offre{padding:8px 10px;margin:8px 0;border-radius:14px}
+.offre-modal .offre h3{font-size:17px;margin:0 0 2px}
+.offre-modal .offre p{margin:0 0 6px;font-size:14px;line-height:1.35}
+.offre-modal .offre .btn{min-height:44px;font-size:16px;padding:0 10px}
+.offre-modal select{font:inherit;font-weight:700;min-height:34px;padding:2px 6px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .intro-offre{margin:0 0 6px;font-weight:600}
 .modal .atelier.suggere{width:100%;min-height:0;margin:10px 0 4px}
 /* fin de partie : rejouer ou jeux proposés (09/12) */
