@@ -236,3 +236,14 @@ button,.btn,.atelier,.pave .btn{touch-action:manipulation;-webkit-tap-highlight-
 .qcm .btn:has(svg){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 @media (max-width:600px){.enonce{flex-direction:column;align-items:stretch;gap:6px}.enonce .reecouter{align-self:flex-end}}
 @media (max-width:600px){.etapes{gap:4px}.etapes li{font-size:13px;padding:3px 8px}.tab-bilan table{font-size:13px}}
+
+/* 22/12 navigation épurée : pendant un jeu, il ne reste que le retour, le titre, le son et la question */
+body.en-jeu .wg-jeux,body.en-jeu main>header,body.en-jeu #niveaux,body.en-jeu footer{display:none}
+body.en-jeu main{padding-top:max(8px,env(safe-area-inset-top,0px))}
+body.en-jeu .barre{margin-top:0}
+.atelier .st.zero{display:none}
+/* téléphone : trois jeux par rangée, l'image et le nom suffisent pour choisir */
+@media (max-width:600px){.ateliers{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ateliers .atelier{min-height:104px;padding:10px 6px;align-items:center;justify-content:center;text-align:center}
+.ateliers .atelier .desc{display:none}.ateliers .atelier b{font-size:14px;overflow-wrap:break-word;hyphens:auto}.ateliers .atelier .st{font-size:15px}}
+@media (max-width:520px){.ask .reecouter{font-size:0;width:48px;height:48px;min-width:48px;padding:0;justify-content:center}.ask .reecouter span{font-size:22px}}
