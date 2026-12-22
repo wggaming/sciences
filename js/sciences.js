@@ -1737,5 +1737,37 @@
     { id: 'relations-ce1', niv: 'CE1', emoji: '🌳', titre: 'Les êtres vivants et leur milieu', desc: 'Se nourrir, s\'abriter, être transporté', gen: liste(RELATIONS_CE1, { cols: 1 }) },
     { id: 'fusion-ce1', niv: 'CE1', emoji: '🧊', titre: 'La glace fond, l\'eau gèle', desc: 'Fusion, solidification, même masse', gen: liste(FUSION_CE1, { cols: 1 }) }
   );
+  /* 22/12 : variété (hiver, 5 sens, origine des aliments, régimes, déplacements) */
+  HIVER.push(
+    ['Que met-on sur la tête pour avoir chaud ?', 'un bonnet', ['des palmes', 'des lunettes de natation'], 'Le bonnet garde la chaleur de la tête.', '🧢'],
+    ['Quand il neige, on met aux pieds…', 'des bottes chaudes', ['des tongs', 'des palmes'], 'Les bottes gardent les pieds au chaud et au sec.', '🥾'],
+    ['Avec quoi fait-on un bonhomme de neige ?', 'avec de la neige', ['avec du sable sec', 'avec des feuilles mortes'], 'On roule de grosses boules de neige, puis on les empile.', '⛄'],
+    ['Un glaçon posé dans une pièce chaude…', 'fond', ['grossit', 'ne change pas'], 'La chaleur fait fondre la glace : elle devient de l\'eau liquide.', '🧊'],
+    ['Quelle saison vient après l\'hiver ?', 'le printemps', ['l\'automne', 'l\'été'], 'Après l\'hiver vient le printemps.', '🌷'],
+    ['Quelle saison vient juste avant l\'hiver ?', 'l\'automne', ['le printemps', 'l\'été'], 'L\'automne vient juste avant l\'hiver.', '🍂'],
+    ['Quel instrument mesure la température dehors ?', 'le thermomètre', ['la règle', 'la balance'], 'Le thermomètre indique s\'il fait chaud ou froid.', '🌡️'],
+    ['En hiver, pour réchauffer la maison, on allume…', 'le chauffage', ['le ventilateur', 'le réfrigérateur'], 'Le chauffage garde la maison bien chaude.', '🏠'],
+    ['Quel fruit mange-t-on surtout en hiver ?', 'la clémentine', ['la cerise', 'la pêche'], 'La clémentine mûrit en automne et en hiver ; la cerise et la pêche en été.', '🍊'],
+    ['Quel légume pousse en hiver dans le potager ?', 'le poireau', ['la tomate', 'la courgette'], 'Le poireau supporte le froid. La tomate et la courgette aiment la chaleur de l\'été.', '❄️'],
+    ['Que fait le loir en hiver ?', 'il hiberne', ['il pond des œufs', 'il part en Afrique'], 'Le loir dort pendant de longs mois : il hiberne.', '💤'],
+    ['Le givre du matin, c\'est…', 'une fine couche de glace', ['de la farine', 'du sel'], 'Quand il gèle, l\'eau de l\'air se dépose en petits cristaux de glace.', '❄️'],
+    ['Quand la route est verglacée, les voitures doivent…', 'rouler doucement', ['aller très vite', 'rouler sans lumières'], 'Sur le verglas, les roues glissent : il faut ralentir.', '🚗'],
+    ['Quel sport pratique-t-on sur la neige ?', 'le ski', ['la natation', 'la planche à voile'], 'Avec des skis, on glisse sur la neige.', '🎿'],
+    ['D\'où tombent les flocons de neige ?', 'des nuages', ['des arbres', 'du sol'], 'La neige se forme dans les nuages, quand il fait très froid.', '🌨️'],
+    ['Au printemps, l\'arbre qui a perdu ses feuilles…', 'en refait de nouvelles', ['reste toujours nu', 'disparaît'], 'Les bourgeons s\'ouvrent et donnent de nouvelles feuilles.', '🌳'],
+    ['Pourquoi le renard a-t-il un pelage plus épais en hiver ?', 'pour se protéger du froid', ['pour nager plus vite', 'pour voler'], 'Son épaisse fourrure d\'hiver garde la chaleur de son corps.', '🦊'],
+    ['En hiver, à midi, le Soleil est…', 'bas dans le ciel', ['très haut dans le ciel', 'caché sous la terre'], 'En hiver, le Soleil monte moins haut : il chauffe moins.', '☀️']);
+  SENS.push(['⏰', 'Avec quoi entends-tu le réveil qui sonne ?', 'les oreilles'], ['🎺', 'Avec quoi entends-tu la trompette ?', 'les oreilles'], ['🌧️', 'Avec quoi entends-tu la pluie tomber sur le toit ?', 'les oreilles'], ['🐄', 'Avec quoi entends-tu la vache meugler ?', 'les oreilles'],
+    ['🌅', 'Avec quoi vois-tu le coucher du soleil ?', 'les yeux'], ['🐞', 'Avec quoi vois-tu les points de la coccinelle ?', 'les yeux'], ['🚦', 'Avec quoi vois-tu la couleur du feu ?', 'les yeux'], ['📺', 'Avec quoi regardes-tu un dessin animé ?', 'les yeux'],
+    ['🧼', 'Avec quoi sens-tu l\'odeur du savon ?', 'le nez'], ['🥐', 'Avec quoi sens-tu l\'odeur des croissants ?', 'le nez'], ['🔥', 'Avec quoi sens-tu l\'odeur de la fumée ?', 'le nez'], ['🌲', 'Avec quoi sens-tu l\'odeur du sapin ?', 'le nez'],
+    ['🍦', 'Avec quoi sens-tu le goût de la glace à la vanille ?', 'la langue'], ['🥨', 'Avec quoi sens-tu le goût salé du bretzel ?', 'la langue'], ['🍇', 'Avec quoi sens-tu le goût du raisin ?', 'la langue'],
+    ['🪶', 'Avec quoi sens-tu la plume qui te chatouille ?', 'la peau'], ['🌬️', 'Avec quoi sens-tu le vent sur tes joues ?', 'la peau'], ['🛁', 'Avec quoi sens-tu que l\'eau du bain est chaude ?', 'la peau']);
+  ORIG_ALIM.push(['🍓', 'la fraise', 'v'], ['🍇', 'le raisin', 'v'], ['🍊', 'l\'orange', 'v'], ['🥔', 'la pomme de terre', 'v'], ['🥒', 'le concombre', 'v'], ['🍒', 'la cerise', 'v'], ['🥦', 'le brocoli', 'v'], ['🧅', 'l\'oignon', 'v'], ['🍍', 'l\'ananas', 'v'], ['🥝', 'le kiwi', 'v'],
+    ['🐚', 'la moule', 'a'], ['🦀', 'le crabe', 'a'], ['🦃', 'la dinde', 'a'], ['🥛', 'la crème (faite avec du lait)', 'a'], ['🐟', 'le saumon', 'a'], ['🐟', 'le thon', 'a'], ['🦞', 'le homard', 'a']);
+  CE_REGIMES.push(['🦌', 'Le cerf mange…', 'des feuilles et de l\'herbe : il est herbivore'], ['🐘', 'L\'éléphant mange…', 'des plantes : il est herbivore'], ['🐫', 'Le chameau mange…', 'des plantes : il est herbivore'], ['🦘', 'Le kangourou mange…', 'de l\'herbe : il est herbivore'], ['🦫', 'Le castor mange…', 'de l\'écorce et des plantes : il est herbivore'], ['🐛', 'La chenille mange…', 'des feuilles : elle est herbivore'], ['🦬', 'Le bison mange…', 'de l\'herbe : il est herbivore'],
+    ['🐍', 'Le serpent mange…', 'd\'autres animaux : il est carnivore'], ['🐸', 'La grenouille mange…', 'des insectes et d\'autres petits animaux : elle est carnivore'], ['🐬', 'Le dauphin mange…', 'des poissons : il est carnivore'], ['🐞', 'La coccinelle mange…', 'des pucerons, de petits insectes : elle est carnivore'], ['🕷️', 'L\'araignée mange…', 'des insectes : elle est carnivore'], ['🐆', 'La panthère mange…', 'de la viande : elle est carnivore'], ['🦭', 'L\'otarie mange…', 'des poissons : elle est carnivore'],
+    ['🐀', 'Le rat mange…', 'de tout : il est omnivore'], ['🦃', 'Le dindon mange…', 'de tout : il est omnivore'], ['🦆', 'Le canard mange…', 'de tout : il est omnivore']);
+  DEPL.push(['🐋', 'il nage'], ['🦭', 'il nage'], ['🦑', 'il nage'], ['🕊️', 'il vole'], ['🦜', 'il vole'], ['🪰', 'il vole'], ['🐅', 'il marche et court'], ['🦌', 'il marche et court'], ['🐪', 'il marche et court'], ['🦏', 'il marche et court'], ['🐖', 'il marche et court'], ['🐑', 'il marche et court'], ['🐐', 'il marche et court'], ['🐈', 'il marche et court'], ['🦬', 'il marche et court'], ['🐺', 'il marche et court']);
+
   window.MATIERE = { id: 'sciences', niveaux: ['CP', 'CE1', 'CE2', 'CM1', 'CM2', '6E'], ateliers: A };
 })();
