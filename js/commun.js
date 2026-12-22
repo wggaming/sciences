@@ -8,7 +8,9 @@
   'use strict';
   var SERVICE = 'https://dictee-ia.wagramconseil15.workers.dev';
   var SITE = window.WG_SITE || { prod: 'maths', prefixe: 'MA', titre: 'Version complète', liste: [] };
-  var PRIX = { classe: '9,99 €', duo: '16,99 €', pass: '19,99 €' };
+  /* Offre de Noël (22/12/2026, Matthieu) : Pass famille au prix d'un Pass classe jusqu'à la fin des vacances (reprise le lundi 4 janvier 2027). Le service de paiement applique la même date. */
+  var NOEL = Date.now() < Date.parse('2027-01-04T00:00:00+01:00');
+  var PRIX = { classe: '9,99 €', duo: '16,99 €', pass: NOEL ? '9,99 €' : '19,99 €' };
   var CLASSES = { CP: 'CP', C1: 'CE1', C2: 'CE2', M1: 'CM1', M2: 'CM2', S6: '6E' }; // préfixe du Pass classe -> classe (cookie wg_classe)
   var DUOS = { DA: ['CP', 'CE1'], DB: ['CP', 'CE2'], DC: ['CP', 'CM1'], DE: ['CP', 'CM2'], DF: ['CE1', 'CE2'], DG: ['CE1', 'CM1'], DH: ['CE1', 'CM2'], DJ: ['CE2', 'CM1'], DK: ['CE2', 'CM2'], DL: ['CM1', 'CM2'] }; // Pass 2 classes (mêmes préfixes que le Worker)
   var PRIMAIRE = ['CP', 'CE1', 'CE2', 'CM1', 'CM2'];
@@ -87,14 +89,15 @@
     /* 2e classe proposée d'office : celle au-dessus (au-dessous pour le CM2) */
     var autre = avecDuo ? PRIMAIRE[PRIMAIRE.indexOf(cl) + 1] || 'CM1' : '';
     var lePass = carte('pass', 'Pass famille', PRIX.pass,
-      (!avecDuo && pc ? '<b>10 € de plus que le Pass ' + nomCl(cl) + ' :</b> toutes' : 'Toutes') +
+      (NOEL ? '<b>Offre de Noël jusqu\'au 3 janvier : 9,99 € au lieu de 19,99 €.</b> Toutes' : !avecDuo && pc ? '<b>10 € de plus que le Pass ' + nomCl(cl) + ' :</b> toutes' : 'Toutes') +
       ' les classes du CP au CM2 et nos 8 jeux (avec la carte de France, la frise, Ma dictée, Tables Express), pour tous les enfants.' +
-      (sixOfferte() ? ' La 6e est offerte jusqu\'au 31 décembre.' : ''), bouton('pass', 'le Pass famille', PRIX.pass, 'gold'));
+      (sixOfferte() ? ' La 6e est offerte jusqu\'au 31 décembre.' : ''), bouton('pass', 'le Pass famille', PRIX.pass, 'gold') + '<p class="petit debloque" style="margin:8px 0 0"><b>⚡ Jeux débloqués tout de suite</b>, dès ton retour sur le site après le paiement.</p>');
     var leDuo = avecDuo ? carte('duo', 'Pass 2 classes', PRIX.duo,
       matieres + ' et photos de dictée en <b>' + nomCl(cl) + '</b> et en <select id="f-duo" aria-label="Deuxième classe">' +
       PRIMAIRE.filter(function (c) { return c !== cl; }).map(function (c) { return '<option value="' + c + '"' + (c === autre ? ' selected' : '') + '>' + nomCl(c) + '</option>'; }).join('') + '</select>', bouton('duo', '2 classes', PRIX.duo, 'main')) : '';
     var laClasse = pc ? carte('', 'Pass ' + nomCl(cl), PRIX.classe,
       matieres + (cl === '6E' ? '' : ' et photos de dictée') + ' ' + du(cl) + '.', bouton('classe_' + cl.toLowerCase(), 'le Pass ' + nomCl(cl), PRIX.classe, 'main')) : '';
+    if (NOEL && !(cl === '6E' && !sixOfferte())) { leDuo = ''; laClasse = ''; } // pendant l'offre, les autres Pass coûteraient autant ou plus que le Pass famille
     if (cl === '6E' && !sixOfferte()) lePass = ''; // après le 31/12, le Pass famille n'ouvre plus la 6e : on ne propose que le Pass 6e
     var m = modal('<h2>' + esc(raison || 'Débloque la version complète') + '</h2>' + (o.intro ? '<p class="intro-offre">' + esc(o.intro) + '</p>' : '') + '<div class="offres">' + lePass + leDuo + laClasse + '</div>' +
       '<label class="petit" style="display:block">Ton mail pour recevoir le reçu et le code <span style="opacity:.7">(facultatif)</span><input class="field" id="f-mail" type="email" autocomplete="email" inputmode="email"></label>' +
@@ -337,6 +340,9 @@
     confettis: confettis, shuffle: shuffle, mention: mention, nomCl: nomCl, du: du, au: au, sixOfferte: sixOfferte,
     initAchat: function () {
       if (/[?&]achat=1/.test(location.search)) return retourAchat(0);
+      /* Achat payé mais page fermée avant le retour (22/12/2026) : on vérifie le paiement en attente à la visite suivante et on affiche le code. */
+      var enAttente = store.get('paiement', '');
+      if (enAttente) appeler('retour', { paiement: enAttente }).then(function (r) { if (!r.attente) retourAchat(0); }).catch(function (e) { if (e && e.message === 'non_paye') store.set('paiement', ''); });
       /* ?offre=pass : arrivée depuis l'écran de fin des parties gratuites d'un autre jeu */
       var o = location.search.match(/[?&]offre=(pass|site)/);
       if (o) { history.replaceState(null, '', location.pathname + location.hash); if (!droit()) offre(o[1] === 'pass' ? 'Le Pass famille' : null, o[1] === 'pass', { src: 'lien' }); }

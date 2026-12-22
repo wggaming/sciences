@@ -98,7 +98,7 @@ if (/€/.test(txt)) errs.push('prix visible sur l\'accueil');
 // grille du 22/12/2026 : Pass famille, Pass 2 classes, puis Pass de la classe affichée ; plus de matière seule
 await p.click('#niveaux [data-n="CP"]'); await p.click('[data-offre]');
 const ordre = await p.evaluate(() => [...document.querySelectorAll('.modal [data-p]')].map(x => x.getAttribute('data-p')));
-if (ordre[0] !== 'pass' || ordre[1] !== 'duo' || !/^classe_/.test(ordre[2] || '') || ordre.length !== 3) errs.push('offre : ordre inattendu ' + ordre);
+if (Date.now() < Date.parse('2027-01-04T00:00:00+01:00') ? ordre.join() !== 'pass' : (ordre[0] !== 'pass' || ordre[1] !== 'duo' || !/^classe_/.test(ordre[2] || '') || ordre.length !== 3)) errs.push('offre : ordre inattendu ' + ordre);
 const niv = await p.evaluate(() => document.querySelector('#niveaux [aria-pressed="true"]').getAttribute('data-n'));
 if (ordre[2] !== 'classe_' + niv.toLowerCase()) errs.push('offre : Pass classe ' + ordre[2] + ' pour l\'onglet ' + niv);
 /* les événements sont gardés dans sessionStorage : le clic part aussitôt vers le paiement (simulé), la page change */
