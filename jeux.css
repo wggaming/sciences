@@ -36,7 +36,7 @@ button.pill{cursor:pointer;min-height:40px}
 .btn[disabled]{opacity:.6}
 .board{position:relative;background:var(--sea);border-radius:22px;overflow:hidden;border:2px solid var(--line)}
 .board svg{display:block;width:100%;height:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.end{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 60%,transparent);padding:10px;overflow:auto}
+.end{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:var(--bg);background:color-mix(in srgb,var(--bg) 60%,transparent);padding:10px;overflow:auto}
 .card{background:var(--card);border:3px solid var(--line);border-radius:26px;padding:22px 20px;text-align:center;max-width:420px;width:100%;box-shadow:0 8px 0 var(--line)}
 .card h2{margin:0;font-size:clamp(26px,6vw,38px);line-height:1.05}
 .card p{margin:6px 0;color:var(--soft)}
@@ -48,7 +48,7 @@ button.pill{cursor:pointer;min-height:40px}
 .modal .card{text-align:left;max-width:460px}
 .modal h2{font-size:26px;margin-bottom:6px}
 .offre{border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0}
-.offre.pass{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card))}
+.offre.pass{border-color:var(--gold);background:var(--card);background:color-mix(in srgb,var(--gold) 10%,var(--card))}
 .offre h3{margin:0 0 4px;font-size:19px}
 .offre ul{margin:4px 0 8px;padding-left:20px;font-size:15px}
 .offre .btn{width:100%}
@@ -109,7 +109,7 @@ footer{max-width:860px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-l
 .st i{font-style:normal;color:var(--line)}
 .atelier.ferme{opacity:.8}
 .atelier.ferme .em{filter:grayscale(.5)}
-.atelier.special{background:color-mix(in srgb,var(--sea) 45%,var(--card))}
+.atelier.special{background:var(--card);background:color-mix(in srgb,var(--sea) 45%,var(--card))}
 /* partie */
 .barre{display:flex;align-items:center;gap:8px;margin-top:8px}
 .barre .titre{flex:1;font-size:18px;line-height:1.15}
@@ -176,7 +176,7 @@ button,.btn,.atelier,.pave .btn{touch-action:manipulation;-webkit-tap-highlight-
 .chemin{list-style:none;padding:0;margin:12px 0 4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:8px}
 .chemin button{width:100%;min-height:50px;aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);background:var(--bg);font-size:24px;cursor:pointer;padding:0;filter:grayscale(.7);opacity:.75}
 .chemin .fait button{border-style:solid;border-color:var(--ok);filter:none;opacity:1}
-.chemin .colle button{border-style:solid;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,var(--card));filter:none;opacity:1}
+.chemin .colle button{border-style:solid;border-color:var(--gold);background:var(--card);background:color-mix(in srgb,var(--gold) 18%,var(--card));filter:none;opacity:1}
 .chemin .suite button{border-style:solid;border-color:var(--on);filter:none;opacity:1;animation:fid-pulse 1.6s ease-in-out infinite}
 @keyframes fid-pulse{50%{transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.chemin .suite button{animation:none}}
@@ -220,7 +220,7 @@ button,.btn,.atelier,.pave .btn{touch-action:manipulation;-webkit-tap-highlight-
 /* Problème pas à pas (15/12/2026) : suivi des étapes, énoncé toujours visible, schémas à choisir, bilan de fin */
 .etapes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;list-style:none;padding:0;margin:8px 0 4px}
 .etapes li{font-size:14px;font-weight:600;padding:4px 10px;border-radius:999px;border:2px solid var(--line);color:var(--soft);background:var(--card)}
-.etapes li.en{border-color:var(--gold);color:inherit;background:color-mix(in srgb,var(--gold) 22%,var(--card))}
+.etapes li.en{border-color:var(--gold);color:inherit;background:var(--card);background:color-mix(in srgb,var(--gold) 22%,var(--card))}
 .etapes li.fait{border-color:var(--ok);color:var(--ok)}
 .enonce{display:flex;align-items:flex-start;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 14px;margin-top:6px}
 .enonce p{margin:0;flex:1;font-size:clamp(18px,2.6vw,22px);line-height:1.45}

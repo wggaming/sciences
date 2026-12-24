@@ -1,0 +1,31 @@
+# À chaque PR : fichiers communs identiques à leur source, code lisible par Safari 15 (vieux iPad), puis les tests du site.
+# Les deux outils viennent du dépôt tables-express (dossier outils/), source unique pour les 8 sites.
+name: Tests
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Outils communs
+        run: |
+          mkdir -p .outils
+          for f in communs vieux-safari; do curl -fsSL "https://raw.githubusercontent.com/wggaming/tables-express/main/outils/$f.mjs" -o ".outils/$f.mjs"; done
+      - name: Fichiers communs identiques à leur source
+        run: node .outils/communs.mjs verifier sciences
+      - run: npm install -g playwright@1 acorn@8 && playwright install --with-deps chromium && echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+      - name: Code lisible par Safari 15
+        run: node .outils/vieux-safari.mjs
+      - name: Tests du site
+        run: |
+          ko=0
+          for t in jouer.mjs textes-classe.mjs seance.mjs; do
+            echo "::group::$t"; node test/$t || { ko=1; echo "::error::test/$t"; }; echo "::endgroup::"
+          done
+          exit $ko

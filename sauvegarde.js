@@ -372,7 +372,7 @@
       document.cookie = 'wg_qui=1' + dom + '; path=/; max-age=1800; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
   }
   function quiJoue() {
-    if (QUI_SITES.indexOf(SITE) < 0 || /legal|acheter|merci|cgv|404/.test(location.pathname) || document.querySelector('.wgs-fond')) return;
+    if (QUI_SITES.indexOf(SITE) < 0 || /legal|acheter|merci|cgv|404|parents/.test(location.pathname) || document.querySelector('.wgs-fond')) return;
     var l = enfantsNommes();
     if (lireCookie('wg_qui') || l.length < 2) { if (lireCookie('wg_qui')) poserQui(); return; }
     style();

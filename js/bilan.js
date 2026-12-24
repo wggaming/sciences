@@ -4,7 +4,7 @@
    Lecture seule : rien n'est modifié ici. Si aucun enfant n'a joué, la liste des jeux n'est même pas chargée.
    Même fichier dans maths, francais, anglais, sciences, geographie, histoire et dictee : le garder identique partout.
    bilan.html déclare window.BILAN = { site, cle, src: [fichiers qui donnent la liste des jeux] }.
-   Réponse : { bilan: 1, site, enfants: { p1: { j: { 20261224: parties }, niv: [{ n: classe, t: jeux, f: faits, c: à 3 étoiles }], r: [{ t: titre, e: emoji, u: adresse }] } } } */
+   Réponse : { bilan: 1, site, enfants: { p1: { j: { 20261224: parties }, niv: [{ n: classe, t: jeux, f: faits, c: à 3 étoiles }], r: [{ t: titre, e: emoji, u: adresse }], p: [{ t: titre, e: emoji, a: premier résultat en %, b: dernier en % }] } } } */
 (function () {
   'use strict';
   var B = window.BILAN, CIBLE = 'https://jeux.wagramconseil.fr';
@@ -28,7 +28,16 @@
         var n = par[a.niv]; if (!n) { n = par[a.niv] = { n: a.niv, t: 0, f: 0, c: 0 }; niv.push(n); }
         n.t++; if (best[a.id]) n.f++; if (best[a.id] >= 3) n.c++;
       });
+      /* en progrès : premier et dernier résultats datés du même jeu, à des jours différents (depuis le 24/12/2026) */
+      var par2 = {}, prog = [];
+      (Array.isArray(d.hist) ? d.hist : []).forEach(function (x) { if (!x || !(x.n > 0) || !x.a) return; (par2[x.a] = par2[x.a] || []).push(x); });
+      ateliers.forEach(function (a) {
+        var h = par2[a.id]; if (!h || h.length < 2) return; var x = h[0], y = h[h.length - 1], u = Math.round(100 * x.s / x.n), v = Math.round(100 * y.s / y.n);
+        if (v - u >= 10 && new Date(x.t).toDateString() !== new Date(y.t).toDateString()) prog.push({ t: a.titre, e: a.emoji, a: u, b: v });
+      });
+      prog = prog.sort(function (a, b) { return (b.b - b.a) - (a.b - a.a); }).slice(0, 2);
       o[id] = {
+        p: prog,
         j: objet(lire('wg-jours-' + id)),
         niv: niv.filter(function (n) { return n.f; }),
         /* à reprendre : les jeux essayés sans arriver aux 3 étoiles, les moins réussis d'abord */
