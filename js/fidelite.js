@@ -33,7 +33,16 @@
     if (j && ecart(j, jour()) > 2) n = 0; /* plus d'un jour de repos : la série repart de zéro (le record reste) */
     return { j: j, n: n, r: Math.max(r, n) };
   }
+  /* parties finies par jour et par enfant, pour le tableau de bord parents (js/bilan.js) : les 60 derniers jours de jeu */
+  function noterJour() {
+    var k = 'jours-' + W.profil().id, l = store.get(k, null), o = {}, t = jour();
+    if (!l || typeof l !== 'object' || Array.isArray(l)) l = {};
+    l[t] = (+l[t] || 0) + 1;
+    Object.keys(l).sort().slice(-60).forEach(function (x) { o[x] = l[x]; });
+    store.set(k, o);
+  }
   function jouerAujourdhui() { /* appelé à la fin de chaque partie ; renvoie la série si elle vient d'augmenter */
+    noterJour();
     var s = lireSerie(), t = jour();
     if (s.j === t) return null;
     s.n = s.j && ecart(s.j, t) <= 2 ? s.n + 1 : 1; s.j = t; s.r = Math.max(s.r, s.n);
@@ -82,7 +91,8 @@
       }).join('') + '</ol>' +
       (suite ? '<p class="petit cadeau-tease">🎁 Album rempli = une image cadeau' + (prenom() ? ' à ton prénom' : '') + '. Encore ' + pluriel(reste, 'autocollant') + ' !</p><div class="go"><button class="btn main" type="button" data-a="' + suite.id + '">▶ Étape suivante : ' + esc(suite.titre) + '</button></div>'
         : '<p><b>Tout l\'album ' + esc(W.du(niv)) + ' est rempli. Bravo !</b></p><div class="go"><button class="btn main" type="button" data-cadeau="">🎁 Ouvrir mon cadeau</button>' + (resteE ? '' : '<button class="btn main or" type="button" data-cadeau="or">🏅 Mon cadeau en or</button>') + '</div>' +
-          (resteE && !M.sansEclair ? '<p class="petit cadeau-tease">⚡ Encore ' + pluriel(resteE, 'badge') + ' éclair pour gagner la version en or de ton cadeau !</p>' : '')));
+          (resteE && !M.sansEclair ? '<p class="petit cadeau-tease">⚡ Encore ' + pluriel(resteE, 'badge') + ' éclair pour gagner la version en or de ton cadeau !</p>' : '')) +
+      '<p class="petit"><a href="https://jeux.wagramconseil.fr/parents.html?src=' + (M.site || M.id) + '">📊 Pour les parents : tous les progrès</a></p>');
     m.querySelectorAll('[data-a]').forEach(function (x) { x.addEventListener('click', function () { m.close(); lancer(x.getAttribute('data-a')); }); });
     m.querySelectorAll('[data-cadeau]').forEach(function (x) { x.addEventListener('click', function () { m.close(); cadeau(M, niv, x.getAttribute('data-cadeau') === 'or'); }); });
   }
