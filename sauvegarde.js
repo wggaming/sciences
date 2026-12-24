@@ -233,7 +233,7 @@
   }
 
   /* ---------- affichage ---------- */
-  var css = '.wgs-fond{position:fixed;inset:0;z-index:9999;background:#0007;display:flex;align-items:center;justify-content:center;padding:16px}' +
+  var css = '.wgs-fond{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:#0007;display:flex;align-items:center;justify-content:center;padding:16px}' +
     '.wgs-carte{background:#fff;color:#1b2150;border-radius:22px;padding:20px;max-width:380px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px #0005;font:16px/1.4 system-ui,-apple-system,sans-serif;text-align:left}' +
     '.wgs-carte h2{margin:0 0 8px;font-size:22px;line-height:1.2}.wgs-carte p{margin:8px 0}.wgs-petit{font-size:14px;color:#556}' +
     '.wgs-code{display:block;font:800 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:3px;text-align:center;background:#fff4cc;border-radius:14px;padding:10px;margin:10px 0;user-select:all;-webkit-user-select:all}' +
