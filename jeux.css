@@ -247,3 +247,9 @@ body.en-jeu .barre{margin-top:0}
 .ateliers .atelier{min-height:104px;padding:10px 6px;align-items:center;justify-content:center;text-align:center}
 .ateliers .atelier .desc{display:none}.ateliers .atelier b{font-size:14px;overflow-wrap:break-word;hyphens:auto}.ateliers .atelier .st{font-size:15px}}
 @media (max-width:520px){.ask .reecouter{font-size:0;width:48px;height:48px;min-width:48px;padding:0;justify-content:center}.ask .reecouter span{font-size:22px}}
+
+/* 24/12 : un gros bouton pour commencer, au-dessus de la liste des jeux */
+.btn.jouer{display:block;width:100%;max-width:420px;margin:12px auto 10px;padding:12px 16px;min-height:72px;font-size:26px;line-height:1.15;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+.btn.jouer:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.btn.jouer small{display:block;font-size:16px;font-weight:600;margin-top:2px;opacity:.92}
+.fin a.lien,.fin button.lien{min-height:44px;display:inline-flex;align-items:center}
