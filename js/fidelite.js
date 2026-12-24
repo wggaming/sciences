@@ -202,10 +202,11 @@
   function jourFait(M, niv) { return store.get(cleJour(M, niv), 0) === jour(); }
 
   /* ---------- la ligne discrète de l'accueil ---------- */
-  function ligne(M, niv, d) {
+  function ligne(M, niv, d, seance) { /* seance : montrer « Ma séance » (matières seulement, moteur.js) */
     var s = lireSerie(), c = compte(M, niv, d), fait = jourFait(M, niv);
     return '<div class="fid">' + (M.sansDefi ? '' : /* carte, frise et dictée : pas de défi du jour (12/12/2026) */
       '<button type="button" class="fid-b' + (fait ? ' fait' : '') + '" data-fid="jour">' + (fait ? '✅ Défi du jour fait' : '🎯 Défi du jour') + '</button>') +
+      (seance ? '<button type="button" class="fid-b" data-fid="seance">🗓️ Ma séance<span class="fid-l"> · 10 min</span></button>' : '') +
       '<button type="button" class="fid-b" data-fid="aventure" aria-label="Mon album : ' + c.colles + ' autocollant' + (c.colles > 1 ? 's' : '') + ' sur ' + c.l.length + '">📒 <span class="fid-l">Mon album · </span>🐾 ' + c.colles + '/' + c.l.length + (c.eclairs ? ' · ⚡ ' + c.eclairs : '') + (c.l.length && c.colles === c.l.length ? ' 🎁' : '') + '</button>' +
       (s.n ? '<span class="fid-s" title="Jours de jeu d\'affilée">🔥 ' + s.n + ' jour' + (s.n > 1 ? 's' : '') + '</span>' : '') +
       '</div>';
@@ -214,6 +215,7 @@
     zone.querySelectorAll('[data-fid]').forEach(function (b) {
       b.addEventListener('click', function () {
         if (b.getAttribute('data-fid') === 'aventure') return aventure(M, niv, d, lancer);
+        if (b.getAttribute('data-fid') === 'seance') return lancer('seance');
         if (jourFait(M, niv)) return W.modal('<h2>Défi du jour fait ✅</h2><p>Tu as déjà fait le défi du jour. Un nouveau défi t\'attend demain !</p>');
         lancer('jour');
       });
