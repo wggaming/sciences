@@ -153,7 +153,15 @@
     S.niv = n; W.store.set('niv-' + M.id, n); W.poserCookie('wg_classe', n);
     document.querySelectorAll('#niveaux button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-n') === n); });
     if (location.hash.slice(1) !== n.toLowerCase()) history.replaceState(history.state, '', '#' + n.toLowerCase());
+    textes(n);
     accueil();
+  }
+  /* 24/12 (Matthieu : « affiche les informations propres à chaque classe sélectionnée et pas les infos sur toutes les classes ») :
+     sous les jeux, data-cl="CP CE1" = texte de ces classes seulement, data-du = « du CE1 », data-toutes = utile seulement quand aucune classe n'est choisie (Google, sans JavaScript). */
+  function textes(n) {
+    document.querySelectorAll('.info [data-cl]').forEach(function (e) { e.hidden = e.getAttribute('data-cl').split(' ').indexOf(n) < 0; });
+    document.querySelectorAll('.info [data-toutes]').forEach(function (e) { e.hidden = true; });
+    document.querySelectorAll('.info [data-du]').forEach(function (e) { e.textContent = W.du(n); });
   }
   function accueil() {
     var deJeu = S.mode && S.mode !== 'accueil';
