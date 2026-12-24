@@ -161,7 +161,10 @@
     try { speechSynthesis.cancel(); } catch (e) {}
     document.body.classList.remove('en-jeu');
     var d = D(), plein = W.droit(), nErr = Object.keys(d.erreurs || {}).filter(function (k) { var q = d.erreurs[k]; var a = parId(q.at); return a && a.niv === S.niv; }).length;
-    var html = (plein ? '' : '<p class="restant">' + (reste() ? '🎁 ' + reste() + (reste() > 1 ? ' parties gratuites restantes' : ' partie gratuite restante') : 'Les 3 parties gratuites sont terminées') + '</p>') + (F ? F.ligne(M, S.niv, d) : '') + '<div class="ateliers">' + ateliers(S.niv).map(function (a) {
+    /* 24/12 (Matthieu : « trop bien et simple ») : un seul gros bouton pour commencer. Il propose le premier jeu jamais joué, puis celui qui n'a pas ses 3 étoiles.
+       Masqué s'il y a une partie à reprendre ou s'il ne reste plus de partie gratuite. */
+    var c = enCours(), vite = !c && (plein || reste()) ? autres({ niv: S.niv, id: '' }, d, 1)[0] : null;
+    var html = (vite ? '<button class="btn main jouer" type="button" id="vite">▶ Jouer<small>' + vite.emoji + ' ' + esc(vite.titre) + '</small></button>' : '') + (plein ? '' : '<p class="restant">' + (reste() ? '🎁 ' + reste() + (reste() > 1 ? ' parties gratuites restantes' : ' partie gratuite restante') : 'Les 3 parties gratuites sont terminées') + '</p>') + (F ? F.ligne(M, S.niv, d) : '') + '<div class="ateliers">' + ateliers(S.niv).map(function (a) {
       var e = d.best[a.id] || 0;
       return '<button class="atelier' + (libre(a) ? '' : ' ferme') + '" type="button" data-a="' + a.id + '"><span class="em" aria-hidden="true">' + a.emoji + '</span><b>' + esc(a.titre) + '</b><span class="desc">' + esc(a.desc) + '</span>' +
         '<span class="st' + (libre(a) && !e ? ' zero' : '') + '" aria-label="' + e + ' étoiles sur 3">' + (libre(a) ? '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i>' : '🔒') + '</span></button>';
@@ -170,10 +173,10 @@
       '<button class="atelier special' + (plein ? '' : ' ferme') + '" type="button" data-a="erreurs"><span class="em" aria-hidden="true">🔁</span><b>Mes erreurs</b><span class="desc">' + (plein ? (nErr ? nErr + ' à revoir' : 'Rien à revoir pour l\'instant') : 'On révise ce qui coince') + '</span><span class="st">' + (plein ? '' : '🔒') + '</span></button>' +
       '</div>' +
       (W.maitre() ? '<p class="voix-lien"><button type="button" class="lien" id="ch-voix">🗣️ Voix ' + (W.maitre() === 'maitre' ? 'd\'homme (maître)' : 'de femme (maîtresse)') + ' · changer</button></p>' : '');
-    var c = enCours();
     if (c) html = '<div class="reprise"><p>⏸️ Partie en cours : <b>' + c.emoji + ' ' + esc(c.titre) + '</b>' + (c.niv !== S.niv ? ' (' + esc(W.nomCl(c.niv)) + ')' : '') + ', question ' + (c.i + 1) + ' sur ' + c.q.length + '</p><div class="go"><button class="btn main" type="button" id="rep-ok">▶ Reprendre</button><button class="btn" type="button" id="rep-non">↺ Recommencer</button></div></div>' + html;
     zone.innerHTML = html;
     if (c) { $('#rep-ok').addEventListener('click', function () { reprendre(c); }); $('#rep-non').addEventListener('click', function () { recommencer(c); }); }
+    if (vite) $('#vite').addEventListener('click', function () { W.track('jouer-vite'); lancer(vite.id, true); });
     var cv = $('#ch-voix'); if (cv) cv.addEventListener('click', function () { W.setMaitre(W.maitre() === 'maitre' ? 'maitresse' : 'maitre'); W.dire('Bonjour ! C\'est moi qui vais te lire les questions.'); accueil(); });
     zone.querySelectorAll('[data-a]').forEach(function (b) { b.addEventListener('click', function () { lancer(b.getAttribute('data-a')); }); });
     if (F) F.brancher(zone, M, S.niv, d, lancer);
@@ -532,6 +535,7 @@
     /* 09/12 (Matthieu) : des erreurs → rejouer tout de suite ; tout juste → le même jeu au niveau du dessus s'il existe, et deux autres jeux */
     var apres = '', props = [];
     if (S.mode === 'atelier' && sc < n) apres = '<p class="fin-conseil">Tu as fait <b>' + (n - sc) + (n - sc > 1 ? ' erreurs' : ' erreur') + '</b>. Rejoue tout de suite pour faire encore mieux !</p>';
+    var suivant = S.mode === 'atelier' && sc < n && libre(a) ? autres(a, d, 1)[0] : null; if (suivant && suivant.id === a.id) suivant = null;
     if (S.mode === 'atelier' && sc === n && libre(a)) {
       var haut = dessus(a); if (haut) props.push({ a: haut, d: '⬆️ Plus difficile : niveau ' + W.nomCl(haut.niv) });
       autres(a, d, 2).forEach(function (x) { props.push({ a: x, d: x.desc }); });
@@ -541,7 +545,7 @@
     $('#carte').innerHTML = '<div class="card fin"><h2>' + titre + '</h2><p class="note">' + (note !== null ? note + ' / 20' : sc + ' / ' + n) + '</p>' +
       (S.mode === 'atelier' ? '<p class="st gros">' + '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i></p>' : '') + bil.html + extra +
       apres + (S.rate.length ? '<details class="revoir"><summary>Revoir mes erreurs (' + S.rate.length + ')</summary><ul>' + S.rate.map(function (q) { var b = choixNorm(q).filter(function (c) { return egal(c.v, q.rep); })[0]; return '<li>' + (q.q ? texte(q.q) + ' ' : '') + '→ <b>' + (b ? b.t : esc(R.nb(q.rep))) + '</b></li>'; }).join('') + '</ul></details>' : '') +
-      '<div class="go">' + (S.mode === 'jour' ? '' : '<button class="btn main" type="button" id="encore">Rejouer</button>') + (S.mode === 'atelier' && a.options ? '<button class="btn" type="button" id="regler">⚙️ Changer ce que je révise</button>' : '') + '<button class="btn" type="button" id="menu">Autres jeux</button></div><p style="margin:10px 0 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center"><button class="btn" type="button" id="defi">📲 Défier un copain</button><a class="btn" id="changer" href="https://jeux.wagramconseil.fr/nos-jeux.html">🏠 Changer de matière</a></p>' +
+      '<div class="go">' + (S.mode === 'jour' ? '' : '<button class="btn' + (props.length ? '' : ' main') + '" type="button" id="encore">Rejouer</button>') + (suivant ? '<button class="btn" type="button" data-prop="' + suivant.id + '">Jeu suivant : ' + suivant.emoji + ' ' + esc(suivant.titre) + '</button>' : '') + (S.mode === 'atelier' && a.options ? '<button class="btn" type="button" id="regler">⚙️ Changer ce que je révise</button>' : '') + '<button class="btn" type="button" id="menu">Autres jeux</button></div><p style="margin:10px 0 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center"><button class="lien" type="button" id="defi">📲 Défier un copain</button><a class="lien" id="changer" href="https://jeux.wagramconseil.fr/nos-jeux.html">🏠 Changer de matière</a></p>' +
       (gratuitFini ? '<div class="apres"><p>' + (r ? 'Encore <b>' + r + (r > 1 ? ' parties gratuites' : ' partie gratuite') + '</b>. ' : 'C\'était ta dernière partie gratuite. ') + 'La version complète ouvre les <b>' + nb + ' jeux</b> ' + M.niveaux.slice(0, -1).map(W.du).join(', ') + ' et ' + W.du(M.niveaux[M.niveaux.length - 1]) + ', le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><p class="petit">' + (Date.now() < Date.parse('2027-01-04T00:00:00+01:00') && !(S.niv === '6E' && !W.sixOfferte()) ? 'Offre de Noël jusqu\'au 3 janvier : Pass famille à 9,99 € au lieu de 19,99 €, pour toutes les classes.' : S.niv === '6E' ? 'Pass 6e : 9,99 € à vie (les 4 matières de 6e)' + (W.sixOfferte() ? ', ou Pass famille : 19,99 €, qui ouvre aussi la 6e jusqu\'au 31 décembre.' : '.') : 'Pass ' + S.niv + ' : 9,99 € à vie (les 4 matières), ou Pass famille : 19,99 € pour toutes les classes.') + '</p><button class="btn gold" type="button" id="voir-offre">Voir la version complète</button></div>' : '') +
       '</div>';
     if (F) F.brancherFin($('#carte'), majEtoiles, lancer);
