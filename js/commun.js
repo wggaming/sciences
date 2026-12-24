@@ -18,7 +18,8 @@
   function classesDe(p) { return CLASSES[p] ? [CLASSES[p]] : DUOS[p] || []; }
   var CONTACT = 'matthieu@wagramconseil.fr';
   /* La 6e est traitée à part (Matthieu, 08/12/2026) : le Pass famille ne l'ouvre qu'exceptionnellement, jusqu'au 31 décembre 2026 (heure de Paris).
-     La 6e a son propre Pass (préfixe S6, 9,99 €, sans photos de dictée). Les codes matière (MA, LF, AN, SC) n'ouvrent pas la 6e. */
+     La 6e a son propre Pass (préfixe S6, 9,99 €, sans photos de dictée). Les codes matière (MA, LF, AN, SC) n'ouvrent pas la 6e.
+     24/12/2026 : un Pass famille acheté avant cette date garde la 6e à vie. Le service le sait (réponse « six » de verifier et de retour), la page le retient dans wg_six. */
   var FIN_6E = Date.parse('2027-01-01T00:00:00+01:00');
   function sixOfferte() { return Date.now() < FIN_6E; }
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -45,8 +46,16 @@
   /* Ouvre la version complète : Pass famille, code de la matière, ou Pass de la classe affichée (onglet = cookie wg_classe). */
   function droit() {
     var cl = classe();
-    if (cl === '6E') return codes().some(function (c) { var p = String(c).slice(0, 2).toUpperCase(); return p === 'S6' || (p === 'PA' && sixOfferte()); });
+    if (cl === '6E') return codes().some(function (c) { var p = String(c).slice(0, 2).toUpperCase(); return p === 'S6' || (p === 'PA' && (sixOfferte() || reglage('wg_six') === '1')); });
     return codes().some(function (c) { var p = String(c).slice(0, 2).toUpperCase(); return p === 'PA' || p === SITE.prefixe || classesDe(p).indexOf(cl) >= 0; });
+  }
+  /* Pass famille et 6e : avant la date, l'appareil retient que la 6e est acquise ; après, on demande une fois au service (appareil neuf, stockage effacé). */
+  function verifierSix() {
+    var pa = codes().filter(function (c) { return /^PA/i.test(c); }), v = reglage('wg_six');
+    if (!pa.length || v === '1') { if (pa.length && v) poserCookie('wg_six', v); return; }
+    if (sixOfferte()) return poserCookie('wg_six', '1');
+    if (v === '0' || classe() !== '6E') return;
+    appeler('verifier', { code: pa[pa.length - 1] }).then(function (r) { poserCookie('wg_six', r.six ? '1' : '0'); if (r.six) location.reload(); }).catch(function () {});
   }
   /* Identifiant aléatoire de l'appareil (cookie partagé par tous les sites *.wagramconseil.fr) : le service de paiement accepte chaque code sur 3 appareils au plus. */
   function appareil() {
@@ -64,7 +73,7 @@
       .then(function (r) { return r.json(); }, function () { throw new Error('reseau'); })
       .then(function (d) { if (d && d.erreur === 'appareils') track('code-plafond'); if (!d || d.erreur) throw new Error(d && d.erreur || 'serveur'); return d; });
   }
-  var MSG = { appareils: 'Ce code est déjà utilisé sur 3 appareils, le maximum prévu. Si c\'est une erreur, écris à matthieu@wagramconseil.fr.', reseau: 'Pas de connexion. Réessaie dans un instant.', code: 'Ce code n\'est pas reconnu. Vérifie les lettres (O et 0, I et 1 n\'existent pas).', donnees: 'Indique ton prénom, ton nom et une adresse mail valide.', serveur: 'Le service ne répond pas. Réessaie dans une minute.' };
+  var MSG = { appareils: 'Ce code est déjà utilisé sur 3 appareils, le maximum prévu. Si c\'est une erreur, écrivez à matthieu@wagramconseil.fr.', reseau: 'Pas de connexion. Réessayez dans un instant.', code: 'Ce code n\'est pas reconnu. Vérifiez les lettres (O et 0, I et 1 n\'existent pas).', donnees: 'Indiquez votre prénom, votre nom et une adresse mail valide.', serveur: 'Le service ne répond pas. Réessayez dans une minute.' };
   function msg(e) { return MSG[e && e.message] || MSG.serveur; }
 
   /* ---------- fenêtres ---------- */
@@ -84,14 +93,14 @@
     var cl = classe(), pc = Object.keys(CLASSES).filter(function (k) { return CLASSES[k] === cl; })[0];
     var matieres = 'Maths, français, anglais, sciences';
     var bouton = function (p, nom, prix, style) { return '<button class="btn ' + style + '" type="button" data-p="' + p + '">Prendre ' + nom + ' · <span style="white-space:nowrap">' + prix + '</span></button>'; };
-    var carte = function (cls, titre, prix, texte, btn) { return '<div class="offre ' + cls + '"><h3>' + titre + ' · <span class="prix">' + prix + '</span> à vie</h3><p>' + texte + '</p>' + btn + '</div>'; };
+    var carte = function (cls, titre, prix, texte, btn) { return '<div class="offre ' + cls + '"><h3>' + titre + ' · <span class="prix">' + prix + '</span> à vie</h3>' + (texte.charAt(0) === '<' ? texte : '<p>' + texte + '</p>') + btn + '</div>'; };
     var avecDuo = PRIMAIRE.indexOf(cl) >= 0;
     /* 2e classe proposée d'office : celle au-dessus (au-dessous pour le CM2) */
     var autre = avecDuo ? PRIMAIRE[PRIMAIRE.indexOf(cl) + 1] || 'CM1' : '';
     var lePass = carte('pass', 'Pass famille', PRIX.pass,
-      (NOEL ? '<b>Offre de Noël jusqu\'au 3 janvier : 9,99 € au lieu de 19,99 €.</b> Toutes' : !avecDuo && pc ? '<b>10 € de plus que le Pass ' + nomCl(cl) + ' :</b> toutes' : 'Toutes') +
-      ' les classes du CP au CM2 et nos 8 jeux (avec la carte de France, la frise, Ma dictée, Tables Express), pour tous les enfants.' +
-      (sixOfferte() ? ' La 6e est offerte jusqu\'au 31 décembre.' : ''), bouton('pass', 'le Pass famille', PRIX.pass, 'gold') + '<p class="petit debloque" style="margin:8px 0 0"><b>⚡ Jeux débloqués tout de suite</b>, dès ton retour sur le site après le paiement.</p>');
+      '<ul class="pass-liste"><li><b>8 jeux</b> : maths, français, anglais, sciences, dictée, géographie, histoire et tables.</li><li><b>Toutes les classes</b> du CP au CM2, pour tous vos enfants.</li><li><b>Un suivi pour vous</b> : <a href="https://jeux.wagramconseil.fr/parents.html?src=offre" target="_blank" rel="noopener">ce qui est acquis, ce qui reste à revoir</a>.</li></ul>' +
+      (NOEL ? '<p><b>Offre de Noël</b> : 9,99 € jusqu\'au 3 janvier, 19,99 € ensuite.' + (sixOfferte() ? ' Acheté avant le 1er janvier, il ouvre aussi la 6e, à vie.' : '') + '</p>' : ''),
+      '<button class="btn gold" type="button" data-p="pass">Débloquer tous les jeux · <span style="white-space:nowrap">' + PRIX.pass + '</span></button><p class="petit debloque" style="margin:8px 0 0"><b>⚡ Jeux débloqués tout de suite</b>, dès votre retour sur le site après le paiement.</p>');
     var leDuo = avecDuo ? carte('duo', 'Pass 2 classes', PRIX.duo,
       matieres + ' et photos de dictée en <b>' + nomCl(cl) + '</b> et en <select id="f-duo" aria-label="Deuxième classe">' +
       PRIMAIRE.filter(function (c) { return c !== cl; }).map(function (c) { return '<option value="' + c + '"' + (c === autre ? ' selected' : '') + '>' + nomCl(c) + '</option>'; }).join('') + '</select>', bouton('duo', '2 classes', PRIX.duo, 'main')) : '';
@@ -99,8 +108,8 @@
       matieres + (cl === '6E' ? '' : ' et photos de dictée') + ' ' + du(cl) + '.', bouton('classe_' + cl.toLowerCase(), 'le Pass ' + nomCl(cl), PRIX.classe, 'main')) : '';
     if (NOEL && !(cl === '6E' && !sixOfferte())) { leDuo = ''; laClasse = ''; } // pendant l'offre, les autres Pass coûteraient autant ou plus que le Pass famille
     if (cl === '6E' && !sixOfferte()) lePass = ''; // après le 31/12, le Pass famille n'ouvre plus la 6e : on ne propose que le Pass 6e
-    var m = modal('<h2>' + esc(raison || 'Débloque la version complète') + '</h2>' + (o.intro ? '<p class="intro-offre">' + esc(o.intro) + '</p>' : '') + '<div class="offres">' + lePass + leDuo + laClasse + '</div>' +
-      '<label class="petit" style="display:block">Ton mail pour recevoir le reçu et le code <span style="opacity:.7">(facultatif)</span><input class="field" id="f-mail" type="email" autocomplete="email" inputmode="email"></label>' +
+    var m = modal('<h2>' + esc(raison || 'Débloquez tous les jeux') + '</h2>' + (o.intro ? '<p class="intro-offre">' + esc(o.intro) + '</p>' : '') + '<div class="offres">' + lePass + leDuo + laClasse + '</div>' +
+      '<label class="petit" style="display:block">Votre mail pour recevoir le reçu et le code <span style="opacity:.7">(facultatif)</span><input class="field" id="f-mail" type="email" autocomplete="email" inputmode="email"></label>' +
       '<p class="err" id="a-err" hidden></p>' +
       '<p class="petit">Tous les jeux des classes choisies, avec le contrôle noté sur 20 et la révision des erreurs. Paiement unique et sécurisé, sans abonnement ni publicité. Le code s\'affiche juste après le paiement. <a href="legal.html#cgv">Conditions de vente</a></p>' +
       '<details><summary>J\'ai déjà un code</summary><input class="field" id="a-code" placeholder="PA-XXXXX-XXXXX" autocapitalize="characters" autocomplete="off"><button class="btn" type="button" id="a-ok">Valider le code</button></details>');
@@ -109,7 +118,7 @@
     m.querySelectorAll('[data-p]').forEach(function (b) {
       b.addEventListener('click', function () {
         var p = b.getAttribute('data-p'), extra = {}, mail = $('#f-mail', m).value.trim();
-        if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { err('Cette adresse mail ne semble pas valide. Corrige-la ou laisse la case vide.'); return $('#a-err', m).scrollIntoView({ block: 'nearest' }); }
+        if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { err('Cette adresse mail ne semble pas valide. Corrigez-la ou laissez la case vide.'); return $('#a-err', m).scrollIntoView({ block: 'nearest' }); }
         if (mail) { extra.mail = mail; track('recu-mail'); }
         if (p === 'duo') extra.classes = [cl, $('#f-duo', m).value];
         track('clic-achat-' + p); track('clic-achat-' + src); err(''); b.disabled = true; var t = b.textContent; b.textContent = 'Ouverture du paiement…';
@@ -128,7 +137,7 @@
     appeler('verifier', { code: c }).then(function (r) {
       var ouvre = classesDe(r.produit);
       if (r.produit !== 'PA' && r.produit !== SITE.prefixe && !ouvre.length) return err('Ce code est valable, mais pour un autre jeu. Ici, il faut un Pass famille (PA-) ou un Pass classe.');
-      ajouterCode(c); track('code-ok'); m.close();
+      ajouterCode(c); if (r.produit === 'PA' && r.six !== undefined) poserCookie('wg_six', r.six ? '1' : '0'); track('code-ok'); m.close();
       if (ouvre.length && ouvre.indexOf(classe()) < 0) { poserCookie('wg_classe', ouvre[0]); location.hash = ouvre[0].toLowerCase(); }
       location.reload();
     }).catch(function (e) { err(msg(e)); });
@@ -138,24 +147,24 @@
     if (!id) return;
     var m = $('.modal') || modal('<h2>Merci !</h2><p id="r-txt">Je vérifie le paiement…</p>');
     appeler('retour', { paiement: id }).then(function (r) {
-      if (r.attente) { if (essai < 8) return setTimeout(function () { retourAchat(essai + 1); }, 4000); track('achat-attente-longue'); $('#r-txt', m).textContent = 'Le paiement est encore en cours. Recharge la page dans une minute.'; return; }
-      ajouterCode(r.code); store.set('paiement', ''); track('achat-ok-' + r.produit);
+      if (r.attente) { if (essai < 8) return setTimeout(function () { retourAchat(essai + 1); }, 4000); track('achat-attente-longue'); $('#r-txt', m).textContent = 'Le paiement est encore en cours. Rechargez la page dans une minute.'; return; }
+      ajouterCode(r.code); if (r.produit === 'PA' && reglage('wg_six') !== '1' && r.six !== undefined) poserCookie('wg_six', r.six ? '1' : '0'); store.set('paiement', ''); track('achat-ok-' + r.produit);
       /* Pass classe : on ouvre la classe achetée (sinon le retour affichait la classe de l'enfant, encore fermée) */
       var ouvre = classesDe(r.produit), cla = ouvre.indexOf(classe()) >= 0 ? classe() : ouvre[0]; if (cla) poserCookie('wg_classe', cla);
       history.replaceState(null, '', location.pathname + (cla ? '#' + cla.toLowerCase() : ''));
-      m.querySelector('.card').innerHTML = '<h2>Merci ! Voici ton code ⭐</h2><p class="code-achat">' + esc(r.code) + '</p><p>Il est déjà enregistré sur cet appareil. <b>Note-le</b> pour l\'utiliser sur une autre tablette ou un autre téléphone.</p>' +
-        (r.produit === 'S6' ? '<p>Ce code ouvre <b>maths, français, anglais et sciences de 6e</b> sur nos 4 sites (il y est déjà reconnu sur cet appareil).</p>' : DUOS[r.produit] ? '<p>Ce code ouvre <b>maths, français, anglais et sciences en ' + DUOS[r.produit].map(nomCl).join(' et en ') + '</b> sur nos 4 sites (il y est déjà reconnu sur cet appareil), et les photos de <a href="https://dictee.wagramconseil.fr/">Ma dictée</a> (touche « J\'ai un code » une fois).</p>' : CLASSES[r.produit] ? '<p>Ce code ouvre <b>maths, français, anglais et sciences du ' + CLASSES[r.produit] + '</b> sur nos 4 sites (il y est déjà reconnu sur cet appareil), et les photos de <a href="https://dictee.wagramconseil.fr/">Ma dictée</a> (touche « J\'ai un code » une fois).</p>' : '') +
-        (r.produit === 'PA' ? '<p>Avec le Pass famille, ce même code ouvre tous nos jeux : maths, français, anglais, sciences, géographie, histoire et <a href="https://dictee.wagramconseil.fr/">Ma dictée</a>. Il ouvre aussi <a href="https://jeux.wagramconseil.fr/">Tables Express</a>. Sur chaque site, touche « J\'ai déjà un code » une fois.</p>' : '') +
+      m.querySelector('.card').innerHTML = '<h2>Merci ! Voici votre code ⭐</h2><p class="code-achat">' + esc(r.code) + '</p><p>Il est déjà enregistré sur cet appareil. <b>Notez-le</b> pour l\'utiliser sur une autre tablette ou un autre téléphone.</p>' +
+        (r.produit === 'S6' ? '<p>Ce code ouvre <b>maths, français, anglais et sciences de 6e</b> sur nos 4 sites (il y est déjà reconnu sur cet appareil).</p>' : DUOS[r.produit] ? '<p>Ce code ouvre <b>maths, français, anglais et sciences en ' + DUOS[r.produit].map(nomCl).join(' et en ') + '</b> sur nos 4 sites (il y est déjà reconnu sur cet appareil), et les photos de <a href="https://dictee.wagramconseil.fr/">Ma dictée</a> (touchez « J\'ai un code » une fois).</p>' : CLASSES[r.produit] ? '<p>Ce code ouvre <b>maths, français, anglais et sciences du ' + CLASSES[r.produit] + '</b> sur nos 4 sites (il y est déjà reconnu sur cet appareil), et les photos de <a href="https://dictee.wagramconseil.fr/">Ma dictée</a> (touchez « J\'ai un code » une fois).</p>' : '') +
+        (r.produit === 'PA' ? '<p>Avec le Pass famille, ce même code ouvre tous nos jeux : maths, français, anglais, sciences, géographie, histoire et <a href="https://dictee.wagramconseil.fr/">Ma dictée</a>. Il ouvre aussi <a href="https://jeux.wagramconseil.fr/">Tables Express</a>. Sur chaque site, touchez « J\'ai déjà un code » une fois.</p>' : '') +
         '<div class="go"><button class="btn main" type="button" onclick="location.reload()">C\'est parti !</button></div>';
     }).catch(function (e) {
       /* paiement annulé ou refusé : on le dit, on oublie ce paiement et on rouvre l'offre (avant : impasse « écris-nous ») */
-      if (e && e.message === 'non_paye') { store.set('paiement', ''); history.replaceState(null, '', location.pathname + location.hash); track('achat-echec'); m.close(); offre('Le paiement n\'est pas allé au bout : rien n\'a été débité', false, { src: 'echec', intro: 'Tu peux réessayer maintenant. Tes parties gratuites et tes progrès sont gardés.' }); return; }
-      $('#r-txt', m).innerHTML = 'Je n\'arrive pas à vérifier le paiement. Écris à <a href="mailto:' + CONTACT + '">' + CONTACT + '</a> : tu recevras ton code.';
+      if (e && e.message === 'non_paye') { store.set('paiement', ''); history.replaceState(null, '', location.pathname + location.hash); track('achat-echec'); m.close(); offre('Le paiement n\'est pas allé au bout : rien n\'a été débité', false, { src: 'echec', intro: 'Vous pouvez réessayer maintenant. Les parties gratuites et les progrès sont gardés.' }); return; }
+      $('#r-txt', m).innerHTML = 'Je n\'arrive pas à vérifier le paiement. Écrivez à <a href="mailto:' + CONTACT + '">' + CONTACT + '</a> : vous recevrez votre code.';
     });
   }
 
   /* ---------- profils (jusqu'à 4 enfants, progrès séparés) ---------- */
-  /* profils supprimés (11/12/2026, Matthieu : « supprime le deuxième compte Heloise ») : cookie wg_enfants_x = identifiants séparés par des points.
+  /* profils supprimés (11/12/2026, Matthieu : « supprime le deuxième compte ») : cookie wg_enfants_x = identifiants séparés par des points.
      Sans lui, un autre jeu qui connaît encore le profil le remettrait dans wg_enfants. Le premier profil (p1) ne se supprime pas. */
   function supprimes() { return String(lireCookie('wg_enfants_x') || store.get('c-wg_enfants_x', '') || '').split('.').filter(function (x) { return /^p[a-z0-9]{1,15}$/.test(x) && x !== 'p1'; }); }
   function profils() { var x = supprimes(), l = store.get('profils', [{ id: 'p1', nom: 'Moi' }]).filter(function (p) { return x.indexOf(p.id) < 0; }); return l.length ? l : [{ id: 'p1', nom: 'Moi' }]; }
@@ -339,6 +348,7 @@
     ok: function () { ton([[660, .18, 0], [880, .28, .12]]); }, non: function () { ton([[220, .25, 0, 'triangle']]); }, gagne: function () { ton([[523, .2, 0], [659, .2, .15], [784, .2, .3], [1047, .5, .45]]); },
     confettis: confettis, shuffle: shuffle, mention: mention, nomCl: nomCl, du: du, au: au, sixOfferte: sixOfferte,
     initAchat: function () {
+      verifierSix();
       if (/[?&]achat=1/.test(location.search)) return retourAchat(0);
       /* Achat payé mais page fermée avant le retour (22/12/2026) : on vérifie le paiement en attente à la visite suivante et on affiche le code. */
       var enAttente = store.get('paiement', '');

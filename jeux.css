@@ -52,6 +52,7 @@ button.pill{cursor:pointer;min-height:40px}
 .offre h3{margin:0 0 4px;font-size:19px}
 .offre ul{margin:4px 0 8px;padding-left:20px;font-size:15px}
 .offre .btn{width:100%}
+.offre-modal .pass-liste{list-style:none;padding:0;margin:4px 0 8px;font-size:15px;line-height:1.4}.pass-liste li{position:relative;padding-left:22px;margin:3px 0}.pass-liste li::before{content:'✓';position:absolute;left:2px;font-weight:700;color:var(--ok,#12803f)}
 /* écran d'achat (22/12/2026) : les trois Pass et leurs prix tiennent sur un téléphone */
 .offre-modal .card{padding:14px}
 .offre-modal h2{font-size:21px;margin:0 36px 6px 0}
