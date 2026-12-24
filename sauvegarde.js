@@ -20,9 +20,9 @@
   var SERVICE = 'https://dictee-ia.wagramconseil15.workers.dev';
   var SITE = (location.hostname.split('.')[0] || 'local').toLowerCase().replace(/[^a-z]/g, '').slice(0, 20) || 'local';
   var ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // ni I, L, O, 0, 1 (confusions)
-  var PARTAGE = ['wg_enfants', 'wg_enfant', 'wg_classe', 'wg_maitre', 'wg_serie', 'wg_sans_prenom', 'wg_enfants_x']; // wg_enfants_x = profils supprimés
+  var PARTAGE = ['wg_enfants', 'wg_enfant', 'wg_classe', 'wg_maitre', 'wg_serie', 'wg_sans_prenom', 'wg_enfants_x', 'wg_hors_stats']; // wg_enfants_x = profils supprimés
   var EXCLU = /^wg-sauve|^wg-vu|(^|[-._])(codes?|paiement|unlock|appareil)(@|$)|^wg_appareil$|install|visite|^wg-c-wg_(codes|appareil|sauve)/;
-  var META = 'wg-sauve', DELAI = 2 * 60 * 1000;
+  var META = 'wg-sauve', DELAI = 10 * 60 * 1000, DELAI_DEPART = 2 * 60 * 1000; /* 24/12 : 1 000 écritures par jour au plus sur le service, on espace (l'appareil garde tout, et l'ouverture suivante renvoie ce qui manque) */
   var track = function (n) { try { if (window.track) window.track(n); } catch (e) {} };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -35,7 +35,7 @@
   function lire(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function meta() { return lire(META, null) || {}; }
-  /* Code tiré au hasard : 8 caractères de ALPHA. Code choisi (11/12, ex. ELEONORE, HELOISE, créé par l'éditeur) : 6 à 12 lettres et chiffres. */
+  /* Code tiré au hasard : 8 caractères de ALPHA. Code choisi (11/12, créé par l'éditeur) : 6 à 12 lettres et chiffres. */
   function propre(c) { c = String(c || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, ''); return /^[A-Z0-9]{6,12}$/.test(c) ? c : ''; }
   function hasard(c) { return c.length === 8 && c.split('').every(function (x) { return ALPHA.indexOf(x) >= 0; }); }
   function joli(c) { return !c ? '' : hasard(c) ? c.slice(0, 4) + '-' + c.slice(4) : c; }
@@ -77,7 +77,7 @@
     return n > 0 || apres !== avant;
   }
 
-  /* ---------- fusion (13/12/2026, Matthieu : « Éléonore dit avoir perdu sa progression sur certaines parties ») ----------
+  /* ---------- fusion (13/12/2026, Matthieu : « elle dit avoir perdu sa progression sur certaines parties ») ----------
      Avant : « la version la plus récente gagne » remplaçait TOUT le site. Un appareil (ou, sur iPad, Safari et l'appli de l'écran d'accueil, qui ont
      des stockages séparés) qui avait seulement noté la date du jour devenait « plus récent » et écrasait la progression faite ailleurs.
      Maintenant, on additionne : étoiles, records, badges, compteurs = le plus haut ; dictées faites = le moins de fautes ; listes (profils, notes) réunies ;
@@ -168,7 +168,7 @@
     var c = cle(); if (!c || enCours) return Promise.resolve(false);
     var e = etat(), m = e.m, vieux = Date.now() - (m.tpEnvoi || 0) > 7 * 864e5; // le partage est renvoyé au moins une fois par semaine : il garde la sauvegarde en vie
     if (!forcer && !e.changeS && !e.changeP && !vieux) return Promise.resolve(false);
-    if (!forcer && !garder && Date.now() - (m.envoi || 0) < DELAI) return Promise.resolve(false);
+    if (!forcer && m.cle === c && Date.now() - (m.envoi || 0) < (garder ? DELAI_DEPART : DELAI)) return Promise.resolve(false);
     enCours = true;
     var lu = garder ? Promise.resolve(null) : appeler({ action: 'charger', cle: c, site: SITE }).then(null, function () { return null; });
     return lu.then(function (r) {
@@ -341,7 +341,7 @@
         dire('code', 'Connecté ✓ Ta progression est là.', true);
         var fin = function () { setTimeout(function () { location.reload(); }, 700); };
         pousser(true, false).then(fin, fin);
-      }, function () { dire('code', 'Le service ne répond pas. Réessaie dans un instant.'); });
+      }, function (x) { dire('code', x && x.message === 'limite' ? 'Trop d\'essais aujourd\'hui. Réessaie demain.' : 'Le service ne répond pas. Réessaie dans un instant.'); });
     });
     document.body.appendChild(f);
     var champ = focus === 'mail' ? f.querySelector('[data-f=mail] input') : !c ? f.querySelector('[data-f=code] input') : null;
@@ -358,7 +358,7 @@
   }
 
   /* ---------- « Qui joue ? » à l'ouverture (13/12/2026, Matthieu : « oui ») ----------
-     Sur un appareil partagé, l'enfant qui joue voyage d'un jeu à l'autre (cookie wg_enfant) : Éléonore arrivait sur le profil de sa sœur et croyait
+     Sur un appareil partagé, l'enfant qui joue voyage d'un jeu à l'autre (cookie wg_enfant) : un enfant arrivait sur le profil de sa sœur et croyait
      avoir perdu ses étoiles. Dès qu'au moins 2 prénoms existent, on demande qui joue en arrivant, puis plus pendant 30 minutes de jeu
      (cookie wg_qui, prolongé à chaque page, partagé par tous les jeux). Seulement sur les jeux dont les profils suivent wg_enfant. */
   var QUI_SITES = ['jeux', 'maths', 'francais', 'anglais', 'sciences', 'geographie', 'histoire', 'dictee', 'localhost']; /* géo, histoire et dictée suivent wg_enfant depuis l'harmonie du 13/12 */
