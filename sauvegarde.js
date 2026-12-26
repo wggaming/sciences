@@ -354,7 +354,7 @@
     var a = document.createElement('a'); a.href = '#sauvegarde'; a.setAttribute('data-wg', 'sauve');
     a.innerHTML = '👤<span class="wg-l"> Mon compte</span>'; a.setAttribute('aria-label', 'Mon compte : sauvegarde de la progression');
     a.addEventListener('click', function (e) { e.preventDefault(); ouvrir(); });
-    nav.appendChild(a);
+    (nav.querySelector('.wg-outils') || nav).appendChild(a);
   }
 
   /* ---------- « Qui joue ? » à l'ouverture (13/12/2026, Matthieu : « oui ») ----------
@@ -391,32 +391,30 @@
 
   window.WGSauve = { ouvrir: ouvrir, cle: cle, pousser: pousser, quiJoue: quiJoue, fusionSite: fusionSite, fusionPartage: fusionPartage };
 
-  /* ---------- Passer d'un jeu à l'autre (24/12/2026, Matthieu : « la fluidité entre jeux ») ----------
-     1. « 🏠 Tous nos jeux » reste collé à gauche : sur téléphone la barre défile jusqu'au jeu ouvert et l'accueil sortait de l'écran.
-     2. Le jeu ouvert est toujours visible dans la barre.
-     3. La classe suit l'enfant jusqu'à la dictée : le lien ouvre directement les dictées de sa classe (les matières lisent déjà le cookie wg_classe). */
-  function fluiderBarre() {
+  /* ---------- Menu commun Wagram Jeux (24/12 et 26/12/2026 ; HTML : outils/cadre.mjs, style : wagram.css) ----------
+     1. « Autres jeux » se referme quand on touche ailleurs ou avec Échap.
+     2. La classe suit l'enfant jusqu'à la dictée : le lien ouvre directement les dictées de sa classe (les matières lisent déjà le cookie wg_classe).
+     3. Pass famille déjà sur l'appareil : le menu dit « Mon Pass » et le pied de page n'essaie plus de le vendre. */
+  function menuCommun() {
     var nav = document.querySelector('nav.wg-jeux'); if (!nav) return;
-    var tous = nav.querySelector('[data-wg=tous]'), ici = nav.querySelector('a[aria-current]'), dictee = nav.querySelector('[data-wg=dictee]');
-    if (tous) {
-      var fond = [document.body, document.documentElement].map(function (e) { return getComputedStyle(e).backgroundColor; })
-        .filter(function (c) { return c !== 'transparent' && c !== 'rgba(0, 0, 0, 0)'; })[0] || '#fff';
-      var pastille = ici === tous ? '.34' : '.14';
-      tous.style.cssText += ';position:sticky;left:0;z-index:1;background:linear-gradient(rgba(127,127,127,' + pastille + '),rgba(127,127,127,' + pastille + ')),' + fond + ';box-shadow:-10px 0 0 ' + fond + ',6px 0 0 ' + fond;
-    }
-    if (ici && ici !== tous) {
-      var n = nav.getBoundingClientRect(), a = ici.getBoundingClientRect(), marge = tous ? tous.offsetWidth + 16 : 8;
-      if (a.left < n.left + marge || a.right > n.right - 8) nav.scrollLeft += a.left - n.left - Math.max(marge, (nav.clientWidth - a.width) / 2);
+    var autres = nav.querySelector('.wg-autres'), dictee = nav.querySelector('[data-wg=dictee]'), pass = nav.querySelector('.wg-pass');
+    if (autres) {
+      document.addEventListener('click', function (e) { if (autres.open && !autres.contains(e.target)) autres.open = false; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && autres.open) { autres.open = false; autres.querySelector('summary').focus(); } });
     }
     if (dictee && !dictee.hasAttribute('aria-current')) dictee.addEventListener('click', function () {
       var c = lireCookie('wg_classe');
       dictee.href = 'https://dictee.wagramconseil.fr/' + (/^(CP|CE1|CE2|CM1|CM2)$/.test(c) ? '?classe=' + c.toLowerCase() : '');
     });
+    if (lireCookie('wg_codes').split('.').some(function (c) { return /^PA-/i.test(c); })) {
+      document.documentElement.classList.add('wg-pass-actif');
+      if (pass) pass.textContent = 'Mon Pass';
+    }
   }
 
   function lancer() {
     boutonBarre();
-    fluiderBarre();
+    menuCommun();
     if (location.hash === '#sauvegarde' || location.hash === '#compte' || /[?&]compte\b/.test(location.search) || /[?&]sauvegarde\b/.test(location.search)) ouvrir(); // lien direct : …/?sauvegarde
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} // Chrome, Android : demande à ne pas effacer
     if (cle()) poserCle(cle()); // réécrit le cookie à chaque visite (Safari limite à 7 jours les cookies posés en JavaScript)

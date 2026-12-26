@@ -1,0 +1,64 @@
+/* Charte commune Wagram Jeux (26/12/2026) : menu, pied de page, boutons et blocs du Pass famille, identiques sur les 8 sites.
+   Source unique : dépôt tables-express, recopiée par outils/communs.mjs. Le HTML du menu et du pied vient de outils/cadre.mjs.
+   Chaque site garde ses propres couleurs et ses polices ; seule --m (couleur de la matière) change ici, posée dans la page.
+     Français #c8323a · Maths #5a3fe0 · Anglais #1769c2 · Sciences #0b7a57 · Dictée #b4540a · Tables #8a3fc4 · Géographie #0e7490 · Histoire #8a5a12
+     Or du Pass #ffc83d sur encre #1b2150. */
+:root{--wg-card:#fff;--wg-ink:#1b2150;--wg-soft:#565e92;--wg-line:#dfe3f3;--wg-or:#ffc83d;--wg-menu:90px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--wg-card:#1b2147;--wg-ink:#f1f3ff;--wg-soft:#b3b9e2;--wg-line:#343c73}}
+:root[data-theme=dark]{--wg-card:#1b2147;--wg-ink:#f1f3ff;--wg-soft:#b3b9e2;--wg-line:#343c73}
+@media (min-width:1000px){:root{--wg-menu:58px}}
+
+/* ---------- menu ---------- */
+.wg-jeux{position:relative;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;max-width:1120px;margin:0 auto;padding:max(6px,env(safe-area-inset-top,0px)) 10px 4px;font:600 14px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--wg-ink);box-sizing:border-box}
+.wg-jeux *{box-sizing:border-box}
+.wg-jeux a,.wg-jeux summary{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.wg-jeux a:focus-visible,.wg-jeux summary:focus-visible,.wg-pied a:focus-visible,.wg-btn:focus-visible{outline:3px solid #ff9f1c;outline-offset:2px;border-radius:10px}
+.wg-logo{display:flex;align-items:center;min-height:38px;margin-right:auto}
+.wg-logo img{display:block;width:131px;height:22px}
+.wg-outils{display:flex;gap:4px}
+.wg-outils a{display:flex;align-items:center;justify-content:center;gap:5px;min-width:36px;min-height:36px;padding:0 8px;border-radius:999px;background:rgba(127,127,127,.14);white-space:nowrap}
+.wg-outils .wg-l{display:none}
+.wg-jeux .wg-pass{display:flex;align-items:center;min-height:36px;padding:0 13px;border-radius:999px;background:var(--wg-or);color:#1b2150;font-weight:800;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.wg-jeux .wg-pass:active{transform:translateY(1px);box-shadow:none}
+.wg-rub{order:3;display:flex;flex:1 0 100%;justify-content:space-between;gap:2px}
+.wg-jeux .wg-rub>a,.wg-jeux .wg-autres>summary{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:40px;padding:2px 6px;border-radius:12px;font-size:11.5px;white-space:nowrap;cursor:pointer;list-style:none}
+/* police large ou petit écran : un intitulé se resserre, il ne fait jamais déborder la page */
+.wg-rub,.wg-rub>*{min-width:0}
+.wg-jeux .wg-rub>a,.wg-jeux .wg-autres>summary{overflow:hidden}
+.wg-autres>summary::-webkit-details-marker{display:none}
+.wg-rub i{font-style:normal;font-size:17px;line-height:1.1}
+.wg-jeux .wg-rub [aria-current],.wg-jeux .wg-autres.wg-ici>summary{background:var(--m,#5a3fe0);color:#fff}
+.wg-jeux .wg-autres{position:static;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+.wg-jeux .wg-autres>summary{font-family:inherit;font-weight:inherit;line-height:inherit}
+.wg-jeux .wg-autres>summary::after{content:none}
+.wg-autres>div{position:absolute;left:10px;right:10px;top:100%;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px;border-radius:18px;background:var(--wg-card);border:2px solid var(--wg-line);box-shadow:0 12px 30px rgba(10,15,40,.28);font-size:15px}
+.wg-autres>div a{display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 10px;border-radius:12px}
+.wg-autres>div a[aria-current]{background:var(--m,#5a3fe0);color:#fff}
+@media (hover:hover){.wg-rub>a:not([aria-current]):hover,.wg-autres:not(.wg-ici)>summary:hover,.wg-autres>div a:not([aria-current]):hover{background:rgba(127,127,127,.16)}}
+/* certaines pages ont une marge sur body : sur téléphone, le menu prend quand même toute la largeur */
+@media (max-width:679px){.wg-jeux{width:100vw;margin-left:calc(50% - 50vw)}}
+@media (max-width:389px){.wg-rub{gap:0}.wg-jeux .wg-rub>a,.wg-jeux .wg-autres>summary{font-size:10.5px;padding:2px 3px}}
+@media (max-width:359px){.wg-jeux{padding-left:6px;padding-right:6px;gap:2px 5px}.wg-logo img{width:107px;height:18px}.wg-jeux .wg-rub>a,.wg-jeux .wg-autres>summary{font-size:9.5px;padding:2px 1px;letter-spacing:-.01em}.wg-jeux .wg-pass{padding:0 9px;font-size:13px}}
+@media (min-width:680px){.wg-jeux{padding-left:16px;padding-right:16px}.wg-rub{justify-content:center;gap:6px}.wg-jeux .wg-rub>a,.wg-jeux .wg-autres>summary{flex-direction:row;gap:5px;font-size:14px;min-height:36px;padding:0 11px;border-radius:999px}.wg-rub i{font-size:15px}.wg-autres>div{left:auto;right:16px;width:440px}}
+@media (min-width:1000px){.wg-jeux{flex-wrap:nowrap;padding-top:10px;padding-bottom:8px}.wg-rub{order:0;flex:1 1 auto;gap:2px}.wg-logo{margin-right:0}.wg-logo img{width:155px;height:26px}.wg-jeux .wg-autres{position:relative}.wg-autres>div{right:0;top:calc(100% + 6px)}}
+@media (min-width:1080px){.wg-outils .wg-l{display:inline}}
+
+/* ---------- boutons et blocs ---------- */
+.wg-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 20px;border:0;border-radius:16px;background:var(--wg-or);color:#1b2150;font:800 17px/1.2 inherit;font-family:inherit;font-weight:800;text-align:center;text-decoration:none;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.wg-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+
+/* ---------- pied de page ---------- */
+.wg-pied{display:block;max-width:1000px;margin:0 auto;padding:28px 16px calc(36px + env(safe-area-inset-bottom,0px));text-align:center;font-size:15px;line-height:1.5;color:var(--wg-soft);box-sizing:border-box}
+.wg-pied p{margin:10px 0 0;max-width:none}
+.wg-pied a{color:inherit;text-underline-offset:3px}
+.wg-pied .wg-invite{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px;margin:18px 0;padding:16px 18px;border-radius:20px;background:var(--wg-card);border:2px solid var(--wg-line);border-left:8px solid var(--m,#5a3fe0);color:var(--wg-ink);text-align:left}
+.wg-pied .wg-invite p{flex:1 1 260px;margin:0;font-size:16px}
+.wg-pied .wg-invite b{display:block;font-size:18px;line-height:1.25}
+.wg-pied .wg-btn{color:#1b2150}
+.wg-matieres{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 0}
+.wg-pied .wg-matieres a{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 13px;border-radius:999px;background:var(--wg-card);border:2px solid var(--wg-line);color:var(--wg-ink);font-weight:600;text-decoration:none}
+.wg-pied .wg-marque img{display:block;width:155px;height:26px;margin:24px auto 0}
+.wg-pied .wg-legal a{display:inline-block;padding:6px 2px}
+/* Pass famille déjà sur l'appareil (classe posée par sauvegarde.js) : on ne propose plus de l'acheter */
+.wg-pass-actif .wg-invite{display:none!important}
+@media print{.wg-jeux,.wg-pied{display:none!important}}
