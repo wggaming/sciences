@@ -22,6 +22,9 @@
 .wg-jeux .wg-pass:active{transform:translateY(1px);box-shadow:none}
 .wg-rub{order:3;display:flex;flex:1 0 100%;justify-content:space-between;gap:2px}
 .wg-jeux .wg-rub>a,.wg-jeux .wg-autres>summary{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:40px;padding:2px 6px;border-radius:12px;font-size:11.5px;white-space:nowrap;cursor:pointer;list-style:none}
+/* police large ou petit écran : un intitulé se resserre, il ne fait jamais déborder la page */
+.wg-rub,.wg-rub>*{min-width:0}
+.wg-jeux .wg-rub>a,.wg-jeux .wg-autres>summary{overflow:hidden}
 .wg-autres>summary::-webkit-details-marker{display:none}
 .wg-rub i{font-style:normal;font-size:17px;line-height:1.1}
 .wg-jeux .wg-rub [aria-current],.wg-jeux .wg-autres.wg-ici>summary{background:var(--m,#5a3fe0);color:#fff}
@@ -33,10 +36,10 @@
 .wg-autres>div a[aria-current]{background:var(--m,#5a3fe0);color:#fff}
 @media (hover:hover){.wg-rub>a:not([aria-current]):hover,.wg-autres:not(.wg-ici)>summary:hover,.wg-autres>div a:not([aria-current]):hover{background:rgba(127,127,127,.16)}}
 /* certaines pages ont une marge sur body : sur téléphone, le menu prend quand même toute la largeur */
-@media (max-width:599px){.wg-jeux{width:100vw;margin-left:calc(50% - 50vw)}}
+@media (max-width:679px){.wg-jeux{width:100vw;margin-left:calc(50% - 50vw)}}
 @media (max-width:389px){.wg-rub{gap:0}.wg-jeux .wg-rub>a,.wg-jeux .wg-autres>summary{font-size:10.5px;padding:2px 3px}}
 @media (max-width:359px){.wg-jeux{padding-left:6px;padding-right:6px;gap:2px 5px}.wg-logo img{width:107px;height:18px}.wg-jeux .wg-rub>a,.wg-jeux .wg-autres>summary{font-size:9.5px;padding:2px 1px;letter-spacing:-.01em}.wg-jeux .wg-pass{padding:0 9px;font-size:13px}}
-@media (min-width:600px){.wg-jeux{padding-left:16px;padding-right:16px}.wg-rub{justify-content:center;gap:6px}.wg-jeux .wg-rub>a,.wg-jeux .wg-autres>summary{flex-direction:row;gap:5px;font-size:14px;min-height:36px;padding:0 11px;border-radius:999px}.wg-rub i{font-size:15px}.wg-autres>div{left:auto;right:16px;width:440px}}
+@media (min-width:680px){.wg-jeux{padding-left:16px;padding-right:16px}.wg-rub{justify-content:center;gap:6px}.wg-jeux .wg-rub>a,.wg-jeux .wg-autres>summary{flex-direction:row;gap:5px;font-size:14px;min-height:36px;padding:0 11px;border-radius:999px}.wg-rub i{font-size:15px}.wg-autres>div{left:auto;right:16px;width:440px}}
 @media (min-width:1000px){.wg-jeux{flex-wrap:nowrap;padding-top:10px;padding-bottom:8px}.wg-rub{order:0;flex:1 1 auto;gap:2px}.wg-logo{margin-right:0}.wg-logo img{width:155px;height:26px}.wg-jeux .wg-autres{position:relative}.wg-autres>div{right:0;top:calc(100% + 6px)}}
 @media (min-width:1080px){.wg-outils .wg-l{display:inline}}
 
