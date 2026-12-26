@@ -254,3 +254,5 @@ body.en-jeu .barre{margin-top:0}
 .btn.jouer:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
 .btn.jouer small{display:block;font-size:16px;font-weight:600;margin-top:2px;opacity:.92}
 .fin a.lien,.fin button.lien{min-height:44px;display:inline-flex;align-items:center}
+/* place gardée avant que les jeux s'affichent : le bas de page ne saute plus au premier chargement */
+#zone:empty{min-height:100vh}#niveaux:empty{min-height:52px}
