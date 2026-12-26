@@ -73,9 +73,10 @@
     if (barreJeux && !barreJeux.querySelector('.wg-installer')) {
       var a = document.createElement('a');
       a.href = '#installer'; a.className = 'wg-installer'; a.setAttribute('role', 'button');
-      a.textContent = '📲 Installer';
+      a.innerHTML = '📲<span class="wg-l"> Installer</span>'; a.setAttribute('aria-label', 'Installer les jeux sur l\'écran d\'accueil');
       a.title = 'Mettre les jeux sur l\'écran d\'accueil, comme une appli';
-      barreJeux.insertBefore(a, barreJeux.firstChild);
+      var outils = barreJeux.querySelector('.wg-outils') || barreJeux;
+      outils.insertBefore(a, outils.firstChild);
       boutons.push(a);
     }
     var autres = document.querySelectorAll('[data-wg-installer]');
