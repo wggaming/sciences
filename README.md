@@ -24,7 +24,7 @@ Fautes de français : `node test/accords.mjs` (génère 400 questions par atelie
 
 ## Pages par classe (référencement)
 
-`sciences-cp.html` … `sciences-cm2.html` sont générées par `romulus/seo/pages-classes.py` (fichiers du projet) à partir des sections « Au CP… » de `index.html`. Après chaque `build.py`, relancer ce script : sinon les liens « Par classe » et les 5 URL du sitemap disparaissent.
+`sciences-cp.html` … `sciences-cm2.html` : la liste des jeux, les exemples corrigés, les règles, les questions des parents et la description sont écrits par `outils/pages-classe.mjs` du dépôt tables-express (26/12/2026). Après l'ajout d'un jeu, le relancer (dépôts rangés côte à côte). Ne plus lancer l'ancien `pages-classes.py` ni `build.py` : ils remettraient les anciens textes.
 
 ## Pages « notion » (nouveaux programmes CP et CM1)
 
