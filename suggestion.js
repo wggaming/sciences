@@ -6,7 +6,7 @@
   var CLE = '77a148e4-eed9-4a7d-8f58-e513b927e632', fond = null, dernier = 0;
 
   var css = document.createElement('style');
-  css.textContent = '.sg-btn{display:block;margin:14px auto 0;background:none;border:0;padding:8px 10px;min-height:40px;font:inherit;font-size:15px;text-decoration:underline;color:inherit;opacity:.75;cursor:pointer}' +
+  css.textContent = '.sg-btn{display:block;margin:14px auto 0;background:none;border:0;padding:8px 10px;min-height:40px;font:inherit;font-size:15px;text-decoration:underline;color:inherit;cursor:pointer}' +
     '.sg-fond{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1000;background:rgba(15,20,40,.55);display:flex;align-items:flex-start;justify-content:center;padding:max(24px,env(safe-area-inset-top,0px)) 14px;overflow:auto}' +
     '.sg-carte{background:#fff;color:#23264a;border-radius:22px;padding:20px;width:100%;max-width:440px;text-align:left;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}' +
     '.sg-carte h2{margin:0 0 6px;font-size:21px;line-height:1.2;color:#23264a}.sg-carte p{margin:6px 0;color:#4a4d6a}' +

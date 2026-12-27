@@ -166,6 +166,28 @@
     document.querySelectorAll('.info [data-toutes]').forEach(function (e) { e.hidden = true; });
     document.querySelectorAll('.info [data-du]').forEach(function (e) { e.textContent = W.du(n); });
   }
+  /* 27/12/2026 : une question d'exemple à la première visite (facultative : M.exemples, par classe), pour voir tout de suite la correction et l'explication.
+     Elle ne compte pas dans les parties gratuites et disparaît après la première partie, ou à la visite suivante si on y a répondu. */
+  var exVu = W.store.get('exemple-' + M.id, 0), exReps = {};
+  function exemple() { return !exVu && !W.droit() && reste() === GRATUITES && M.exemples && M.exemples[S.niv]; }
+  function exempleHtml(x) {
+    return '<section class="exemple" aria-label="Question d\'exemple"><p class="ex-t">Essaie, ' + W.au(S.niv) + ' :</p><div class="ask"><p>' + esc(x.q) + '</p><button class="ico" type="button" id="ex-dire" aria-label="Écouter la question" title="Écouter">🔊</button></div>' +
+      '<div class="qcm">' + x.choix.map(function (c, i) { return '<button class="btn" type="button" data-ex="' + i + '">' + esc(c) + '</button>'; }).join('') + '</div><div id="ex-rep" aria-live="polite"></div></section>';
+  }
+  function brancherExemple(x) {
+    var bs = zone.querySelectorAll('[data-ex]');
+    function montrer(i) {
+      var juste = x.choix[i] === x.rep;
+      bs.forEach(function (b, k) { b.disabled = true; if (x.choix[k] === x.rep) b.classList.add('ok'); else if (k === i) b.classList.add('ko'); });
+      $('#ex-rep').innerHTML = '<p><b>' + (juste ? 'Bravo !' : 'La bonne réponse : ' + esc(x.rep) + '.') + '</b> ' + esc(x.expl) + '</p>';
+      return juste;
+    }
+    $('#ex-dire').addEventListener('click', function () { W.dire(x.dit || x.q); });
+    bs.forEach(function (b, i) { b.addEventListener('click', function () {
+      var juste = montrer(i); exReps[S.niv] = i; W.store.set('exemple-' + M.id, 1); W.track('exemple-' + (juste ? 'juste' : 'faux')); if (juste) W.ok(); else W.non();
+    }); });
+    if (exReps[S.niv] !== undefined) montrer(exReps[S.niv]);
+  }
   function accueil() {
     var deJeu = S.mode && S.mode !== 'accueil';
     S.at = null; S.mode = 'accueil'; W.store.set('dernier', null);
@@ -175,7 +197,9 @@
     /* 24/12 (Matthieu : « trop bien et simple ») : un seul gros bouton pour commencer. Il propose le premier jeu jamais joué, puis celui qui n'a pas ses 3 étoiles.
        Masqué s'il y a une partie à reprendre ou s'il ne reste plus de partie gratuite. */
     var c = enCours(), vite = !c && (plein || reste()) ? autres({ niv: S.niv, id: '' }, d, 1)[0] : null;
-    var html = (vite ? '<button class="btn main jouer" type="button" id="vite">▶ Jouer<small>' + vite.emoji + ' ' + esc(vite.titre) + '</small></button>' : '') + (plein ? '' : '<p class="restant">' + (reste() ? '🎁 ' + reste() + (reste() > 1 ? ' parties gratuites restantes' : ' partie gratuite restante') : 'Les 3 parties gratuites sont terminées') + '</p>') + (F ? F.ligne(M, S.niv, d, plein || reste() > 0) : '') + '<div class="ateliers">' + ateliers(S.niv).map(function (a) {
+    var defi = !c && !plein && !reste() && F && !F.jourFait(M, S.niv); /* plus de partie gratuite : le défi du jour reste à un toucher */
+    var ex = !c && exemple();
+    var html = (ex ? exempleHtml(ex) : '') + (vite ? '<button class="btn main jouer" type="button" id="vite">▶ Jouer<small>' + vite.emoji + ' ' + esc(vite.titre) + '</small></button>' : '') + (plein ? '' : '<p class="restant">' + (reste() ? '🎁 ' + reste() + (reste() > 1 ? ' parties gratuites restantes' : ' partie gratuite restante') : 'Les 3 parties gratuites sont terminées') + '</p>') + (defi ? '<button class="btn main jouer" type="button" id="vite-jour">▶ Défi du jour<small>5 questions, gratuit tous les jours</small></button>' : '') + (F ? F.ligne(M, S.niv, d, plein || reste() > 0) : '') + '<div class="ateliers">' + ateliers(S.niv).map(function (a) {
       var e = d.best[a.id] || 0;
       return '<button class="atelier' + (libre(a) ? '' : ' ferme') + '" type="button" data-a="' + a.id + '"><span class="em" aria-hidden="true">' + a.emoji + '</span><b>' + esc(a.titre) + '</b><span class="desc">' + esc(a.desc) + '</span>' +
         '<span class="st' + (libre(a) && !e ? ' zero' : '') + '" aria-label="' + e + ' étoiles sur 3">' + (libre(a) ? '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i>' : '🔒') + '</span></button>';
@@ -183,11 +207,15 @@
       '<button class="atelier special' + (plein ? '' : ' ferme') + '" type="button" data-a="controle"><span class="em" aria-hidden="true">📝</span><b>Contrôle</b><span class="desc">20 questions de tout le programme ' + W.du(S.niv) + ', noté sur 20</span><span class="st">' + (plein ? '' : '🔒') + '</span></button>' +
       '<button class="atelier special' + (revoir ? '' : ' ferme') + '" type="button" data-a="erreurs"><span class="em" aria-hidden="true">🔁</span><b>Mes erreurs</b><span class="desc">' + (nErr && revoir ? nErr + ' à revoir' : plein ? 'Rien à revoir pour l\'instant' : 'On révise ce qui coince') + '</span><span class="st">' + (plein ? '' : revoir ? '🎁 offert' : '🔒') + '</span></button>' +
       '</div>' +
-      (W.maitre() ? '<p class="voix-lien"><button type="button" class="lien" id="ch-voix">🗣️ Voix ' + (W.maitre() === 'maitre' ? 'd\'homme (maître)' : 'de femme (maîtresse)') + ' · changer</button></p>' : '');
+      '<p class="voix-lien"><button type="button" class="lien" id="ch-voix">🗣️ Voix ' + (W.maitre() === 'maitre' ? 'd\'homme (maître)' : 'de femme (maîtresse)') + ' · changer</button></p>';
     if (c) html = '<div class="reprise"><p>⏸️ Partie en cours : <b>' + c.emoji + ' ' + esc(c.titre) + '</b>' + (c.niv !== S.niv ? ' (' + esc(W.nomCl(c.niv)) + ')' : '') + ', question ' + (c.i + 1) + ' sur ' + c.q.length + '</p><div class="go"><button class="btn main" type="button" id="rep-ok">▶ Reprendre</button><button class="btn" type="button" id="rep-non">↺ Recommencer</button></div></div>' + html;
     zone.innerHTML = html;
     if (c) { $('#rep-ok').addEventListener('click', function () { reprendre(c); }); $('#rep-non').addEventListener('click', function () { recommencer(c); }); }
+    if (ex) brancherExemple(ex);
+    var acc = $('#accroche'); if (acc) acc.hidden = plein || reste() < GRATUITES; /* présentation du site : première visite seulement */
     if (vite) $('#vite').addEventListener('click', function () { W.track('jouer-vite'); lancer(vite.id, true); });
+    if (defi) zone.querySelector('[data-fid="jour"]').hidden = true; /* pas deux fois le même bouton */
+    if (defi) $('#vite-jour').addEventListener('click', function () { W.track('jour-vite'); lancer('jour'); });
     var cv = $('#ch-voix'); if (cv) cv.addEventListener('click', function () { W.setMaitre(W.maitre() === 'maitre' ? 'maitresse' : 'maitre'); W.dire('Bonjour ! C\'est moi qui vais te lire les questions.'); accueil(); });
     zone.querySelectorAll('[data-a]').forEach(function (b) { b.addEventListener('click', function () { lancer(b.getAttribute('data-a')); }); });
     if (F) F.brancher(zone, M, S.niv, d, lancer);
@@ -198,8 +226,7 @@
 
   /* ---------- parties ---------- */
   function lancer(id, direct) {
-    /* 1re partie : « maîtresse ou maître ? » choisit la voix (la partie démarre dans le même geste, pour l'iPhone) */
-    if (!W.maitre()) return W.demanderMaitre(function () { lancer(id, direct); });
+    /* 27/12/2026 : plus de question « maîtresse ou maître ? » avant la 1re partie, on joue au premier toucher. Voix de femme par défaut, à changer sous les jeux. */
     var plein = W.droit();
     /* Défi du jour (js/fidelite.js) : 5 questions de 5 jeux différents de la classe, gratuit, hors des 3 parties gratuites */
     if (id === 'jour') {
@@ -554,6 +581,28 @@
     });
     return '<div class="bilan"><ul>' + h + '</ul></div>';
   }
+  /* ce que la version complète ouvre vraiment : la 6e n'est dans le Pass famille que s'il est acheté avant le 1er janvier 2027 */
+  function contenu() {
+    var six = W.sixOfferte(), seul6 = S.niv === '6E' && !six;
+    var n = M.ateliers.filter(function (a) { return seul6 ? a.niv === '6E' : six || a.niv !== '6E'; }).length;
+    return '<b>' + n + ' jeux</b> ' + (seul6 ? 'de 6e' : 'du CP au CM2' + (six ? ', et de 6e en bonus' : ''));
+  }
+  /* prix écrit à la fin d'une partie gratuite, le même que dans l'offre (commun.js) */
+  function prixFin() {
+    var noel = Date.now() < Date.parse('2027-01-04T00:00:00+01:00');
+    return S.niv === '6E' ? (W.sixOfferte() ? 'Le Pass famille ouvre aussi la 6e, à vie, s\'il est acheté avant le 1er janvier : ' + (noel ? '9,99 €' : '19,99 €') + '. Le Pass 6e seul est à 9,99 €.' : 'Le Pass 6e ouvre les 4 matières de 6e, à vie, pour 9,99 €.')
+      : 'Le Pass famille ouvre toutes les matières, du CP au CM2, à vie : ' + (noel ? '9,99 € jusqu\'au 3 janvier, 19,99 € ensuite.' : '19,99 €, un seul paiement. Pass ' + S.niv + ' seul : 9,99 €.');
+  }
+  /* Bilan pour le parent, à la fin de la dernière partie gratuite : les vrais résultats de l'enfant, puis ce que fait la version complète, et rien d'autre. */
+  function bilanParent(d) {
+    var l = (d.hist || []).filter(function (x) { return parId(x.a) && x.n; }).slice(-3), ko = erreursDe(S.niv).length, p = F && F.prenom();
+    return '<div class="apres parent"><h3>Pour les parents : le bilan' + (p ? ' de ' + esc(p) : '') + '</h3>' +
+      '<ul class="scores">' + l.map(function (x) { var a = parId(x.a); return '<li><span>' + a.emoji + ' ' + esc(a.titre) + '</span><b>' + x.s + ' / ' + x.n + '</b></li>'; }).join('') + '</ul>' +
+      '<p>Les 3 parties gratuites de cette matière sont finies' + (ko ? ', et il reste <b>' + ko + (ko > 1 ? ' questions' : ' question') + ' à revoir</b>' : '') + '. Pour continuer :</p><ul class="pass-liste">' +
+      '<li><b>Mes erreurs</b> : les questions ratées reviennent jusqu\'à être réussies.</li><li><b>Ma séance</b> : dix minutes préparées selon les résultats de votre enfant.</li><li><b>Le contrôle noté sur 20</b>, pour se préparer aux évaluations.</li><li>Les ' + contenu() + ', sans limite, et les progrès de votre enfant dans l\'espace parents.</li></ul>' +
+      '<button class="btn gold" type="button" id="voir-offre">Voir la version complète</button><p class="petit">' + prixFin() + ' Sans abonnement.</p>' +
+      '<button class="btn" type="button" id="envoyer">📤 Envoyer à un parent</button><p class="petit">Le défi du jour reste gratuit, tous les jours.</p></div>';
+  }
   function fin() {
     var duree = tempsJeu(), seuil = seuilEclair(S.q, S.niv);
     S.clavier = null; W.store.set(cleCours(), null); W.noterNiveau(S.niv);
@@ -577,20 +626,30 @@
     /* 09/12 (Matthieu) : des erreurs → rejouer tout de suite ; tout juste → le même jeu au niveau du dessus s'il existe, et deux autres jeux */
     var apres = '', props = [];
     if (S.mode === 'atelier' && sc < n) apres = '<p class="fin-conseil">Tu as fait <b>' + (n - sc) + (n - sc > 1 ? ' erreurs' : ' erreur') + '</b>. Rejoue tout de suite pour faire encore mieux !</p>';
+    /* 27/12/2026 : dernière partie gratuite. « Rejouer » menait droit à l'écran d'achat : l'enfant a sa révision offerte et le défi du jour (gratuits), le parent un bilan de ce qui vient d'être joué. */
+    var bout = gratuitFini && !essaiErr && !r, defiLibre = bout && F && !F.jourFait(M, S.niv), revLibre = bout && revisionOfferte() && erreursDe(S.niv).length;
+    if (bout) apres = S.rate.length ? '<p class="fin-conseil">Regarde tes erreurs juste en dessous : c\'est comme ça qu\'on apprend.</p>' : '<p class="fin-conseil"><b>Tout est juste !</b></p>';
     var suivant = S.mode === 'atelier' && sc < n && libre(a) ? autres(a, d, 1)[0] : null; if (suivant && suivant.id === a.id) suivant = null;
     if (S.mode === 'atelier' && sc === n && libre(a)) {
       var haut = dessus(a); if (haut) props.push({ a: haut, d: '⬆️ Plus difficile : niveau ' + W.nomCl(haut.niv) });
       autres(a, d, 2).forEach(function (x) { props.push({ a: x, d: x.desc }); });
       if (props.length) apres = '<p class="fin-conseil"><b>Tout est juste !</b> Essaie maintenant :</p><div class="fin-props">' + props.map(function (p) { return '<button class="atelier suggere" type="button" data-prop="' + p.a.id + '"><span class="em" aria-hidden="true">' + p.a.emoji + '</span><b>' + esc(p.a.titre) + '</b><span class="desc">' + esc(p.d) + '</span></button>'; }).join('') + '</div>';
     }
-    var nb = M.ateliers.length;
     $('#carte').innerHTML = '<div class="card fin"><h2>' + titre + '</h2><p class="note">' + (note !== null ? note + ' / 20' : sc + ' / ' + n) + '</p>' + parts +
       (S.mode === 'atelier' ? '<p class="st gros">' + '★★★'.slice(0, e) + '<i>' + '★★★'.slice(e) + '</i></p>' : '') + bil.html + extra +
       apres + (S.rate.length ? '<details class="revoir"><summary>Revoir mes erreurs (' + S.rate.length + ')</summary><ul>' + S.rate.map(function (q) { var b = choixNorm(q).filter(function (c) { return egal(c.v, q.rep); })[0]; return '<li>' + (q.q ? texte(q.q) + ' ' : '') + '→ <b>' + (b ? b.t : esc(R.nb(q.rep))) + '</b></li>'; }).join('') + '</ul></details>' : '') +
-      '<div class="go">' + (S.mode === 'jour' || essaiErr ? '' : '<button class="btn' + (props.length ? '' : ' main') + '" type="button" id="encore">' + (S.mode === 'seance' ? 'Une autre séance' : 'Rejouer') + '</button>') + (suivant ? '<button class="btn" type="button" data-prop="' + suivant.id + '">Jeu suivant : ' + suivant.emoji + ' ' + esc(suivant.titre) + '</button>' : '') + (S.mode === 'atelier' && a.options ? '<button class="btn" type="button" id="regler">⚙️ Changer ce que je révise</button>' : '') + '<button class="btn" type="button" id="menu">Autres jeux</button></div><p style="margin:10px 0 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center"><button class="lien" type="button" id="defi">📲 Défier un copain</button><a class="lien" id="changer" href="https://jeux.wagramconseil.fr/nos-jeux.html">🏠 Changer de matière</a></p>' +
-      (gratuitFini ? '<div class="apres"><p>' + (essaiErr ? 'C\'était ta révision offerte. ' : r ? 'Encore <b>' + r + (r > 1 ? ' parties gratuites' : ' partie gratuite') + '</b>. ' : 'C\'était ta dernière partie gratuite. ') + 'La version complète ouvre les <b>' + nb + ' jeux</b> ' + M.niveaux.slice(0, -1).map(W.du).join(', ') + ' et ' + W.du(M.niveaux[M.niveaux.length - 1]) + ', le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><p class="petit">' + '<b>Pour les parents.</b> Votre enfant progresse ? ' + (S.niv === '6E' ? (W.sixOfferte() ? 'Le Pass famille ouvre aussi la 6e, à vie, s\'il est acheté avant le 1er janvier : ' + (Date.now() < Date.parse('2027-01-04T00:00:00+01:00') ? '9,99 €' : '19,99 €') + '. Le Pass 6e seul est à 9,99 €.' : 'Le Pass 6e ouvre les 4 matières de 6e, à vie, pour 9,99 €.') : 'Le Pass famille ouvre toutes les matières, du CP au CM2, à vie : ' + (Date.now() < Date.parse('2027-01-04T00:00:00+01:00') ? '9,99 € jusqu\'au 3 janvier, 19,99 € ensuite.' : '19,99 €, un seul paiement. Pass ' + S.niv + ' seul : 9,99 €.')) + '</p><button class="btn gold" type="button" id="voir-offre">Voir la version complète</button></div>' : '') +
+      '<div class="go">' + (bout ? (revLibre ? '<button class="btn main" type="button" id="fin-revoir">🔁 Revoir mes erreurs, offert</button>' : '') + (defiLibre ? '<button class="btn' + (revLibre ? '' : ' main') + '" type="button" id="fin-jour">🎯 Défi du jour, gratuit</button>' : '') : S.mode === 'jour' || essaiErr ? '' : '<button class="btn' + (props.length ? '' : ' main') + '" type="button" id="encore">' + (S.mode === 'seance' ? 'Une autre séance' : 'Rejouer') + '</button>') + (suivant ? '<button class="btn" type="button" data-prop="' + suivant.id + '">Jeu suivant : ' + suivant.emoji + ' ' + esc(suivant.titre) + '</button>' : '') + (S.mode === 'atelier' && a.options ? '<button class="btn" type="button" id="regler">⚙️ Changer ce que je révise</button>' : '') + '<button class="btn" type="button" id="menu">Autres jeux</button></div><p style="margin:10px 0 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center"><button class="lien" type="button" id="defi">📲 Défier un copain</button><a class="lien" id="changer" href="https://jeux.wagramconseil.fr/nos-jeux.html">🏠 Changer de matière</a></p>' +
+      (bout ? bilanParent(d) : gratuitFini ? '<div class="apres"><p>' + (essaiErr ? 'C\'était ta révision offerte. ' : r ? 'Encore <b>' + r + (r > 1 ? ' parties gratuites' : ' partie gratuite') + '</b>. ' : 'C\'était ta dernière partie gratuite. ') + 'La version complète ouvre les ' + contenu() + ', le contrôle noté sur 20, la révision des erreurs et un profil par enfant.</p><p class="petit">' + '<b>Pour les parents.</b> Votre enfant progresse ? ' + prixFin() + '</p><button class="btn gold" type="button" id="voir-offre">Voir la version complète</button></div>' : '') +
       '</div>';
     if (F) F.brancherFin($('#carte'), majEtoiles, lancer);
+    if (bout) W.track('bilan-parent');
+    if ($('#fin-jour')) $('#fin-jour').addEventListener('click', function () { W.track('bilan-defi'); lancer('jour'); });
+    if ($('#fin-revoir')) $('#fin-revoir').addEventListener('click', function () { W.track('bilan-revision'); lancer('erreurs'); });
+    if ($('#envoyer')) $('#envoyer').addEventListener('click', function () {
+      var u = 'https://jeux.wagramconseil.fr/pass-famille.html?utm_source=partage&utm_medium=parent&utm_campaign=' + M.id, t = 'Je révise sur Wagram Jeux, et j\'ai fini les parties gratuites. Tu peux regarder ?';
+      W.track('bilan-envoyer');
+      if (navigator.share) navigator.share({ title: 'Wagram Jeux', text: t, url: u }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener');
+    });
     if ($('#encore')) $('#encore').addEventListener('click', function () { if (S.mode === 'atelier') lancer(a.id, true); else lancer(S.mode); });
     $('#defi').onclick = function () { var u = 'https://' + M.id + '.wagramconseil.fr/?utm_source=partage&utm_medium=defi&utm_campaign=' + M.id, t = 'Je révise ' + ({ maths: 'les maths', francais: 'le français', anglais: 'l\'anglais', sciences: 'les sciences' }[M.id] || 'en jouant') + ' en jouant. Viens jouer aussi !'; if (window.track) track('defi-' + M.id); if (navigator.share) navigator.share({ title: 'Jeux pour réviser', text: t, url: u }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener'); };
     $('#menu').addEventListener('click', retour);

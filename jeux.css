@@ -52,7 +52,7 @@ button.pill{cursor:pointer;min-height:40px}
 .offre h3{margin:0 0 4px;font-size:19px}
 .offre ul{margin:4px 0 8px;padding-left:20px;font-size:15px}
 .offre .btn{width:100%}
-.offre-modal .pass-liste{list-style:none;padding:0;margin:4px 0 8px;font-size:15px;line-height:1.4}.pass-liste li{position:relative;padding-left:22px;margin:3px 0}.pass-liste li::before{content:'✓';position:absolute;left:2px;font-weight:700;color:var(--ok,#12803f)}
+.offre-modal .pass-liste,.apres .pass-liste{list-style:none;padding:0;margin:4px 0 8px;font-size:15px;line-height:1.4}.pass-liste li{position:relative;padding-left:22px;margin:3px 0}.pass-liste li::before{content:'✓';position:absolute;left:2px;font-weight:700;color:var(--ok,#12803f)}
 /* écran d'achat (22/12/2026) : les trois Pass et leurs prix tiennent sur un téléphone */
 .offre-modal .card{padding:14px}
 .offre-modal h2{font-size:21px;margin:0 36px 6px 0}
@@ -107,13 +107,12 @@ footer{max-width:860px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-l
 .atelier .desc{font-size:14px;color:var(--soft);line-height:1.25;flex:1}
 .atelier .st{font-size:17px;color:var(--gold);letter-spacing:1px;margin-top:4px}
 .st i{font-style:normal;color:var(--line)}
-.atelier.ferme{opacity:.8}
-.atelier.ferme .em{filter:grayscale(.5)}
+.atelier.ferme .em{filter:grayscale(.5);opacity:.8}
 .atelier.special{background:var(--card);background:color-mix(in srgb,var(--sea) 45%,var(--card))}
 /* partie */
 .barre{display:flex;align-items:center;gap:8px;margin-top:8px}
 .barre .titre{flex:1;font-size:18px;line-height:1.15}
-.btn.retour{min-height:42px;width:42px;padding:0;font-size:22px}
+.btn.retour{min-height:44px;width:44px;padding:0;font-size:22px}
 .prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 4px}
 .prog i{display:block;height:100%;background:var(--ok);transition:width .3s;width:0}
 .vis{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px;margin-top:8px;text-align:center;font-size:clamp(26px,7vw,44px);line-height:1.25;overflow-wrap:anywhere}
@@ -148,6 +147,12 @@ footer{max-width:860px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-l
 .apres{margin-top:16px;border-top:2px dashed var(--line);padding-top:12px}
 .apres p{color:var(--ink)}
 .apres .btn{width:100%}
+.apres.parent{text-align:left;border-top:0;margin-top:18px;padding:14px 14px 10px;border:2px solid var(--gold);border-radius:18px;background:var(--bg)}
+.apres.parent h3{margin:0 0 8px;font-size:19px}
+.apres.parent .scores{list-style:none;margin:0 0 10px;padding:0}
+.apres.parent .scores li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);color:var(--ink)}
+.apres.parent .scores b{white-space:nowrap}
+.apres.parent .petit{text-align:center;margin:8px 0}
 body.en-jeu .si-gratuit,body.en-jeu .info{display:none}
 @media (max-width:520px){.ateliers{grid-template-columns:1fr 1fr;gap:8px}.atelier{min-height:124px;padding:10px}.atelier b{font-size:16px}.atelier .desc{font-size:13px}}
 /* fractions, horloge, schémas */
@@ -256,3 +261,16 @@ body.en-jeu .barre{margin-top:0}
 .fin a.lien,.fin button.lien{min-height:44px;display:inline-flex;align-items:center}
 /* place gardée avant que les jeux s'affichent : le bas de page ne saute plus au premier chargement */
 #zone:empty{min-height:100vh}#niveaux:empty{min-height:52px}
+
+/* 27/12/2026 : présentation et question d'exemple, à la première visite */
+#accroche{margin:8px 0 0}
+#accroche p{margin:0;font-size:16px;line-height:1.35}
+#accroche p:first-child{font-size:18px}
+#accroche p+p{margin-top:3px;color:var(--soft)}
+.exemple{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 14px 12px;margin:14px auto 0;max-width:560px}
+.exemple .ex-t{margin:0;font-weight:600;color:var(--soft);font-size:15px}
+.exemple .ask{margin:2px 0 6px;min-height:0}
+.exemple .qcm{margin:0}
+.exemple .qcm .btn{min-height:50px}
+#ex-rep p{margin:10px 0 0;font-size:16px}
+@media(min-width:640px){.exemple .qcm{grid-template-columns:repeat(4,1fr)}}

@@ -16,6 +16,7 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://sciences.wagramconseil.fr/#site", "name": "Wagram Jeux Sciences", "alternateName": ["Wagram Jeux", "Sciences en jeu"], "url": "https://sciences.wagramconseil.fr/", "inLanguage": "fr", "publisher": {"@type":"Organization","@id":"https://jeux.wagramconseil.fr/#wagram-jeux","name":"Wagram Jeux","url":"https://jeux.wagramconseil.fr/nos-jeux.html","parentOrganization":{"@type":"Organization","name":"WG Conseil","url":"https://wagramconseil.fr/"}}}, {"@type": "WebApplication", "name": "Sciences en jeu, du CP à la 6e", "url": "https://sciences.wagramconseil.fr/", "applicationCategory": "EducationalApplication", "operatingSystem": "Navigateur web", "inLanguage": "fr", "educationalLevel": ["CP", "CE1", "CE2", "CM1", "CM2"], "offers": [{"@type": "Offer", "name": "3 parties gratuites", "price": "0", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Pass classe (4 matières de la classe), code à vie", "price": "9.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Pass famille (toutes les classes et tous les jeux), code à vie", "price": "19.99", "priceCurrency": "EUR"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quelles sciences au CP ?", "acceptedAnswer": {"@type": "Answer", "text": "On parle de « Questionner le monde » : le vivant, les petites bêtes, les 5 sens, l'eau et le thermomètre, les saisons et le temps qui passe, les animaux et leurs petits, les aliments, le corps qui bouge et les gestes pour protéger la nature."}}, {"@type": "Question", "name": "Quelles sciences au CM1 ?", "acceptedAnswer": {"@type": "Answer", "text": "Les états de l'eau, le système solaire, les chaînes alimentaires, la classification des animaux, les besoins des plantes, le corps humain, l'électricité et les matériaux."}}, {"@type": "Question", "name": "Quelles sciences au CE1 ?", "acceptedAnswer": {"@type": "Answer", "text": "Les cycles de vie, la germination, les familles d'aliments, l'hygiène, solide ou liquide, les déplacements des animaux."}}, {"@type": "Question", "name": "Quelles sciences au CM2 ?", "acceptedAnswer": {"@type": "Answer", "text": "Les énergies, le tri des déchets, les volcans et séismes, les risques naturels, les écosystèmes, les micro-organismes, la vitesse, l'électricité, les changements d'état, masse et volume, les fossiles, la digestion et la circulation, le climat et la programmation."}}, {"@type": "Question", "name": "Faut-il créer un compte ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Les progrès restent sur l'appareil, sans inscription ni publicité."}}, {"@type": "Question", "name": "Les jeux sont-ils gratuits ?", "acceptedAnswer": {"@type": "Answer", "text": "3 parties gratuites pour essayer, dans le jeu de votre choix, sans inscription ni publicité. Ensuite, la version complète se débloque une seule fois, sans abonnement."}}]}]}
 </script>
+<link rel="preload" href="/polices/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/polices/polices.css">
 <link rel="stylesheet" href="jeux.css">
 <meta property="og:image" content="https://sciences.wagramconseil.fr/og.jpg">
@@ -44,6 +45,8 @@
     <button class="ico" type="button" id="son" aria-label="Son et voix" title="Son et voix">🔊</button>
   </div>
 </header>
+<!-- place réservée à l'encart du Pass (noel-pass.js) : la page ne saute plus quand il arrive -->
+<div id="np-place"></div><script>if(/wg_codes=[^;]*\b(PA|CP|C1|C2|M1|M2|S6|D[A-L])-/i.test(document.cookie))document.getElementById('np-place').hidden=true</script>
 <div class="seg niv" id="niveaux" role="group" aria-label="Classe"></div>
 <div id="zone"></div>
 <p class="si-gratuit" style="text-align:center;margin:16px 0 0"><button class="btn" type="button" data-offre>🔓 Voir la version complète</button></p>
@@ -79,7 +82,7 @@
 <script src="js/plus.js"></script>
 <script src="js/moteur.js"></script>
 <script src="stats.js"></script>
-<script src="https://jeux.wagramconseil.fr/noel-pass.js" defer></script>
+<script src="https://jeux.wagramconseil.fr/noel-pass.js" defer onerror="document.getElementById('np-place').hidden=true"></script>
 <script src="suggestion.js" defer></script>
 </body>
 </html>
