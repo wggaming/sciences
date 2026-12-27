@@ -47,6 +47,17 @@
 .wg-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 20px;border:0;border-radius:16px;background:var(--wg-or);color:#1b2150;font:800 17px/1.2 inherit;font-family:inherit;font-weight:800;text-align:center;text-decoration:none;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .wg-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
 
+/* Place réservée à l'encart du Pass (noel-pass.js), à sa hauteur selon la largeur : le contenu ne descend plus sous le doigt */
+#np-place{display:flow-root;min-height:105px}
+#np-place[hidden],body.en-jeu #np-place{display:none}
+@media (max-width:359px){#np-place{min-height:146px}}
+@media (min-width:480px){#np-place{min-height:86px}}
+/* le bouton « Mon compte » arrive après le menu : sa place est gardée */
+.wg-outils:empty{min-width:36px;min-height:36px}
+
+/* repère <main> ajouté par cadre.mjs dans un bloc en grille : la mise en page ne change pas */
+.wg-main{display:contents}
+
 /* ---------- pied de page ---------- */
 .wg-pied{display:block;max-width:1000px;margin:0 auto;padding:28px 16px calc(36px + env(safe-area-inset-bottom,0px));text-align:center;font-size:15px;line-height:1.5;color:var(--wg-soft);box-sizing:border-box}
 .wg-pied p{margin:10px 0 0;max-width:none}
