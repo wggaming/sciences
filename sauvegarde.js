@@ -43,6 +43,26 @@
   function poserCle(c) { poserCookie('wg_sauve', c); if (c) ecrire('wg-sauve-cle', c); else try { localStorage.removeItem('wg-sauve-cle'); } catch (e) {} }
   function nouvelleCle() { var b = new Uint8Array(8), s = ''; crypto.getRandomValues(b); for (var i = 0; i < 8; i++) s += ALPHA[b[i] % ALPHA.length]; return s; }
 
+  /* ---------- code d'achat tapé dans « Mon compte » (28/12/2026) ----------
+     Un parent y avait tapé son Pass classe : la case coupait à 9 caractères et répondait « Ce code n'existe pas ». Un code d'achat
+     (préfixe + 10 caractères) est maintenant vérifié par le service, puis gardé comme partout ailleurs dans le cookie wg_codes. */
+  var ACHAT = /^(DI|GE|FR|PA|MA|LF|AN|SC|CP|C1|C2|M1|M2|S6|D[A-L])[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{10}$/;
+  function brut(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  /* Même identifiant aléatoire que codes.js et commun.js : le service accepte chaque code sur 3 appareils au plus. */
+  function appareil() {
+    var v = lireCookie('wg_appareil');
+    try { v = v || localStorage.getItem('wg_appareil') || ''; } catch (e) {}
+    if (!/^[a-z0-9]{8,40}$/.test(v)) { var b = new Uint8Array(12); crypto.getRandomValues(b); v = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+    try { localStorage.setItem('wg_appareil', v); } catch (e) {}
+    poserCookie('wg_appareil', v);
+    return v;
+  }
+  function garderAchat(c) {
+    var joliAchat = c.slice(0, 2) + '-' + c.slice(2, 7) + '-' + c.slice(7);
+    var l = lireCookie('wg_codes').split('.').filter(function (x) { return x && brut(x) !== c; });
+    poserCookie('wg_codes', l.concat(joliAchat).join('.'));
+  }
+
   /* ---------- ce qu'on sauvegarde ---------- */
   function donneesSite() {
     var o = {}, ks = [];
@@ -281,8 +301,8 @@
         : '<p>Le compte se crée tout seul dès que tu as écrit ton prénom dans un jeu : ta progression est alors sauvegardée.</p>';
     f.innerHTML = '<div class="wgs-carte"><h2>👤 Mon compte</h2>' + haut +
       '<p class="wgs-msg" data-m="mail" aria-live="polite"></p>' +
-      '<h3 style="margin:14px 0 4px;font-size:17px">Se connecter</h3><p class="wgs-petit" style="margin:0">Tu as déjà un compte ? Écris son code ici.</p>' +
-      '<form class="wgs-f" data-f="code"><input name="c" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code du compte" class="wgs-mono"><button class="wgs-b wgs-main" type="submit">Se connecter</button></form>' +
+      '<h3 style="margin:14px 0 4px;font-size:17px">Se connecter</h3><p class="wgs-petit" style="margin:0">Tu as déjà un compte ou un Pass ? Écris son code ici.</p>' +
+      '<form class="wgs-f" data-f="code"><input name="c" maxlength="20" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code du compte ou du Pass" class="wgs-mono"><button class="wgs-b wgs-main" type="submit">Se connecter</button></form>' +
       '<button class="wgs-lien" type="button" data-a="perdu">Code perdu ?</button><div data-z="perdu" hidden><p class="wgs-petit" style="margin:0">Écris le mail du parent donné pour le compte : le code y sera renvoyé.</p>' +
       '<form class="wgs-f" data-f="perdu"><input name="m" type="email" inputmode="email" autocomplete="email" placeholder="Mail d\'un parent" aria-label="Adresse mail d\'un parent"><button class="wgs-b wgs-main" type="submit">Renvoyer</button></form></div>' +
       '<p class="wgs-msg" data-m="code" aria-live="polite"></p>' +
@@ -322,7 +342,21 @@
     });
     f.querySelector('[data-f=code]').addEventListener('submit', function (e) {
       e.preventDefault();
-      var n = propre(this.c.value);
+      var saisi = this.c.value, a = brut(saisi);
+      if (/^TE[A-Z0-9]{9,10}$/.test(a)) return dire('code', 'C\'est un code Tables Express, pas un code de compte. Sur jeux.wagramconseil.fr, ouvre le jeu et touche « J\'ai déjà un code ».');
+      if (!ACHAT.test(a)) return compte(saisi);
+      dire('code', 'Je cherche…', true);
+      appeler({ action: 'verifier', code: a, appareil: appareil() }).then(function () {
+        garderAchat(a); track('compte-pass');
+        dire('code', 'C\'est un code d\'achat : il est activé sur cet appareil ✓', true);
+        setTimeout(function () { location.reload(); }, 1500);
+      }, function (x) {
+        if (x && x.message === 'code') return compte(saisi); // pas un code d'achat : peut-être un code de compte choisi
+        dire('code', x && x.message === 'appareils' ? 'Ce code d\'achat est déjà utilisé sur 3 appareils, le maximum prévu. Si c\'est une erreur, écris à matthieu@wagramconseil.fr.' : 'Le service ne répond pas. Réessaie dans un instant.');
+      });
+    });
+    function compte(saisi) {
+      var n = propre(saisi);
       if (!n) return dire('code', 'Un code de compte a de 6 à 12 lettres et chiffres, par exemple K7PM-QX4R.');
       if (n === c) return dire('code', 'Tu es déjà connecté avec ce code.', true);
       dire('code', 'Je cherche…', true);
@@ -342,7 +376,7 @@
         var fin = function () { setTimeout(function () { location.reload(); }, 700); };
         pousser(true, false).then(fin, fin);
       }, function (x) { dire('code', x && x.message === 'limite' ? 'Trop d\'essais aujourd\'hui. Réessaie demain.' : 'Le service ne répond pas. Réessaie dans un instant.'); });
-    });
+    }
     document.body.appendChild(f);
     var champ = focus === 'mail' ? f.querySelector('[data-f=mail] input') : !c ? f.querySelector('[data-f=code] input') : null;
     if (champ) try { champ.focus({ preventScroll: true }); } catch (e) {}
@@ -418,6 +452,7 @@
     if (location.hash === '#sauvegarde' || location.hash === '#compte' || /[?&]compte\b/.test(location.search) || /[?&]sauvegarde\b/.test(location.search)) ouvrir(); // lien direct : …/?sauvegarde
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} // Chrome, Android : demande à ne pas effacer
     if (cle()) poserCle(cle()); // réécrit le cookie à chaque visite (Safari limite à 7 jours les cookies posés en JavaScript)
+    if (lireCookie('wg_codes')) poserCookie('wg_codes', lireCookie('wg_codes')); // idem pour les codes d'achat
     synchroniser().then(demarrer).then(quiJoue, quiJoue);
     setInterval(function () { if (cle()) pousser(false, false); else demarrer(); }, 20000);
     var partir = function () { if (cle()) pousser(true, false); };
